@@ -465,8 +465,9 @@ export const nominationCover = () => {
   let SPIN = 0;
 
   const M = { x: 0, y: 0, tx: 0, ty: 0 };
-  // parallax khi cuộn: chữ (lớp trước) chạy nhanh hơn — xem updateCopyParallax. Vật thể trên nền chỉ nhích nhẹ theo độ sâu nên luôn chậm hơn chữ. Đơn vị khung (FH=700).
-  const SCROLL_AMP = 40;
+  // parallax khi cuộn: hình rời (sao, ống, mặt, mảng tròn) là lớp trước cùng nên trôi nhanh nhất; chữ và nền chậm dần, xem updateCoverParallax.
+  // SCROLL_AMP = quãng trôi thêm so với nền trên mỗi px cuộn, nhân với độ sâu của từng loại.
+  const SCROLL_AMP = 0.34;
   const SCROLL_DEP = { star: 1, tube: 0.85, face: 0.7, pie: 0.55 };
   let SCR = 0;
   const onPointerMove = e => {
@@ -719,10 +720,11 @@ export const nominationCover = () => {
         const gy = parOn ? M.ty : 0;
         M.x += (gx - M.x) * k;
         M.y += (gy - M.y) * k;
-        // -1: banner vừa ló ở đáy màn hình · 0: banner giữa màn hình (bố cục gốc) · +1: banner vừa ra khỏi mép trên
+        // quãng cách giữa tâm banner và tâm màn hình, đơn vị khung: 0 = bố cục gốc, dương = banner đã lên quá giữa
         const br = banner.getBoundingClientRect();
         const vh = window.innerHeight || 1;
-        const sp = parOn ? Math.max(-1, Math.min(1, (vh / 2 - (br.top + br.height / 2)) / (vh / 2 + br.height / 2))) : 0;
+        const reach = (vh + br.height) / 2;
+        const sp = parOn ? (Math.max(-reach, Math.min(reach, vh / 2 - (br.top + br.height / 2))) / br.height) * FH : 0;
         SCR += (sp - SCR) * k;
       }
       seed = Math.floor((now / 1000) * 4) % 997;
@@ -1627,9 +1629,11 @@ export const heroKv = () => {
   const TIP = ['4473','3469','3473','3470'], rnd = id => (parseInt(id) * .6180339) % 1; // sao đầu pháo hoa đi cùng pháo hoa
   const depth = id => id === '3471' ? 0 : TIP.includes(id.slice(0, 4)) ? DEPTH.fire : id === '3353' || id === '3356' ? .4 : (DEPTH[G_OF[id]] || 0) * (G_OF[id] === 'star' || G_OF[id] === 'pill' ? .8 + .4*rnd(id) : 1);
   const par = { x: 0, y: 0, tx: 0, ty: 0, s: 0, ts: 0, b0: null, free: matchMedia('(hover: none)').matches };
-  // parallax khi cuộn: lớp đứng trước chạy nhanh hơn lớp phía sau. Nền đi đúng tốc độ trang; logo W (trước cùng) trôi lên thêm
-  // SCROLL_LOGO × quãng cuộn; các vật thể trên nền chỉ nhích nhẹ theo độ sâu (SCROLL_OBJ), luôn chậm hơn logo.
-  const SCROLL_LOGO = .35, SCROLL_OBJ = .06;
+  // parallax khi cuộn, càng xa càng chậm (tỉ lệ so với tốc độ cuộn của trang):
+  //   UI trước (hình rời: sao, nón, chuỗi, bóng, viên) ≥ 1× · logo W 0.82× · nền 0.65×
+  // LAG = phần chậm lại so với trang; RISE = hình rời gần nhất trôi nhanh hơn trang bao nhiêu.
+  const SCROLL = { bgLag: .35, logoLag: .18, rise: .12 };
+  const FRONT = new Set(['star', 'cone', 'chain', 'ball', 'pill']);
   const scrollAim = () => { par.ts = still.matches ? 0 : Math.max(0, Math.min(1, scrollY / (hero.offsetHeight || 1))); need = true; };
   addEventListener('scroll', scrollAim, { passive: true });
   const parStep = sec => { if (still.matches || !PAR.amt || !playing) return;
@@ -1644,7 +1648,7 @@ export const heroKv = () => {
   const withPar = (M, S) => { const X = par.x*PAR.amt, Y = par.y*PAR.amt; // S: quãng trôi khi cuộn, đơn vị artwork
     if (Math.abs(X) + Math.abs(Y) + Math.abs(S) < 1e-4) return M;
     return id => { const m = M(id), d = depth(id); if (G_OF[id] === 'bg') { const k = PAR.bg*(.5 + rnd(id)); return { ...m, gp: [X*k, Y*k] }; } if (!d) return m;
-      const A = [...(m && m.A || [1,0,0, 0,1,0])]; A[2] -= X*PAR.amp*d; if (G_OF[id] !== 'stem') A[5] -= (Y*PAR.amp + S)*d; return { ...m, A }; }; };
+      const A = [...(m && m.A || [1,0,0, 0,1,0])]; A[2] -= X*PAR.amp*d; if (G_OF[id] !== 'stem') A[5] -= Y*PAR.amp*d; if (FRONT.has(G_OF[id]) && !TIP.includes(id.slice(0, 4))) A[5] -= S*(SCROLL.bgLag + SCROLL.rise*d); return { ...m, A }; }; };
 
   // chữ W vốn là hai cánh quạt giống nhau ghép lại: tách thành hai lớp để sáng và trôi riêng
   const splitW = eng => { for (const k of ['ops', 'opsFly']) eng[k] = eng[k].flatMap(o => o.k !== 'comp' || o.n.id !== '3371' ? [o] : [[WL, 1], [WR, 0]].map(([id, l]) => ({ ...o, n: { ...o.n, id }, list: o.list.filter(q => LEFT.includes(q.L.id) == l) }))); };
@@ -1663,6 +1667,7 @@ export const heroKv = () => {
     const W = cv.width, H = cv.height; let f = 1;
     if (from) { f = Math.min(1, (now-t0) / 900); if (f >= 1) from = null; }
     if (from) { const e = ease(f); cur = { name: goal.name, k: mix(from.k, goal.k, e), s: mix(from.s, goal.s, e), logo: mix(from.logo, goal.logo, e), pos: goal.pos.map((q, i) => [mix(from.pos[i][0], q[0], e), mix(from.pos[i][1], q[1], e)]) }; } else cur = goal;
+    const lag = Math.min(par.s*SCROLL.bgLag, par.ts)*H; // nền tụt lại phía sau; không vượt quãng đã cuộn nên mép trên không hở
     const k = cur.k*dpr, tiles = [], ord = order(goal.pos), lin = x => Math.min(1, Math.max(0, x)), on = it < IN.end,
       pack = p => p < 1 ? [p, Math.min(1, p*5), 1] : null, // [sáng lúc mở trang, gradient tối, độ sáng chung]
       litW = n => pack(on ? seg(IN.w + n*IN.w2, IN.wd) : 1), // n: 0 cánh trái sáng trước, 1 cánh phải sáng sau
@@ -1670,13 +1675,13 @@ export const heroKv = () => {
         return id => pack(smooth((a - (1-IN.soft)*(rank[id] ?? .5))/IN.soft)); };
     for (const i of [8,0,1,2,3,4,5,6,7]) {
       if (i === CENTER && !from && cur.name !== 'square') continue;
-      const p = i === CENTER ? 1 : i, wx = p%4*CW, wy = (p>>2)*CH, X = W/2 + (cur.pos[i][0]-.5)*CW*k, Y = H/2 + (cur.pos[i][1]-.5)*CH*k;
+      const p = i === CENTER ? 1 : i, wx = p%4*CW, wy = (p>>2)*CH, X = W/2 + (cur.pos[i][0]-.5)*CW*k, Y = H/2 + (cur.pos[i][1]-.5)*CH*k + lag;
       const x0 = Math.max(0, Math.round(X)), x1 = Math.min(W, Math.round(X+CW*k)); let y0 = Math.max(0, Math.round(Y)), y1 = Math.min(H, Math.round(Y+CH*k)); if (x1 <= x0 || y1 <= y0) continue;
       const view = [wx - X/k, wy - Y/k, W/k, H/k];
       tiles.push({ view, panel: p, box: [x0, y0, x1-x0, y1-y0], world: [view[0]+x0/k, view[1]+y0/k, view[0]+x1/k, view[1]+y1/k], lit: tileLit(i) });
     }
-    const ks = k*cur.s, px = -par.x*PAR.amt*PAR.amp, py = -par.y*PAR.amt*PAR.amp, lift = par.s*SCROLL_LOGO*H/ks, wx = px*PAR.w*k/ks, wy = py*PAR.w*k/ks;
-    E.renderTiles({ grade: [P.con, P.sat, P.bri, P.dep], grain: P.grain, cell: cv.clientWidth < 700 ? 1 : Math.max(1, P.cell*dpr*.65), seed: P.gfps ? Math.floor(t*Math.round(P.T*P.gfps) + 1e-6) : 0, sgn: -1, bg: [0, 0, 0], hide: id => P.hide[G_OF[id]], still: id => G_OF[id] === 'bg', motion: withPar(mot(t), par.s*SCROLL_OBJ*H/k), fly: P.fly > 0, inst: id => mot.offsets(t, id) },
+    const ks = k*cur.s, px = -par.x*PAR.amt*PAR.amp, py = -par.y*PAR.amt*PAR.amp, lift = -par.s*SCROLL.logoLag*H/ks, wx = px*PAR.w*k/ks, wy = py*PAR.w*k/ks;
+    E.renderTiles({ grade: [P.con, P.sat, P.bri, P.dep], grain: P.grain, cell: cv.clientWidth < 700 ? 1 : Math.max(1, P.cell*dpr*.65), seed: P.gfps ? Math.floor(t*Math.round(P.T*P.gfps) + 1e-6) : 0, sgn: -1, bg: [0, 0, 0], hide: id => P.hide[G_OF[id]], still: id => G_OF[id] === 'bg', motion: withPar(mot(t), par.s*H/k), fly: P.fly > 0, inst: id => mot.offsets(t, id) },
       tiles, [[WL, 0, -.6], [WR, 1, 1]].map(([id, n, d]) => ({ ids: new Set([id]), lit: litW(n), view: [WC[0] - W/2/ks - wx - px*PAR.w2*d - (n - .5)*PAR.gap, WC[1] - H/2/ks - wy - py*PAR.w2*d + lift, W/ks, H/ks] })));
   };
   // đo tốc độ thật, chậm thì hạ độ nét một nấc rồi đo lại: có nhanh lên thì giữ, không thì trả lại độ nét và thôi hẳn
@@ -1788,27 +1793,30 @@ const registerReveal = () => {
   }
 };
 
-// Nomination banner: the copy is the front layer, so it travels faster than the artwork behind it.
-// COPY_SPEED = extra distance per scrolled px (0 when the banner is centred in the viewport); it is reduced when
-// needed so the copy never touches the banner edge while that edge is still on screen.
-const COPY_SPEED = 0.3;
+// Nomination banner, the further back the slower: loose shapes (drawn faster in nominationCover) → copy 0.9× → artwork 0.8×.
+// Values are the share of the scroll distance each layer falls behind the page.
+const COVER_LAG = { copy: 0.1, artwork: 0.2 };
+const COVER_OVERSCAN = 0.06; // the canvas is scaled 1.12 in _home.scss → 6% spare on each edge
 
-const updateCopyParallax = (vh) => {
+const updateCoverParallax = (vh) => {
   const banner = document.querySelector(".nomination__cover");
-  const copy = banner?.querySelector(".nomination__cover-copy");
-  if (!copy) return;
+  if (!banner) return;
   const r = banner.getBoundingClientRect();
   if (r.bottom < -100 || r.top > vh + 100) return;
-  const room = Math.max(0, (r.height - copy.offsetHeight) / 2 - 12);
-  const visibleTravel = Math.max(1, Math.abs(vh - r.height) / 2);
-  const speed = Math.min(COPY_SPEED, room / visibleTravel);
-  banner.style.setProperty("--copy-y", `${((r.top + r.height / 2 - vh / 2) * speed).toFixed(1)}px`);
+  const dist = vh / 2 - (r.top + r.height / 2); // > 0: banner is above the viewport centre
+  const spare = r.height * COVER_OVERSCAN;
+  // never slide further than the spare artwork + the part of the banner that is off screen
+  const down = spare + Math.max(0, -r.top);
+  const up = spare + Math.max(0, r.bottom - vh);
+  const artwork = Math.max(-up, Math.min(down, dist * COVER_LAG.artwork));
+  banner.style.setProperty("--art-y", `${artwork.toFixed(1)}px`);
+  banner.style.setProperty("--copy-y", `${(dist * COVER_LAG.copy).toFixed(1)}px`);
 };
 
 const updateParallax = () => {
   parallaxFrame = 0;
   const vh = window.innerHeight;
-  updateCopyParallax(vh);
+  updateCoverParallax(vh);
   parallaxItems.forEach(({ live }, el) => {
     const box = el.matches("img, canvas") ? el.parentElement : el;
     const r = box.getBoundingClientRect();

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "522f6dee9c";
+      window.WCA_VERSION = "818025df8e";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -45,8 +45,8 @@
       if ("scrollRestoration" in history) history.scrollRestoration = "manual";
       if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     </script>
-    <link rel="stylesheet" href="css/main.css?v=522f6dee9c" />
-    <script type="module" src="js/importHtml.js?v=522f6dee9c"></script>
+    <link rel="stylesheet" href="css/main.css?v=818025df8e" />
+    <script type="module" src="js/importHtml.js?v=818025df8e"></script>
   </head>
 
   <body data-page="home">
@@ -79,11 +79,11 @@
               Năm nay, WeChoice Awards kể chuyện những người như thế. Làm điều trái tim hát - dám
               làm điều mình tin và bền bỉ tạo nên điều tốt đẹp.
             </p>
-            <a class="wca-btn wca-btn--block-mob" href="#gioi-thieu" title="Về WeChoice Awards 2026">
+            <a class="wca-btn wca-btn--block-mob" href="#gioi-thieu" title="Về WCA 2026">
               <span class="wca-btn__icon">
                 <img src="skin/cta-arrow-white.svg" width="24" height="24" alt="" />
               </span>
-              <span class="wca-btn__label">Về WeChoice Awards 2026</span>
+              <span class="wca-btn__label">Về WCA 2026</span>
             </a>
           </div>
         </div>
@@ -478,9 +478,9 @@
       <div data-html-module="assets/html-modules/nominee-detail-popup.html"></div>
     </main>
 
-    <script src="js/jquery-4.0.0.slim.min.js?v=522f6dee9c"></script>
-    <script src="js/swiper-bundle.min.js?v=522f6dee9c"></script>
-    <script src="js/fancybox.umd.js?v=522f6dee9c"></script>
-    <script type="module" src="js/init-dist.js?v=522f6dee9c"></script>
+    <script src="js/jquery-4.0.0.slim.min.js?v=818025df8e"></script>
+    <script src="js/swiper-bundle.min.js?v=818025df8e"></script>
+    <script src="js/fancybox.umd.js?v=818025df8e"></script>
+    <script type="module" src="js/init-dist.js?v=818025df8e"></script>
   </body>
 </html>
