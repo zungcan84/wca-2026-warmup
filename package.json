@@ -1,0 +1,16 @@
+{
+  "devDependencies": {
+    "autoprefixer": "^10.5.4",
+    "cssnano": "^9.0.2",
+    "esbuild": "^0.28.2",
+    "postcss-cli": "^11.0.1",
+    "sass": "^1.104.0"
+  },
+  "type": "module",
+  "scripts": {
+    "build-js": "esbuild js/init.js --bundle --minify --outfile=js/init-dist.js",
+    "watch-css": "sass scss/main.scss css/main.css --watch",
+    "build-css-dist": "postcss css/main.css -o css/main-dist.css --no-map",
+    "dist": "npm run build-js && npm run build-css-dist"
+  }
+}

@@ -1,0 +1,23 @@
+:root {
+  /* ── Main Colors ── */
+  --color-wca-black: #191919;
+  --color-black-004: rgba(0, 0, 0, 0.04);
+  --color-black-01: rgba(0, 0, 0, 0.1);
+  --color-black-02: rgba(0, 0, 0, 0.2);
+  --color-black-03: rgba(0, 0, 0, 0.3);
+  --color-black-04: rgba(0, 0, 0, 0.4);
+  --color-black-06: rgba(0, 0, 0, 0.6);
+  --color-black-08: rgba(0, 0, 0, 0.8);
+  --color-wca-red: #FF4A39;
+  --color-required: #ff2a2a;
+  --color-ink-60: rgba(25, 25, 25, 0.6);
+  --color-ink-50: rgba(25, 25, 25, 0.5);
+  --color-line: #e4e4e4;
+  --color-surface: #eee;
+
+
+  /* ── Typography Tokens ── */
+  --font-title: "FLRareDisplay-Medium", system-ui, sans-serif;
+  --font-body: "FLRareText-Regular", system-ui, sans-serif;
+
+}

@@ -1,0 +1,223 @@
+// ── Nominee detail popup (Fancybox inline content) ──
+// Fancybox moves this node into its dialog and sets display:flex when it is still hidden.
+.detail-popup {
+  --f-html-padding: 0;
+  --f-html-bg: #fff;
+
+  display: none;
+  width: 124rem;
+  max-width: calc(100vw - 4rem);
+  height: 80.9rem;
+  max-height: calc(100vh - 4rem);
+  max-height: calc(100dvh - 4rem);
+  overflow: hidden;
+  background: #fff;
+  font-family: var(--font-body);
+
+  &__thumb {
+    position: relative;
+    flex: 0 0 36.2%;
+    overflow: hidden;
+  }
+
+  &__thumb-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__share {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    height: 4rem;
+    padding: 0.8rem;
+    border: 0;
+    background: #000;
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 1.4rem;
+    line-height: 1.41;
+    letter-spacing: -0.112rem;
+    cursor: pointer;
+  }
+
+  &__body {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    background: #fff;
+  }
+
+  &__scroll {
+    display: flex;
+    flex-direction: column;
+    gap: 3.2rem;
+    height: 100%;
+    padding: 4rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    // 3px line scrollbar: no radius, no arrow buttons (Chrome / Edge / Safari)
+    &::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border-radius: 0;
+      background: var(--color-wca-black);
+    }
+
+    &::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    // Firefox: scoped, the standard props would override ::-webkit-scrollbar in Chrome
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-wca-black) transparent;
+    }
+  }
+
+  &__heading {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 2rem;
+    padding-right: 10rem;
+  }
+
+  &__category {
+    display: flex;
+    gap: 1rem;
+    font-size: 1.8rem;
+    line-height: 1.41;
+  }
+
+  &__category-label {
+    color: var(--color-black-04);
+  }
+
+  &__category-link {
+    color: #000;
+    font-family: var(--font-title);
+  }
+
+  &__title {
+    color: #000;
+    font-family: var(--font-title);
+    font-size: 6rem;
+    font-weight: 400;
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  &__sapo {
+    color: var(--color-black-04);
+    font-size: 1.6rem;
+    line-height: 1.2;
+    letter-spacing: -0.016rem;
+  }
+
+  &__divider {
+    flex: 0 0 auto;
+    width: 100%;
+    height: 0;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--color-black-01);
+  }
+
+  &__content {
+    flex: 0 0 auto;
+  }
+
+  &__text {
+    color: #505050;
+    font-size: 1.8rem;
+    line-height: 1.41;
+    letter-spacing: -0.09rem;
+
+    // blank line between paragraphs in the design
+    &--gap {
+      margin-bottom: 2.538rem;
+    }
+  }
+
+  &__close {
+    position: absolute;
+    top: 0.8rem;
+    right: 0.8rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 5rem;
+    height: 5rem;
+    padding: 0;
+    border: 0;
+    background: #000;
+    cursor: pointer;
+  }
+
+  @media (max-width: 1199px) {
+    width: 90rem;
+  }
+
+  @media (max-width: 767px) {
+    flex-direction: column;
+    width: calc(100vw - 2rem);
+    max-width: none;
+    height: calc(100dvh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    // containing block for the close button (pinned to the popup's top-right corner)
+    position: relative;
+
+    &__thumb {
+      flex: 0 0 min(30rem, 35dvh);
+    }
+
+    // body gets the remaining height; only the text scrolls, so the whole article can be read
+    &__body {
+      position: static;
+      display: flex;
+      flex: 1 1 0;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    &__scroll {
+      flex: 1 1 0;
+      height: auto;
+      min-height: 0;
+      padding: 2rem 1.6rem;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    &__heading {
+      padding-right: 0;
+    }
+
+    &__category {
+      flex-direction: column;
+    }
+
+    &__title {
+      font-size: 3.2rem;
+    }
+  }
+}

@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      (function () {
+        var viewport = document.querySelector("meta[name=viewport]");
+        if (!viewport) {
+          viewport = document.createElement("meta");
+          viewport.name = "viewport";
+          document.head.appendChild(viewport);
+        }
+        if (screen.width >= 768) {
+          viewport.content = "width=1440";
+        } else {
+          viewport.content =
+            "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0";
+        }
+      })();
+    </script>
+
+    <title>WECHOICE 2026 - Warmup</title>
+    <meta
+      name="description"
+      content="WeChoice Awards 2026 - Làm điều trái tim hát: đề cử từ cộng đồng, các mốc thời gian, nhìn lại WeChoice Awards 2025 và tin tức mới nhất."
+    />
+
+    <script>
+      // reload / logo click always restarts from the top (no scroll or #hash restore)
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    </script>
+    <link rel="stylesheet" href="css/main.css" />
+    <script type="module" src="js/importHtml.js"></script>
+  </head>
+
+  <body data-page="home">
+    <!-- PAGE TYPE: HOME PAGE -->
+
+    <main class="home-layout wca2026-main">
+      <div data-html-module="assets/html-modules/header.html"></div>
+      <!-- INSERT HTML HERE -->
+      <!-- Hero -->
+      <section
+        class="hero-news"
+        aria-label="WeChoice Awards 2026"
+        data-kv-src="https://event.mediacdn.vn/wca/2026/warmup/skin/hero-kv/kv.json"
+      >
+        <h1 class="sr-only">WeChoice Awards 2026 - Làm điều trái tim hát</h1>
+        <canvas class="hero-news__canvas" aria-hidden="true"></canvas>
+      </section>
+
+      <!-- About -->
+      <section class="about" id="gioi-thieu">
+        <div class="about__head">
+          <p class="about__label">Về WeChoice Awards 2026</p>
+          <div class="about__content">
+            <p class="about__text">
+              Có thể là một công trình theo đuổi cả đời, một dự án gây dựng từ con số không, hay một
+              việc tử tế lặp lại suốt nhiều năm. Dù lớn hay nhỏ, điều tốt đẹp nào cũng bắt đầu từ
+              một người dám làm, và thành hình vì người đó không dừng lại.
+            </p>
+            <p class="about__text">
+              Năm nay, WeChoice Awards kể chuyện những người như thế. Làm điều trái tim hát - dám
+              làm điều mình tin và bền bỉ tạo nên điều tốt đẹp.
+            </p>
+            <a class="wca-btn wca-btn--block-mob" href="#gioi-thieu" title="Về WeChoice Awards 2026">
+              <span class="wca-btn__icon">
+                <img src="skin/cta-arrow-white.svg" width="24" height="24" alt="" />
+              </span>
+              <span class="wca-btn__label">Về WeChoice Awards 2026</span>
+            </a>
+          </div>
+        </div>
+        <h2 class="about__title">
+          <span class="about__title-line">Làm điều</span> <span class="about__title-line">trái tim hát</span>
+        </h2>
+        <p class="about__scroll" aria-hidden="true">
+          <span class="about__scroll-text">Cuộn để xem thêm</span>
+          <svg
+            class="about__scroll-arrow"
+            width="11"
+            height="19"
+            viewBox="0 0 11 18.6154"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              transform="matrix(1 0 0 -1 0 18.6154)"
+              d="M11 5.5868L5.5 0L0 5.5868L1.28906 6.8962L4.57617 3.55722V18.6154H6.42383V3.55722L9.71094 6.8962L11 5.5868Z"
+              fill="currentColor"
+            />
+          </svg>
+        </p>
+      </section>
+
+      <!-- Nomination -->
+      <section class="category-block nomination" id="de-cu">
+        <div
+          class="nomination__cover"
+          data-asset-base="https://event.mediacdn.vn/wca/2026/warmup/skin/nomination"
+          aria-label="Banner đề cử từ cộng đồng"
+        >
+          <canvas class="nomination__cover-canvas" aria-hidden="true"></canvas>
+          <div class="nomination__cover-scrim" aria-hidden="true"></div>
+          <div class="nomination__cover-copy">
+            <div class="nomination__cover-eb">
+              <p class="nomination__cover-eyebrow">ĐỀ CỬ TỪ CỘNG ĐỒNG</p>
+            </div>
+            <div class="nomination__cover-win">
+              <h2 class="nomination__cover-title">
+                <span>ĐÃ CÓ</span>
+                <span><span class="nomination__cover-num">105</span> LƯỢT ĐỀ CỬ</span>
+                <span>TỪ CỘNG ĐỒNG</span>
+                <span>ĐƯỢC GỬI VỀ</span>
+                <span>WECHOICE AWARDS</span>
+                <span>2026</span>
+              </h2>
+            </div>
+            <a
+              class="wca-btn wca-btn--light nomination__cover-cta"
+              data-fancybox
+              data-src="#submit-popup"
+              href="javascript:;"
+              title="Gửi đề cử"
+            >
+              <span class="wca-btn__icon"><img src="skin/cta-arrow-white.svg" width="24" height="24" alt="" /></span>
+              <span class="wca-btn__label">GỬI ĐỀ CỬ</span>
+            </a>
+          </div>
+          <span class="nomination__cover-error" hidden>Trình duyệt không có WebGL2</span>
+        </div>
+
+        <div class="nomination__list">
+          <nav class="nomination-filter" aria-label="Hạng mục đề cử">
+            <h3 class="nomination-filter__heading">
+              <span class="nomination-filter__heading-pre">Tất cả </span>Đề cử<br />từ cộng đồng
+            </h3>
+            <ul class="nomination-filter__list">
+              <li class="nomination-filter__item">
+                <a class="nomination-filter__link" href="#" title="Tất cả hạng mục"
+                  >Tất cả hạng mục</a
+                >
+                <p class="nomination-filter__desc">
+                  Hạng mục vinh danh những cá nhân hoặc tập thể có câu chuyện lay động trái tim,
+                  đánh thức những rung cảm tích cực và lan tỏa động lực sống mạnh mẽ đến cộng đồng
+                </p>
+              </li>
+              <li class="nomination-filter__item is-active">
+                <a
+                  class="nomination-filter__link"
+                  href="#"
+                  aria-current="true"
+                  title="Nhân vật truyền cảm hứng"
+                  >Nhân vật truyền cảm hứng</a
+                >
+                <p class="nomination-filter__desc">
+                  Hạng mục vinh danh những cá nhân hoặc tập thể có câu chuyện lay động trái tim,
+                  đánh thức những rung cảm tích cực và lan tỏa động lực sống mạnh mẽ đến cộng đồng
+                </p>
+              </li>
+              <li class="nomination-filter__item">
+                <a
+                  class="nomination-filter__link"
+                  href="#"
+                  title="Ca sĩ/ Rapper được yêu thích nhất"
+                  >Ca sĩ/ Rapper được yêu thích nhất</a
+                >
+                <p class="nomination-filter__desc">
+                  Hạng mục vinh danh những cá nhân hoặc tập thể có câu chuyện lay động trái tim,
+                  đánh thức những rung cảm tích cực và lan tỏa động lực sống mạnh mẽ đến cộng đồng
+                </p>
+              </li>
+              <li class="nomination-filter__item">
+                <a class="nomination-filter__link" href="#" title="Phim điện ảnh của năm"
+                  >Phim điện ảnh của năm</a
+                >
+                <p class="nomination-filter__desc">
+                  Hạng mục vinh danh những cá nhân hoặc tập thể có câu chuyện lay động trái tim,
+                  đánh thức những rung cảm tích cực và lan tỏa động lực sống mạnh mẽ đến cộng đồng
+                </p>
+              </li>
+              <li class="nomination-filter__item">
+                <a class="nomination-filter__link" href="#" title="Sự kiện âm nhạc/ Concert của năm"
+                  >Sự kiện âm nhạc/ Concert của năm</a
+                >
+                <p class="nomination-filter__desc">
+                  Hạng mục vinh danh những cá nhân hoặc tập thể có câu chuyện lay động trái tim,
+                  đánh thức những rung cảm tích cực và lan tỏa động lực sống mạnh mẽ đến cộng đồng
+                </p>
+              </li>
+              <li class="nomination-filter__item">
+                <a class="nomination-filter__link" href="#" title="Album/ EP của năm"
+                  >Album/ EP của năm</a
+                >
+                <p class="nomination-filter__desc">
+                  Hạng mục vinh danh những cá nhân hoặc tập thể có câu chuyện lay động trái tim,
+                  đánh thức những rung cảm tích cực và lan tỏa động lực sống mạnh mẽ đến cộng đồng
+                </p>
+              </li>
+              <li class="nomination-filter__item">
+                <a
+                  class="nomination-filter__link"
+                  href="#"
+                  title="Nghệ sĩ có hoạt động nổi bật của năm"
+                  >Nghệ sĩ có hoạt động nổi bật của năm</a
+                >
+                <p class="nomination-filter__desc">
+                  Hạng mục vinh danh những cá nhân hoặc tập thể có câu chuyện lay động trái tim,
+                  đánh thức những rung cảm tích cực và lan tỏa động lực sống mạnh mẽ đến cộng đồng
+                </p>
+              </li>
+              <li class="nomination-filter__item">
+                <a class="nomination-filter__link" href="#" title="Sự kiện văn hóa du lịch của năm"
+                  >Sự kiện văn hóa du lịch của năm</a
+                >
+                <p class="nomination-filter__desc">
+                  Hạng mục vinh danh những cá nhân hoặc tập thể có câu chuyện lay động trái tim,
+                  đánh thức những rung cảm tích cực và lan tỏa động lực sống mạnh mẽ đến cộng đồng
+                </p>
+              </li>
+              <li class="nomination-filter__item">
+                <a class="nomination-filter__link" href="#" title="Sứ giả lan tỏa văn hóa"
+                  >Sứ giả lan tỏa văn hóa</a
+                >
+                <p class="nomination-filter__desc">
+                  Hạng mục vinh danh những cá nhân hoặc tập thể có câu chuyện lay động trái tim,
+                  đánh thức những rung cảm tích cực và lan tỏa động lực sống mạnh mẽ đến cộng đồng
+                </p>
+              </li>
+              <li class="nomination-filter__item">
+                <a class="nomination-filter__link" href="#" title="Cùng Việt Nam rực rỡ"
+                  >Cùng Việt Nam rực rỡ</a
+                >
+                <p class="nomination-filter__desc">
+                  Hạng mục vinh danh những cá nhân hoặc tập thể có câu chuyện lay động trái tim,
+                  đánh thức những rung cảm tích cực và lan tỏa động lực sống mạnh mẽ đến cộng đồng
+                </p>
+              </li>
+              <li class="nomination-filter__item">
+                <a class="nomination-filter__link" href="#" title="Rising Artist">Rising Artist</a>
+                <p class="nomination-filter__desc">
+                  Hạng mục vinh danh những cá nhân hoặc tập thể có câu chuyện lay động trái tim,
+                  đánh thức những rung cảm tích cực và lan tỏa động lực sống mạnh mẽ đến cộng đồng
+                </p>
+              </li>
+              <li class="nomination-filter__item">
+                <a class="nomination-filter__link" href="#" title="Young Face">Young Face</a>
+                <p class="nomination-filter__desc">
+                  Hạng mục vinh danh những cá nhân hoặc tập thể có câu chuyện lay động trái tim,
+                  đánh thức những rung cảm tích cực và lan tỏa động lực sống mạnh mẽ đến cộng đồng
+                </p>
+              </li>
+              <li class="nomination-filter__item">
+                <a class="nomination-filter__link" href="#" title="Young Space">Young Space</a>
+                <p class="nomination-filter__desc">
+                  Hạng mục vinh danh những cá nhân hoặc tập thể có câu chuyện lay động trái tim,
+                  đánh thức những rung cảm tích cực và lan tỏa động lực sống mạnh mẽ đến cộng đồng
+                </p>
+              </li>
+              <li class="nomination-filter__item">
+                <a class="nomination-filter__link" href="#" title="Dự án CSR Truyền Cảm Hứng"
+                  >Dự án CSR Truyền Cảm Hứng</a
+                >
+                <p class="nomination-filter__desc">
+                  Hạng mục vinh danh những cá nhân hoặc tập thể có câu chuyện lay động trái tim,
+                  đánh thức những rung cảm tích cực và lan tỏa động lực sống mạnh mẽ đến cộng đồng
+                </p>
+              </li>
+              <li class="nomination-filter__item">
+                <a class="nomination-filter__link" href="#" title="Vươn mình ra biển lớn"
+                  >Vươn mình ra biển lớn</a
+                >
+                <p class="nomination-filter__desc">
+                  Hạng mục vinh danh những cá nhân hoặc tập thể có câu chuyện lay động trái tim,
+                  đánh thức những rung cảm tích cực và lan tỏa động lực sống mạnh mẽ đến cộng đồng
+                </p>
+              </li>
+            </ul>
+          </nav>
+
+          <div class="nomination-feed">
+            <ul class="article-list article-list--nominee">
+              <div
+                data-html-module="assets/html-modules/warmup-nominee-item.html"
+                data-item-count="12"
+              ></div>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Timeline -->
+      <section class="timeline" id="timeline">
+        <header class="timeline__head">
+          <p class="timeline__label">WCA Timeline</p>
+          <h2 class="timeline__title">Các mốc thời gian của<br class="u-hide-mob" /> WeChoice Awards 2026</h2>
+        </header>
+        <ol class="timeline__list">
+          <li class="timeline__item timeline-item timeline-item--active">
+            <div class="timeline-item__thumb">
+              <img
+                class="timeline-item__img"
+                src="skin/wca26-tl-1.jpg"
+                width="1600"
+                height="997"
+                loading="lazy"
+                alt="Giai đoạn độc giả đề cử WeChoice Awards 2026"
+              />
+            </div>
+            <div class="timeline-item__body">
+              <div class="timeline-item__info">
+                <p class="timeline-item__status">
+                  <svg
+                    class="timeline-item__dot"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 22 22"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11.156" cy="11.156" r="11.156" fill="currentColor" />
+                  </svg>
+                  <span>Đang diễn ra</span>
+                </p>
+                <p class="timeline-item__date">21.12.2026<br />4.1.2027</p>
+              </div>
+              <div class="timeline-item__content">
+                <h3 class="timeline-item__title">Giai đoạn<br />độc giả đề cử</h3>
+                <p class="timeline-item__desc">
+                  Khoảng thời gian mở cổng để độc giả và cộng đồng cùng gửi gắm những câu chuyện, nhân vật, sản phẩm hay sự kiện đã tạo nên dấu ấn và truyền cảm hứng mạnh mẽ nhất trong năm.
+                </p>
+              </div>
+            </div>
+          </li>
+          <li class="timeline__item timeline-item">
+            <div class="timeline-item__thumb">
+              <img
+                class="timeline-item__img"
+                src="skin/wca26-tl-2.jpg"
+                width="1600"
+                height="997"
+                loading="lazy"
+                alt="Giai đoạn độc giả bình chọn WeChoice Awards 2026"
+              />
+            </div>
+            <div class="timeline-item__body">
+              <div class="timeline-item__info">
+                <p class="timeline-item__status">
+                  <svg
+                    class="timeline-item__dot"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 22 22"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11.156" cy="11.156" r="11.156" fill="currentColor" /></svg
+                  ><span>Sắp diễn ra</span>
+                </p>
+                <p class="timeline-item__date">8.1.2027<br />22.1.2027</p>
+              </div>
+              <div class="timeline-item__content">
+                <h3 class="timeline-item__title">Giai đoạn<br />độc giả bình chọn</h3>
+                <p class="timeline-item__desc">
+                  Đây là giai đoạn tiếng nói của khán giả cùng cộng hưởng cùng tôn vinh những giá trị xứng đáng.
+                </p>
+              </div>
+            </div>
+          </li>
+          <li class="timeline__item timeline-item">
+            <div class="timeline-item__thumb">
+              <img
+                class="timeline-item__img"
+                src="skin/wca26-tl-3.jpg"
+                width="1600"
+                height="997"
+                loading="lazy"
+                alt="Đêm Gala vinh danh và trao giải WeChoice Awards 2026"
+              />
+            </div>
+            <div class="timeline-item__body">
+              <div class="timeline-item__info">
+                <p class="timeline-item__status">
+                  <svg
+                    class="timeline-item__dot"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 22 22"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <circle cx="11.156" cy="11.156" r="11.156" fill="currentColor" /></svg
+                  ><span>Sắp diễn ra</span>
+                </p>
+                <p class="timeline-item__date">23.1.2027</p>
+              </div>
+              <div class="timeline-item__content">
+                <h3 class="timeline-item__title">Lễ Vinh danh<br />và Trao Giải</h3>
+                <p class="timeline-item__desc">
+                  Đêm Gala WeChoice Awards 2026 sẽ diễn ra tại TP. Hồ Chí Minh.
+                </p>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- WCA 2025 Recap -->
+      <section class="recap" id="wca-2025">
+        <img class="recap__rays" src="skin/recap-rays.svg" width="2643" height="2643" alt="" aria-hidden="true" />
+        <img class="recap__kv" src="skin/recap-kv.png" width="820" height="1024" alt="" aria-hidden="true" />
+        <div class="recap__inner">
+          <p class="recap__label">WCA 2025 Recap</p>
+          <div class="recap__body">
+            <h2 class="recap__title">Nhìn lại<br />WeChoice<br />Awards<br class="u-hide-mob" /> 2025</h2>
+            <p class="recap__desc">
+              Kể câu chuyện mới về một Việt Nam vươn mình, kiêu hãnh, căng tràn nhiệt huyết và tinh
+              thần cống hiến cho tương lai. Một câu chuyện mà bất cứ ai trong chúng ta, dù bình dị,
+              nhỏ bé, đều thấy mình là một phần trong đó.
+            </p>
+          </div>
+          <a class="wca-btn wca-btn--light" href="#wca-2025" title="WeChoice Awards 2025">
+            <span class="wca-btn__icon">
+              <img src="skin/cta-arrow-white.svg" width="24" height="24" alt="" />
+            </span>
+            <span class="wca-btn__label">WeChoice Awards 2025</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- News -->
+      <section class="category-block news" id="tin-tuc">
+        <h2 class="news__title">Tin tức</h2>
+        <ul class="article-list article-list--news">
+          <li class="article-item">
+            <article class="article-card article-card--news">
+              <a class="article-card__thumb-link" href="#" title="Read article: 1 thập kỷ WeChoice Awards chiêu đãi fan Việt: Album nào cũng chất lượng, line-up quy tụ tinh hoa đắt giá Vpop">
+                <img
+                  class="article-card__thumb"
+                  src="skin/news-1.jpg"
+                  width="700"
+                  height="440"
+                  loading="lazy"
+                  alt="1 thập kỷ WeChoice Awards chiêu đãi fan Việt: Album nào cũng chất lượng, line-up quy tụ tinh hoa đắt giá Vpop"
+                />
+              </a>
+              <div class="article-card__info">
+                <div class="article-card__text">
+                  <a class="article-card__category-link" href="#" title="Kenh14.vn">Kenh14.vn</a>
+                  <h3 class="article-card__title">
+                    <a class="article-card__title-link" href="#" title="Read article: 1 thập kỷ WeChoice Awards chiêu đãi fan Việt: Album nào cũng chất lượng, line-up quy tụ tinh hoa đắt giá Vpop">1 thập kỷ WeChoice Awards chiêu đãi fan Việt: Album nào cũng chất lượng, line-up quy tụ tinh hoa đắt giá Vpop</a>
+                  </h3>
+                </div>
+                <a class="article-card__cta" href="#" tabindex="-1" aria-hidden="true">
+                  <img src="skin/cta-arrow-card.svg" width="20" height="20" alt="" />
+                </a>
+              </div>
+            </article>
+          </li>
+          <li class="article-item">
+            <article class="article-card article-card--news">
+              <a class="article-card__thumb-link" href="#" title="Read article: WeChoice 2026: Cuộc sống sẽ tươi đẹp hơn khi ta bắt đầu làm điều trái tim hát">
+                <img
+                  class="article-card__thumb"
+                  src="skin/news-2.jpg"
+                  width="700"
+                  height="440"
+                  loading="lazy"
+                  alt="WeChoice 2026: Cuộc sống sẽ tươi đẹp hơn khi ta bắt đầu làm điều trái tim hát"
+                />
+              </a>
+              <div class="article-card__info">
+                <div class="article-card__text">
+                  <a class="article-card__category-link" href="#" title="Kenh14.vn">Kenh14.vn</a>
+                  <h3 class="article-card__title">
+                    <a class="article-card__title-link" href="#" title="Read article: WeChoice 2026: Cuộc sống sẽ tươi đẹp hơn khi ta bắt đầu làm điều trái tim hát">WeChoice 2026: Cuộc sống sẽ tươi đẹp hơn khi ta bắt đầu làm điều trái tim hát</a>
+                  </h3>
+                </div>
+                <a class="article-card__cta" href="#" tabindex="-1" aria-hidden="true">
+                  <img src="skin/cta-arrow-card.svg" width="20" height="20" alt="" />
+                </a>
+              </div>
+            </article>
+          </li>
+        </ul>
+      </section>
+      <div data-html-module="assets/html-modules/footer.html"></div>
+      <div data-html-module="assets/html-modules/submit-popup.html"></div>
+      <div data-html-module="assets/html-modules/nominee-detail-popup.html"></div>
+    </main>
+
+    <script src="js/jquery-4.0.0.slim.min.js"></script>
+    <script src="js/swiper-bundle.min.js"></script>
+    <script src="js/fancybox.umd.js"></script>
+    <script type="module" src="js/init-dist.js"></script>
+  </body>
+</html>

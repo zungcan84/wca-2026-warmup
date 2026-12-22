@@ -1,0 +1,205 @@
+<!-- Submit Nominee Popup -->
+<div
+  class="submit-popup"
+  id="submit-popup"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="submit-popup-title"
+>
+  <div class="submit-popup__cover">
+    <img
+      class="submit-popup__cover-img"
+      src="https://event.mediacdn.vn/wca/2026/warmup/skin/submit-popup-cover.webp"
+      srcset="https://event.mediacdn.vn/wca/2026/warmup/skin/submit-popup-cover.webp 1x, https://event.mediacdn.vn/wca/2026/warmup/skin/submit-popup-cover-2x.webp 2x"
+      width="493"
+      height="850"
+      alt="Gửi đề cử WeChoice Awards 2026"
+    />
+  </div>
+
+  <div class="submit-popup__body">
+    <header class="submit-popup__head">
+      <h2 class="submit-popup__title" id="submit-popup-title">Gửi đề cử</h2>
+      <button class="submit-popup__close" type="button" data-fancybox-close aria-label="Đóng">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path d="M4 4L16 16M16 4L4 16" stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+    </header>
+
+    <form class="submit-popup__form" data-submit-form novalidate>
+      <div class="submit-popup__fields">
+        <div class="submit-popup__field">
+          <label class="submit-popup__label" for="submit-category">
+            Hạng mục đề cử <span class="submit-popup__required" aria-hidden="true">*</span>
+          </label>
+          <div class="submit-popup__control-wrap">
+            <select class="submit-popup__control" id="submit-category" name="category" required>
+              <option value="" selected disabled>Chọn hạng mục</option>
+              <option value="nhan-vat-truyen-cam-hung">Nhân vật truyền cảm hứng</option>
+              <option value="ca-si-rapper-duoc-yeu-thich-nhat">
+                Ca sĩ/ Rapper được yêu thích nhất
+              </option>
+              <option value="phim-dien-anh-cua-nam">Phim điện ảnh của năm</option>
+              <option value="su-kien-am-nhac-concert-cua-nam">
+                Sự kiện âm nhạc/ Concert của năm
+              </option>
+              <option value="album-ep-cua-nam">Album/ EP của năm</option>
+              <option value="nghe-si-co-hoat-dong-noi-bat-cua-nam">
+                Nghệ sĩ có hoạt động nổi bật của năm
+              </option>
+              <option value="su-kien-van-hoa-du-lich-cua-nam">
+                Sự kiện văn hóa du lịch của năm
+              </option>
+              <option value="su-gia-lan-toa-van-hoa">Sứ giả lan tỏa văn hóa</option>
+              <option value="cung-viet-nam-ruc-ro">Cùng Việt Nam rực rỡ</option>
+              <option value="rising-artist">Rising Artist</option>
+              <option value="young-face">Young Face</option>
+              <option value="young-space">Young Space</option>
+              <option value="du-an-csr-truyen-cam-hung">Dự án CSR Truyền Cảm Hứng</option>
+              <option value="vuon-minh-ra-bien-lon">Vươn mình ra biển lớn</option>
+            </select>
+            <svg
+              class="submit-popup__select-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 6L8 10L12 6"
+                stroke="#191919"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <div class="submit-popup__field">
+          <label class="submit-popup__label" for="submit-name">
+            Tên đề cử <span class="submit-popup__required" aria-hidden="true">*</span>
+          </label>
+          <div class="submit-popup__control-wrap">
+            <input
+              class="submit-popup__control"
+              id="submit-name"
+              name="name"
+              type="text"
+              placeholder="Nhập tên đề cử"
+              data-max-words="30"
+              autocomplete="off"
+              required
+            />
+          </div>
+          <p class="submit-popup__hint">Tối đa 30 từ</p>
+        </div>
+
+        <div class="submit-popup__field">
+          <label class="submit-popup__label" for="submit-story">
+            Câu chuyện đề cử <span class="submit-popup__required" aria-hidden="true">*</span>
+          </label>
+          <div class="submit-popup__control-wrap submit-popup__control-wrap--area">
+            <textarea
+              class="submit-popup__control"
+              id="submit-story"
+              name="story"
+              placeholder="Nhập nội dung"
+              data-max-words="500"
+              required
+            ></textarea>
+          </div>
+          <p class="submit-popup__hint">Tối đa 500 từ</p>
+        </div>
+
+        <div class="submit-popup__upload">
+          <p class="submit-popup__upload-label">Ảnh đại diện (Tối đa 2mb, tỉ lệ 4:5)</p>
+          <div class="submit-popup__upload-initial">
+            <label class="submit-popup__upload-field" for="submit-thumb">
+              <span class="submit-popup__upload-btn" aria-hidden="true">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M8 0.5V15.5M0.5 8H15.5"
+                    stroke="#191919"
+                    stroke-width="1.2"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </span>
+              <span class="submit-popup__upload-text">
+                <span class="submit-popup__upload-title" data-upload-title>Bấm để tải ảnh lên</span>
+                <span class="submit-popup__upload-note">JPG, PNG - Mỗi ảnh không quá 2MB</span>
+              </span>
+            </label>
+            <input
+              class="sr-only"
+              id="submit-thumb"
+              name="thumb"
+              type="file"
+              accept="image/jpeg,image/png"
+              data-submit-file
+            />
+          </div>
+          <div class="submit-popup__uploaded">
+            <div class="submit-popup__uploaded-thumb">
+              <img
+                class="submit-popup__uploaded-img"
+                src="assets/images/ava-image.jpg"
+                width="200"
+                height="250"
+                alt="Ảnh đại diện đã tải lên"
+                data-upload-preview
+              />
+            </div>
+            <button
+              class="submit-popup__uploaded-remove"
+              type="button"
+              aria-label="Xóa ảnh đã tải lên"
+              data-upload-remove
+            >
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 19 19"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5.5 5.5L13.5 13.5M13.5 5.5L5.5 13.5"
+                  stroke="#000"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button class="wca-btn wca-btn--block" type="submit" data-submit-btn disabled>
+        <span class="wca-btn__icon">
+          <img src="skin/cta-arrow-white.svg" width="24" height="24" alt="" />
+        </span>
+        <span class="wca-btn__label">Gửi đề cử</span>
+      </button>
+    </form>
+  </div>
+</div>
+<!-- <template></body></template> -->

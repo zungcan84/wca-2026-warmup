@@ -1,0 +1,492 @@
+// ── Base ──
+// 1rem = 10px at the 1920px design width, scales with the viewport
+// --m = 1 Figma px on the 402px mobile artboard (capped so tablets-portrait don't balloon)
+:root {
+  --m: calc(min(100vw, 540px) / 402);
+}
+
+html {
+  font-size: calc(100vw / 192);
+  -webkit-text-size-adjust: 100%;
+
+  @media (max-width: 1199px) {
+    font-size: 10px;
+  }
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 1.6rem;
+  color: var(--color-wca-black);
+  background: #fff;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+// Fancybox marks its viewport draggable (grab cursor); popups are static HTML content,
+// so the cursor is reset to `auto`: the browser then shows the I-beam over text, the arrow
+// elsewhere, and elements with their own cursor (pointer, text, not-allowed) keep it
+.fancybox__viewport.is-draggable,
+.fancybox__viewport.is-dragging {
+  cursor: auto;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Mobile-only line-break helpers (Figma mobile breaks lines differently from desktop)
+.u-hide-mob {
+  @media (max-width: 767px) {
+    display: none;
+  }
+}
+
+.u-br-mob {
+  @media (max-width: 767px) {
+    display: block;
+  }
+}
+
+.home-layout {
+  padding-top: 10rem;
+
+  @media (max-width: 767px) {
+    padding-top: calc(var(--m) * 60);
+  }
+}
+
+// ── CTA button: round icon cell + label pill (dark by default, --light = white) ──
+// Hover: the icon cell slides from the left to the right edge, the label slides left into its place
+.wca-btn {
+  --btn-h: 5rem;
+  --btn-gap: 0.4rem;
+  --btn-bg: #000;
+  --btn-fg: #fff;
+  --btn-ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: var(--btn-h);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--btn-fg);
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  line-height: 1.41;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.12s;
+
+  &:active {
+    transform: translateY(0.1rem);
+  }
+
+  &:focus-visible {
+    outline: 0.3rem solid #f95377;
+    outline-offset: 0.3rem;
+    border-radius: 5rem;
+  }
+
+  &__icon {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--btn-h);
+    height: var(--btn-h);
+    border-radius: 50%;
+    background: var(--btn-bg);
+    overflow: hidden;
+    transition: left 0.5s var(--btn-ease);
+
+    img {
+      display: block;
+      width: 2.381rem;
+      height: 2.381rem;
+    }
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--btn-h);
+    margin-left: calc(var(--btn-h) + var(--btn-gap));
+    padding: 0 2.3529rem;
+    border-radius: 5.098rem;
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    transition: transform 0.5s var(--btn-ease);
+  }
+
+  &:hover:not(:disabled),
+  &:focus-visible:not(:disabled) {
+    .wca-btn__icon {
+      left: calc(100% - var(--btn-h));
+    }
+
+    .wca-btn__label {
+      transform: translateX(calc(-1 * (var(--btn-h) + var(--btn-gap))));
+    }
+  }
+
+  &--light {
+    --btn-bg: #fff;
+    --btn-fg: var(--color-wca-black);
+
+    .wca-btn__icon img {
+      filter: invert(1);
+    }
+  }
+
+  // mobile only: full-width bar, centered label in the display font (Figma mobile CTA)
+  &--block-mob {
+    @media (max-width: 767px) {
+      display: flex;
+      width: 100%;
+
+      .wca-btn__label {
+        flex: 1;
+      }
+    }
+  }
+
+  // full-width form button, centered label
+  &--block {
+    display: flex;
+    width: 100%;
+
+    .wca-btn__label {
+      flex: 1;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.2;
+    cursor: not-allowed;
+
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wca-btn__icon,
+  .wca-btn__label {
+    transition: none;
+  }
+}
+
+// ── Article card (nominee + news) ──
+.article-list {
+  display: grid;
+  column-gap: 0.8rem;
+}
+
+.article-item {
+  position: relative;
+  min-width: 0;
+
+  // vertical divider between cards, aligned with the info area
+  // (never after the last card of a list; rows with fewer cards just end)
+  &::after {
+    content: "";
+    position: absolute;
+    right: -0.8rem;
+    bottom: 0;
+    display: none;
+    width: 0.8rem;
+    height: var(--info-h, 18.1rem);
+    background: var(--color-line);
+    pointer-events: none;
+  }
+
+  &:not(:nth-child(4n)):not(:last-child)::after {
+    display: block;
+
+    @media (max-width: 1199px) {
+      display: none;
+    }
+  }
+}
+
+// mobile: the divider between two columns is drawn inside the card, next to the info block only, so it
+// follows the real info height (no fixed --info-h needed)
+@media (max-width: 767px) {
+  .article-list--nominee .article-item:nth-child(odd):not(:last-child) .article-card__info::after,
+  .article-list--news .article-item:not(:last-child) .article-card__info::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: calc(var(--m) * -8);
+    bottom: 0;
+    width: calc(var(--m) * 8);
+    background: #e8e8e8;
+    pointer-events: none;
+  }
+}
+
+.article-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--card-bg, #fff);
+
+  &__thumb-link {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: hidden;
+    aspect-ratio: var(--thumb-ratio, 480 / 275.82);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 3rem rgba(0, 0, 0, 0.12);
+      pointer-events: none;
+    }
+  }
+
+  &__thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  // card hover: image zooms in (thumb-link clips it)
+  @media (hover: hover) {
+    &:hover .article-card__thumb {
+      transform: scale(1.08);
+    }
+  }
+
+  &__info {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: var(--info-dir, row);
+    justify-content: space-between;
+    gap: var(--info-gap, 3.2rem);
+    min-height: var(--info-h, 18.1rem);
+    padding: var(--info-pad, 1.6rem 2rem);
+    background: var(--card-bg, #fff);
+  }
+
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--text-gap, 1.6rem);
+    min-width: 0;
+    min-height: var(--text-h, 0);
+  }
+
+  &__category-link {
+    color: var(--cat-color, inherit);
+    font-size: var(--cat-size, 1.6rem);
+    line-height: 1.32;
+    letter-spacing: var(--cat-ls, -0.016rem);
+    text-transform: uppercase;
+  }
+
+  &__title {
+    font-family: var(--font-title);
+    font-size: var(--title-size, 1.6rem);
+    font-weight: 400;
+    line-height: var(--title-lh, 1.4);
+    letter-spacing: var(--title-ls, 0.048rem);
+  }
+
+  &__title-link {
+    display: block;
+  }
+
+  &__desc {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--color-ink-60);
+    font-size: var(--desc-size, 1.6rem);
+    line-height: 1.32;
+    letter-spacing: var(--desc-ls, -0.016rem);
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+
+  &__cta {
+    flex: 0 0 var(--cta-size, 3.2rem);
+    align-self: var(--cta-align, flex-end);
+    display: grid;
+    place-items: center;
+    width: var(--cta-size, 3.2rem);
+    height: var(--cta-size, 3.2rem);
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--color-wca-black);
+
+    img {
+      display: block;
+      width: var(--cta-icon, 2rem);
+      height: var(--cta-icon, 2rem);
+    }
+  }
+
+  // arrow flies out to the top-right and re-enters from the bottom-left;
+  // lib.js (cardArrow) toggles .fly on hover-in AND hover-out so it plays on both
+  &__cta img.fly {
+    animation: cardArrowFly 0.55s both;
+  }
+
+  // Nominee: portrait thumb, text stacked over CTA
+  &--nominee {
+    --thumb-ratio: 269.5 / 336.875;
+    --info-dir: column;
+    --card-bg: #f8f8f8;
+    --info-h: 26.0886rem;
+    --info-pad: 2.0146rem 2.4087rem;
+    --text-gap: 1.0073rem;
+    --title-size: 2.0073rem;
+    --title-lh: 1.25;
+    --title-ls: 0.06022rem;
+    --desc-size: 1.6058rem;
+    --desc-ls: -0.016058rem;
+    --info-gap: 1rem;
+    --cta-align: flex-start;
+
+    // Figma mobile (303:5887): 197px card, 4:5 thumb, 20px / 16px info padding, everything scaled by --m
+    @media (max-width: 767px) {
+      --thumb-ratio: 269.5 / 336.875;
+      --info-h: calc(var(--m) * 221.8);
+      --info-pad: calc(var(--m) * 16) calc(var(--m) * 20);
+      --info-gap: calc(var(--m) * 20.073);
+      --text-gap: calc(var(--m) * 10.036);
+      --title-size: calc(var(--m) * 16);
+      --title-ls: 0.03em;
+      --desc-size: calc(var(--m) * 12);
+      --desc-ls: -0.01em;
+      --cta-size: calc(var(--m) * 32.233);
+      --cta-icon: calc(var(--m) * 20.146);
+    }
+  }
+  // News: landscape thumb, text beside CTA
+  &--news {
+    --thumb-ratio: 480 / 275.82;
+    --info-h: 18.1rem;
+    --text-h: 14.9rem;
+
+    // Figma: grey card, text stacked over the CTA
+    @media (min-width: 768px) {
+      --card-bg: #f8f8f8;
+      --info-dir: column;
+      --info-h: 0px;
+      --info-pad: 2rem;
+      --info-gap: 3.2rem;
+      --text-gap: 1.6058rem;
+      --text-h: 0px;
+      --cat-size: 1.6058rem;
+      --cat-ls: -0.01em;
+      --title-size: 2rem;
+      --title-lh: 1.4;
+      --title-ls: 0.03em;
+      --cta-align: flex-start;
+    }
+
+    // Mobile: derived from the desktop card (grey, text over the CTA), scaled with --m like the nominee card
+    @media (max-width: 767px) {
+      --card-bg: #f8f8f8;
+      --info-dir: column;
+      --info-h: 0px;
+      --info-pad: calc(var(--m) * 16) calc(var(--m) * 20);
+      --info-gap: calc(var(--m) * 20.073);
+      --text-gap: calc(var(--m) * 10.036);
+      --text-h: 0px;
+      --cta-align: flex-start;
+      --cat-size: calc(var(--m) * 16);
+      --cat-ls: -0.01em;
+      --cat-color: var(--color-ink-60);
+      --title-size: calc(var(--m) * 18);
+      --title-lh: 1.4;
+      --title-ls: 0.03em;
+      --cta-size: calc(var(--m) * 32.233);
+      --cta-icon: calc(var(--m) * 20.146);
+    }
+  }
+}
+// ── Reveal on scroll (attributes added by lib.js scrollEffects; removed again once shown) ──
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 3.2rem, 0);
+  transition: opacity 0.9s ease var(--rd, 0s), transform 1s cubic-bezier(0.22, 0.61, 0.36, 1) var(--rd, 0s);
+  will-change: opacity, transform;
+
+  &.is-in {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .article-card__thumb {
+    transition: none;
+  }
+
+  .article-card__cta img.fly {
+    animation: none;
+  }
+}
+
+@keyframes cardArrowFly {
+  0% {
+    transform: translate(0, 0);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.3);
+  }
+
+  38% {
+    transform: translate(2.8rem, -2.8rem);
+    animation-timing-function: step-end;
+  }
+
+  52% {
+    transform: translate(-2.8rem, 2.8rem);
+    animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  100% {
+    transform: translate(0, 0);
+  }
+}

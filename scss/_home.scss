@@ -1,0 +1,1680 @@
+// ── Header ──
+// Figma desk 1920 × 100 (two equal zones) · mob 402 × 60
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: 10rem;
+  border-bottom: 0.1rem solid rgba(0, 0, 0, 0.1);
+  background: #fff;
+
+  // Zone 1 — white, logo
+  &__logo {
+    display: flex;
+    flex: 0 0 50%;
+    align-items: center;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 2rem 2.4rem;
+  }
+
+  &__logo-img {
+    display: block;
+    height: 4rem;
+    width: auto;
+    max-width: 100%;
+
+    &--mob {
+      display: none;
+    }
+  }
+
+  // Zone 2 — grey, countdown + nomination pill + menu (always equal width to zone 1)
+  &__right {
+    display: flex;
+    flex: 0 0 50%;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    min-width: 0;
+    background: #f8f8f8;
+  }
+
+  &__countdown {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 4rem;
+    min-width: 0;
+    height: 100%;
+    padding: 2rem 2.4rem;
+  }
+
+  &__countdown-label {
+    font-family: var(--font-title);
+    font-size: 1.4rem;
+    line-height: 1.3;
+    color: rgba(0, 0, 0, 0.6);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  &__timer {
+    display: flex;
+    align-items: center;
+    min-width: 19rem;
+    height: 100%;
+  }
+
+  &__timer-item {
+    display: flex;
+    flex: 0 0 5.7rem;
+    flex-direction: column;
+    gap: 1.2rem;
+    justify-content: center;
+    height: 100%;
+    padding: 0 1rem;
+    line-height: 1;
+  }
+
+  &__timer-num {
+    font-family: var(--font-title);
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    color: var(--color-wca-black);
+  }
+
+  &__timer-unit {
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+    color: rgba(25, 25, 25, 0.4);
+    text-transform: uppercase;
+  }
+
+  &__action {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 2rem 2.4rem;
+  }
+
+  // White capsule: counter + red CTA. Hovering the CTA stretches its red fill to the left over the
+  // counter (counter fades, label re-centres) so the button owns the whole capsule.
+  &__pill {
+    --count-w: 13.4rem;
+    --ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    width: 26.3rem;
+    height: 6rem;
+    padding: 0.4rem;
+    border-radius: 7.1rem;
+    background: #fff;
+  }
+
+  &__count {
+    display: flex;
+    flex: 0 0 var(--count-w);
+    flex-direction: column;
+    gap: 1rem;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 0 0 0 2.4rem;
+    overflow: hidden;
+    // sits above the stretching red fill; clicks fall through to the CTA beneath
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  &__pill:has(.site-header__submit:hover, .site-header__submit:focus-visible) {
+    .site-header__count-num {
+      color: #fff;
+    }
+
+    .site-header__count-label {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .site-header__count-dot {
+      background: #fff;
+    }
+  }
+
+  &__count-num {
+    font-family: var(--font-title);
+    font-size: 2rem;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    color: var(--color-wca-black);
+    transition: color 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  &__count-label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 1.2rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: rgba(25, 25, 25, 0.6);
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: color 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  &__count-dot {
+    flex: 0 0 1rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--color-wca-red);
+    transition: background-color 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  &__submit {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 0.9rem 2.4rem 0.8rem;
+    border-radius: 6.5rem;
+    color: #fff;
+    font-family: var(--font-title);
+    font-size: 1.6rem;
+    line-height: 1.41;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    // the red fill: sits exactly on the button, grows leftwards over the counter on hover
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      background: var(--color-wca-red);
+      transition: left 0.6s var(--ease, cubic-bezier(0.65, 0, 0.35, 1));
+    }
+
+    &:hover::before,
+    &:focus-visible::before {
+      left: calc(-1 * var(--count-w, 0px));
+    }
+  }
+
+  // TẠM ẨN (desktop + mobile) vì chưa có trang khác — bật lại: đổi `display: none` thành `display: flex`
+  &__menu-btn {
+    display: none;
+    flex: 0 0 6rem;
+    align-items: center;
+    justify-content: center;
+    width: 6rem;
+    height: 6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #000;
+    cursor: pointer;
+
+    img {
+      display: block;
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+
+  // Tablet: not enough room for the countdown → drop it, zone 2 hugs its content
+  @media (max-width: 1199px) {
+    &__logo {
+      flex: 1 1 auto;
+    }
+
+    &__right {
+      flex: 0 0 auto;
+    }
+
+    &__countdown {
+      display: none;
+    }
+  }
+
+  // Mobile 402 × 60 (Figma 303:7310) — every size is a multiple of --m (1 Figma px), so the logo / action
+  // split and all inner proportions stay identical at any phone width. The menu button is hidden for now,
+  // so the capsule fills zone 2 with a 20px gutter on both sides.
+  @media (max-width: 767px) {
+    height: calc(var(--m) * 60);
+
+    &__logo {
+      flex: 0 0 40.44%;
+      padding: calc(var(--m) * 12) calc(var(--m) * 20);
+    }
+
+    &__logo-img {
+      &--desk {
+        display: none;
+      }
+
+      &--mob {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+    }
+
+    // zone 2 is white on mobile (grey capsule on white), not grey like desktop
+    &__right {
+      flex: 1 1 0;
+      justify-content: flex-end;
+      background: #fff;
+    }
+
+    &__action {
+      flex: 1 1 auto;
+      gap: calc(var(--m) * 6.022);
+      min-width: 0;
+      padding: calc(var(--m) * 12.044) calc(var(--m) * 20.073);
+    }
+
+    &__pill {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 0;
+      height: calc(var(--m) * 36.131);
+      padding: calc(var(--m) * 4.015);
+      border-radius: calc(var(--m) * 42.755);
+      background: #f1f1f1;
+      --count-w: calc(var(--m) * 78);
+    }
+
+    &__count {
+      gap: calc(var(--m) * 6.022);
+      padding: 0 0 0 calc(var(--m) * 14.452);
+    }
+
+    &__count-num {
+      font-size: calc(var(--m) * 12.044);
+    }
+
+    &__count-label {
+      gap: calc(var(--m) * 2.409);
+      font-size: calc(var(--m) * 7.226);
+    }
+
+    &__count-dot {
+      flex-basis: calc(var(--m) * 6.022);
+      width: calc(var(--m) * 6.022);
+      height: calc(var(--m) * 6.022);
+    }
+
+    &__submit {
+      padding: calc(var(--m) * 5.42) calc(var(--m) * 14.452) calc(var(--m) * 4.817);
+      border-radius: calc(var(--m) * 39.142);
+      font-size: calc(var(--m) * 10.036);
+    }
+
+    &__menu-btn {
+      flex-basis: calc(var(--m) * 36.131);
+      width: calc(var(--m) * 36.131);
+      height: calc(var(--m) * 36.131);
+
+      img {
+        width: calc(var(--m) * 12.044);
+        height: calc(var(--m) * 12.044);
+      }
+    }
+  }
+}
+// ── Hero ──
+.hero-news {
+  position: relative;
+  aspect-ratio: 1920 / 940;
+  overflow: hidden;
+  background: #000;
+
+  // WebGL2 fails / context lost → static poster
+  &.is-nogl {
+    background: url("https://event.mediacdn.vn/wca/2026/warmup/skin/hero-kv/poster.jpg") center / cover no-repeat;
+  }
+
+  &__canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  // Figma mobile: 402 × 443
+  @media (max-width: 767px) {
+    aspect-ratio: 402 / 443;
+  }
+}
+
+// ── About ──
+.about {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24.6rem;
+  padding: 5rem;
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 4rem;
+    width: 151.75rem;
+    max-width: 100%;
+  }
+
+  &__label,
+  &__text {
+    font-size: 2rem;
+    line-height: 1.32;
+    letter-spacing: -0.02rem;
+  }
+
+  &__label {
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  &__content {
+    display: flex;
+    flex: 0 0 59rem;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2.6rem;
+    max-width: 59rem;
+  }
+
+  // Figma: 41px between the last paragraph and the CTA
+  &__text:last-of-type {
+    margin-bottom: 1.5rem;
+  }
+
+  &__title {
+    font-family: var(--font-title);
+    font-size: 17.8447rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.17845rem;
+    text-transform: uppercase;
+    text-box: trim-both cap alphabetic;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1199px) {
+    gap: 6rem;
+
+    &__head {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    &__content {
+      flex-basis: auto;
+    }
+
+    &__title {
+      font-size: 10vw;
+    }
+  }
+
+  &__title-line {
+    display: inline;
+  }
+
+  // vertical "scroll" hint is mobile-only
+  &__scroll {
+    display: none;
+  }
+
+  // Figma mobile: label → 2-line title → text block indented 79px + full-width CTA
+  @media (max-width: 767px) {
+    gap: 0;
+    padding: 2rem 2rem 4.6rem;
+
+    // flatten the head so label / title / content can be re-ordered
+    &__head {
+      display: contents;
+    }
+
+    &__label {
+      order: 1;
+      font-size: 1.2rem;
+      letter-spacing: -0.012rem;
+    }
+
+    &__title {
+      order: 2;
+      margin-top: 4.7rem;
+      font-size: 5rem;
+      line-height: 0.98;
+      letter-spacing: 0.05rem;
+      text-box: normal;
+      white-space: normal;
+    }
+
+    &__title-line {
+      display: block;
+    }
+
+    &__content {
+      order: 3;
+      gap: 1.85rem;
+      max-width: none;
+      margin: 9.6rem 0 0 6rem;
+    }
+
+    &__text {
+      color: var(--color-ink-60);
+      font-size: 1.4rem;
+      letter-spacing: -0.014rem;
+    }
+
+    &__text:last-of-type {
+      margin-bottom: 1.35rem;
+    }
+
+    &__scroll {
+      position: absolute;
+      top: 2rem;
+      right: 2.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.6rem;
+      color: var(--color-ink-60);
+    }
+
+    &__scroll-text {
+      height: 12rem;
+      font-size: 1.2rem;
+      line-height: 1.32;
+      letter-spacing: -0.012rem;
+      text-transform: uppercase;
+      white-space: nowrap;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    &__scroll-arrow {
+      display: block;
+      flex: 0 0 auto;
+      margin-left: 0.2rem;
+    }
+  }
+}
+
+// ── Nomination ──
+.nomination {
+
+  // WebGL2 hero banner (markup in home.html, behaviour in lib.js → nominationCover)
+  &__cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1920 / 700;
+    background: #000;
+    overflow: hidden;
+    container-type: inline-size;
+
+    &,
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+  }
+
+  &__cover-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__cover-scrim {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 56cqw;
+    height: 36cqw;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side,
+        rgba(40, 22, 37, 0.62),
+        rgba(40, 22, 37, 0.45) 50%,
+        rgba(40, 22, 37, 0));
+    pointer-events: none;
+
+    &:not(.go) {
+      opacity: 0;
+    }
+  }
+
+  &__cover-copy {
+    --design-px: calc(100cqw / 1920);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(40 * var(--design-px));
+    width: 34.5cqw;
+    color: #fff;
+    text-align: center;
+    pointer-events: none;
+
+    &:not(.go) {
+      visibility: hidden;
+    }
+  }
+
+  &__cover-eb {
+    overflow: hidden;
+  }
+
+  &__cover-win {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  &__cover-eyebrow {
+    font: 400 calc(20 * var(--design-px)) / 1.32 var(--font-body);
+    letter-spacing: -0.01em;
+  }
+
+  &__cover-title {
+    margin: 0;
+    font: 500 calc(42 * var(--design-px)) / 1.1 var(--font-title);
+    letter-spacing: 0.01em;
+
+    >span {
+      display: block;
+    }
+  }
+
+  &__cover-num {
+    display: inline-block;
+    min-width: 1.9em;
+    text-align: right;
+  }
+
+  // Hover/animation comes from .wca-btn (see _common.scss)
+  &__cover-cta {
+    pointer-events: auto;
+  }
+
+  &__cover-error {
+    position: absolute;
+    right: 1.2rem;
+    bottom: 1rem;
+    font-size: 1.3rem;
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  // Figma 1920: left category zone 480px = 25%, nominee grid the remaining 75% (kept at every breakpoint ≥768)
+  &__list {
+    display: flex;
+    align-items: flex-start;
+    background: linear-gradient(to right, #f8f8f8 25%, #fff 25%);
+  }
+
+  @media (max-width: 767px) {
+    &__list {
+      flex-direction: column;
+      background: #fff;
+    }
+  }
+
+  // Mobile: 868 × 1144 artboard
+  @media (max-width: 767px) {
+
+    // let the heading + sticky tab strip span the full width (the strip scrolls itself)
+    &__list {
+      align-items: stretch;
+    }
+
+    &__cover {
+      aspect-ratio: 868 / 1144;
+    }
+
+    &__cover-scrim {
+      width: 103%;
+      height: 84%;
+      background: radial-gradient(ellipse closest-side,
+          rgba(12, 6, 15, 0.88) 8%,
+          rgba(18, 8, 21, 0.7) 45%,
+          rgba(25, 10, 24, 0.3) 72%,
+          transparent 99%);
+    }
+
+    &__cover-copy {
+      gap: clamp(1.6rem, 6.06cqw, 2.4rem);
+      width: 96%;
+    }
+
+    &__cover-title {
+      font-size: 2.8rem;
+      line-height: 110%;
+      letter-spacing: 0.01em;
+    }
+
+    &__cover-eyebrow {
+      font-size: 1.4rem;
+      line-height: 132%;
+      letter-spacing: -0.01em;
+    }
+
+    &__cover-num {
+      min-width: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .nomination__cover,
+  .nomination__cover *,
+  .nomination__cover *::before,
+  .nomination__cover *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .timeline-item--active .timeline-item__dot {
+    animation: none;
+  }
+}
+
+.nomination-filter {
+  position: sticky;
+  top: 10rem; // keeps content clear of the fixed .site-header (10rem)
+  flex: 0 0 25%;
+  width: 25%;
+  max-height: calc(100vh - 10rem);
+  max-height: calc(100dvh - 10rem);
+  box-sizing: border-box;
+  padding: 6rem 0 8.0291rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #f8f8f8;
+
+  // 6px rounded progress track (Chrome / Edge / Safari)
+  &::-webkit-scrollbar {
+    width: 0.6rem;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 7.1rem;
+    background: rgba(0, 0, 0, 0.2);
+  }
+
+  &::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  // Firefox: no ::-webkit-scrollbar support (the standard props would override it in Chrome, so scope them)
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+  }
+
+  &__heading {
+    margin-bottom: 3.2rem;
+    padding: 0 5.0182rem 2.0073rem;
+    font-family: var(--font-title);
+    font-size: 4rem;
+    font-weight: 400;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  // Figma: each row is 50.18px tall; the active row is inverted and followed by its description
+  &__link {
+    display: flex;
+    align-items: center;
+    min-height: 5.0182rem;
+    padding: 0 5.0182rem;
+    font-family: var(--font-title);
+    font-size: 1.8rem;
+    line-height: 1.32;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  &__item.is-active &__link {
+    background: var(--color-wca-black);
+    color: #fff;
+  }
+
+  // every item has a description, only the active one is shown
+  &__desc {
+    display: none;
+    padding: 1rem 5.0182rem 3rem;
+    color: var(--color-ink-60);
+    font-size: 1.4rem;
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+  }
+
+  &__item.is-active &__desc {
+    display: block;
+  }
+
+  // Tablet: same 25 / 75 split, rem stays 10px so the panel gets tighter padding
+  @media (max-width: 1199px) {
+    padding: 4rem 0;
+
+    &__heading {
+      padding: 0 2rem 2rem;
+      margin-bottom: 2rem;
+      font-size: 3.2rem;
+    }
+
+    &__link {
+      padding: 0 2rem;
+    }
+
+    &__desc {
+      padding: 1rem 2rem 2rem;
+    }
+  }
+
+  &__heading-pre {
+    display: none;
+  }
+
+  // Figma mobile (303:5887, 402px): grey heading block, then the category tabs as a sticky horizontal strip
+  @media (max-width: 767px) {
+    // flatten the nav so only the tab list (not the heading) is sticky within .nomination__list
+    display: contents;
+
+    &__heading {
+      margin-bottom: 0;
+      padding: calc(var(--m) * 80) calc(var(--m) * 20.073) calc(var(--m) * 32);
+      background: #f8f8f8;
+      font-size: calc(var(--m) * 32);
+      line-height: 1.1;
+      letter-spacing: 0.01em;
+    }
+
+    &__heading-pre {
+      display: inline;
+    }
+
+    // clearance below the fixed header (60px)
+    &__list {
+      position: sticky;
+      top: calc(var(--m) * 60);
+      z-index: 5;
+      display: flex;
+      margin-top: 0;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      background: #fff;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    &__item {
+      flex: 0 0 auto;
+    }
+
+    &__link {
+      min-height: calc(var(--m) * 50.182);
+      padding: 0 calc(var(--m) * 20.073);
+      font-family: var(--font-body);
+      font-size: calc(var(--m) * 14.051);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    &__item.is-active &__link {
+      text-decoration: none;
+    }
+
+    &__desc,
+    &__item.is-active &__desc {
+      display: none;
+    }
+  }
+}
+.nomination-feed {
+  flex: 1;
+  min-width: 0;
+  // 18px white gap between the category zone (480px) and the grid, as in Figma (1920 − 480 − 1422)
+  padding: 6rem 0 0 1.8rem;
+  background: #fff;
+
+  @media (max-width: 1199px) {
+    padding-top: 4rem;
+  }
+
+  @media (max-width: 767px) {
+    padding: 0;
+  }
+}
+// 4 cards per row (Figma 343.48px each, 8px dividers, 24px right gutter)
+.article-list--nominee {
+  grid-template-columns: repeat(4, 1fr);
+  row-gap: 0;
+  padding: 0 2.4rem 0 0;
+
+  // nominee dividers match the info block
+  --info-h: 26.0886rem;
+
+  @media (max-width: 1199px) {
+    grid-template-columns: repeat(2, 1fr);
+    padding-right: 2rem;
+
+    // 2 columns: divider between the pair only, never after the last card of the list
+    .article-item:nth-child(odd):not(:last-child)::after {
+      display: block;
+    }
+  }
+
+  // Figma mobile: edge-to-edge 2-column grid (197px cards, 8px gap). The gap is #f8f8f8 beside the photos and a grey
+  // #e8e8e8 divider beside the info blocks (drawn by .article-card__info::after, see _common.scss)
+  @media (max-width: 767px) {
+    column-gap: calc(var(--m) * 8);
+    padding: 0;
+    background: #f8f8f8;
+
+    .article-item:nth-child(odd):not(:last-child)::after {
+      display: none;
+    }
+  }
+}
+// ── Timeline ──
+.timeline {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 100rem;
+
+  &__head {
+    display: flex;
+    gap: 2.4rem;
+    padding: 18rem 5.0182rem 6rem;
+  }
+
+  &__label {
+    flex: 0 0 42.4rem;
+    font-family: var(--font-title);
+    font-size: 1.8rem;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    color: rgba(25, 25, 25, 0.8);
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+  }
+
+  &__title {
+    font-family: var(--font-title);
+    font-size: 8rem;
+    font-weight: 400;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-box: trim-both cap alphabetic;
+  }
+
+  &__list {
+    display: flex;
+    align-items: stretch;
+  }
+
+  @media (max-width: 1199px) {
+    &__head {
+      flex-direction: column;
+      gap: 2rem;
+      padding: 4rem 2rem 6rem;
+    }
+
+    &__label {
+      flex-basis: auto;
+    }
+
+    &__title {
+      font-size: 4rem;
+      letter-spacing: 0.054rem;
+      white-space: normal;
+    }
+
+    &__list {
+      flex-direction: column;
+    }
+  }
+
+  // Figma mobile (303:5928, 402px)
+  @media (max-width: 767px) {
+    contain-intrinsic-size: auto 145.6rem;
+    padding-bottom: calc(var(--m) * 20);
+
+    &__head {
+      gap: calc(var(--m) * 40);
+      padding: calc(var(--m) * 80) calc(var(--m) * 20.073) calc(var(--m) * 20.073);
+    }
+
+    &__label {
+      font-size: calc(var(--m) * 12.044);
+      line-height: 1.32;
+      letter-spacing: -0.01em;
+      color: var(--color-wca-black);
+    }
+
+    &__title {
+      font-size: calc(var(--m) * 36);
+      line-height: 0.98;
+      letter-spacing: 0.01em;
+      text-box: normal;
+    }
+  }
+}
+
+.timeline-item {
+  --bw-l: 0.4rem;
+  --bw-r: 0.4rem;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+
+  &:first-child {
+    --bw-l: 0;
+  }
+
+  &:last-child {
+    --bw-r: 0;
+  }
+
+  // parallax frame (same technique as .recap): the img is 32% taller than the frame and
+  // lib.js scrollEffects shifts it via --py so it drifts against the scroll direction
+  &__thumb {
+    position: relative;
+    aspect-ratio: 640 / 252.635;
+    overflow: hidden;
+    border: solid #fff;
+    border-width: 0 var(--bw-r) 0 var(--bw-l);
+  }
+
+  // the 1.6:1 artwork is already taller than the 2.5:1 frame when fitted to the width, so the box can grow
+  // to 158% (more of the picture is revealed while it travels) without changing the visible scale
+  &__img {
+    --parallax: 0.26;
+
+    position: absolute;
+    top: -29%;
+    left: 0;
+    width: 100%;
+    height: 158%;
+    object-fit: cover;
+    transform: translate3d(0, var(--py, 0px), 0);
+    will-change: transform;
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    gap: 1.6058rem;
+    min-height: 33.2203rem;
+    padding: 2.0073rem 5.0182rem;
+    background: #fff;
+    border: solid var(--color-line);
+    border-width: 0 var(--bw-r) 0 var(--bw-l);
+  }
+
+  &__info {
+    display: flex;
+    flex: 0 0 20.0727rem;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 20.0727rem;
+  }
+
+  &__status {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1.5rem 0;
+    color: var(--color-wca-black);
+    font-family: var(--font-title);
+    font-size: 1.8rem;
+    line-height: 1.32;
+    letter-spacing: 0.02em;
+    text-box: trim-both cap alphabetic;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    svg {
+      display: block;
+      flex: 0 0 1.6rem;
+      width: 1.6rem;
+      height: 1.6rem;
+      color: var(--color-line);
+    }
+  }
+
+  &:not(.timeline-item--active) &__status {
+    color: var(--color-ink-60);
+  }
+
+  &--active &__status svg {
+    color: var(--color-wca-black);
+    transform-origin: center;
+    animation: timeline-active-dot-pulse 1.5s ease-in-out infinite;
+  }
+
+  &:nth-child(2) &__status svg {
+    color: #afafaf;
+  }
+
+  &__date {
+    font-family: var(--font-title);
+    font-size: 3.2rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--color-ink-60);
+  }
+
+  &__title {
+    font-family: var(--font-title);
+    font-size: 3.6rem;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+  }
+
+  &__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4rem;
+    min-width: 0;
+  }
+
+  &__desc {
+    color: var(--color-ink-60);
+    font-size: 1.6rem;
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+  }
+
+  @media (max-width: 1199px) {
+    --bw-l: 0;
+    --bw-r: 0;
+
+    &__body {
+      flex-direction: column;
+      gap: 2rem;
+      min-height: 0;
+      padding: 2rem;
+    }
+
+    &__info {
+      flex-basis: auto;
+      width: auto;
+      gap: 2rem;
+    }
+
+    &__date,
+    &__title {
+      font-size: 3.2rem;
+      line-height: 1.1;
+      letter-spacing: 0.032rem;
+      text-transform: uppercase;
+    }
+
+    &__date {
+      color: var(--color-wca-black);
+    }
+  }
+
+  // Figma mobile (303:5928): 402 × 210 thumb, then a 220px white row —
+  // left 120px column (status on top, dates at the bottom) | right column (title on top, description at the bottom)
+  @media (max-width: 767px) {
+    &__thumb {
+      aspect-ratio: 402 / 210;
+      border: 0;
+    }
+
+    // frame 402:210 leaves only ~19% headroom, keep the previous box
+    &__img {
+      --parallax: 0.16;
+      top: -16%;
+      height: 132%;
+    }
+
+    &__body {
+      flex-direction: row;
+      flex: none;
+      gap: calc(var(--m) * 20);
+      height: calc(var(--m) * 220);
+      min-height: 0;
+      padding: calc(var(--m) * 20);
+      border: 0;
+    }
+
+    &__info {
+      flex: 0 0 calc(var(--m) * 120);
+      width: calc(var(--m) * 120);
+      gap: 0;
+    }
+
+    &__status {
+      gap: calc(var(--m) * 8);
+      padding: calc(var(--m) * 8) 0;
+      color: var(--color-wca-black);
+      font-family: var(--font-title);
+      font-size: calc(var(--m) * 14);
+      letter-spacing: 0.02em;
+
+      svg {
+        flex-basis: calc(var(--m) * 16);
+        width: calc(var(--m) * 16);
+        height: calc(var(--m) * 16);
+      }
+    }
+
+    // upcoming phases are dimmed as a whole (dot + label), like the Figma 60% opacity
+    &:not(.timeline-item--active) &__status {
+      color: var(--color-wca-black);
+      opacity: 0.6;
+
+      svg {
+        color: #afafaf;
+      }
+    }
+
+    &__date {
+      font-size: calc(var(--m) * 20);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: var(--color-ink-60);
+      text-transform: none;
+      white-space: nowrap;
+    }
+
+    &__content {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    &__title {
+      font-size: calc(var(--m) * 28);
+      line-height: 1.1;
+      letter-spacing: 0.01em;
+      text-transform: none;
+    }
+
+    &__desc {
+      font-size: calc(var(--m) * 14);
+      letter-spacing: -0.01em;
+    }
+  }
+}
+@keyframes timeline-active-dot-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.28);
+  }
+}
+
+// ── WCA 2025 recap ──
+// Figma 1927 × 664: red field + big ray vector + KV artwork (parallax layer) + 399px copy column
+.recap {
+  position: relative;
+  aspect-ratio: 1927 / 664.4;
+  overflow: hidden;
+  background: var(--color-wca-red);
+  color: #fff;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 66.4rem;
+  --parallax: 0.26;
+
+  &__rays,
+  &__kv {
+    position: absolute;
+    display: block;
+    max-width: none;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  &__rays {
+    top: calc(50% + 37.42%);
+    left: calc(50% + 21.185%);
+    width: 137.16%;
+    height: auto;
+    transform: translate(-50%, -50%);
+  }
+
+  // shifted by --py (lib.js scrollEffects) → drifts against the scroll direction
+  &__kv {
+    top: -57.23%;
+    left: calc(50% + 13.64%);
+    width: 66.8%;
+    height: auto;
+    transform: translate3d(-50%, var(--py, 0px), 0);
+    will-change: transform;
+  }
+
+  // combined artwork, only used below 1200px (no Figma for those breakpoints)
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -16% 0;
+    display: none;
+    background: url("../assets/images/wca25-bg.webp") center / cover no-repeat;
+    transform: translate3d(0, var(--py, 0px), 0);
+    will-change: transform;
+  }
+
+  &__inner {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    box-sizing: border-box;
+    width: 39.9rem;
+    padding: 5rem;
+
+    // label + title + copy stay grouped at the top, CTA is pushed to the bottom
+    .wca-btn {
+      margin-top: auto;
+    }
+  }
+
+  &__label {
+    font-family: var(--font-title);
+    font-size: 1.8rem;
+    line-height: 1.32;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-bottom: 4rem;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 3.2rem;
+  }
+
+  &__title {
+    font-family: var(--font-title);
+    font-size: 6rem;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    text-box: trim-both cap alphabetic;
+  }
+
+  &__desc {
+    font-size: 1.6058rem;
+    line-height: 1.41;
+    letter-spacing: -0.06em;
+    text-box: trim-both cap alphabetic;
+    opacity: 0.8;
+  }
+
+  @media (max-width: 1199px) {
+    --parallax: 0.16;
+    aspect-ratio: auto;
+    min-height: 66.2rem;
+
+    &__rays,
+    &__kv {
+      display: none;
+    }
+
+    &::before {
+      display: block;
+    }
+
+    &__label {
+      margin-bottom: 0;
+    }
+
+    &__body {
+      gap: 2rem;
+    }
+
+    &__title {
+      font-size: 4rem;
+      letter-spacing: 0.054rem;
+    }
+
+    &__inner {
+      position: relative;
+      top: auto;
+      bottom: auto;
+      left: auto;
+      gap: 4rem;
+      justify-content: space-between;
+      width: auto;
+      padding: 3rem 2rem;
+    }
+  }
+
+  // Figma mobile (303:5963, 402 × 600): red field + ray vector + KV layer (parallax) + copy column on top.
+  // Positions are percentages of the frame so everything scales with the width.
+  @media (max-width: 767px) {
+    aspect-ratio: 402 / 600;
+    min-height: 0;
+    contain-intrinsic-size: auto 60rem;
+    --parallax: 0.26;
+
+    &::before {
+      display: none;
+    }
+
+    &__rays,
+    &__kv {
+      display: block;
+    }
+
+    &__rays {
+      top: 128.96%;
+      left: calc(50% - 0.07%);
+      width: 509.4%;
+    }
+
+    &__kv {
+      top: 39.17%;
+      left: 58.21%;
+      width: 116.92%;
+    }
+
+    &__inner {
+      gap: calc(var(--m) * 32);
+      justify-content: flex-start;
+      padding: calc(var(--m) * 20.67) calc(var(--m) * 20.073);
+    }
+
+    &__label {
+      font-size: calc(var(--m) * 12);
+      line-height: 1.32;
+      letter-spacing: -0.01em;
+    }
+
+    &__body {
+      gap: calc(var(--m) * 19.928);
+    }
+
+    &__title {
+      font-size: calc(var(--m) * 35.87);
+      line-height: 0.98;
+      letter-spacing: 0.01em;
+    }
+
+    &__desc {
+      font-size: calc(var(--m) * 14);
+      line-height: 1.32;
+      letter-spacing: -0.06em;
+    }
+
+    .wca-btn {
+      margin-top: 0;
+    }
+  }
+}
+// ── News ──
+// Figma: title column = 3/13 of the content width, 24px gap, then up to 4 cards right-aligned
+.news {
+  display: flex;
+  gap: 2.4rem;
+  padding: 6rem 5.0182rem 5.0182rem;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 50rem;
+
+  &__title {
+    flex: 0 0 calc(100% * 3 / 13);
+    font-family: var(--font-title);
+    font-size: 6rem; // same as .recap__title
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    text-box: trim-both cap alphabetic;
+  }
+
+  @media (max-width: 1199px) {
+    flex-direction: column;
+    gap: 3rem;
+    padding: 3rem 2rem;
+
+    &__title {
+      flex-basis: auto;
+      font-size: 4rem;
+    }
+  }
+
+  // Mobile has no Figma of its own: derived from the desktop section (same title style as the recap,
+  // same grey cards with the CTA under the text), scaled with --m, cards edge-to-edge in 2 columns
+  @media (max-width: 767px) {
+    gap: 0;
+    padding: calc(var(--m) * 50) 0;
+    overflow: hidden;
+
+    &__title {
+      padding: calc(var(--m) * 20.073);
+      font-size: calc(var(--m) * 35.87); // same as .recap__title
+      line-height: 0.98;
+      letter-spacing: 0.01em;
+      text-box: normal;
+    }
+  }
+}
+
+// 4 slots per row (8px dividers); fewer articles stay right-aligned, more than 4 are not shown
+.article-list--news {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: flex-end;
+  column-gap: 0.8rem;
+  row-gap: 4.2rem;
+  min-width: 0;
+
+  @media (min-width: 768px) {
+    --info-h: 28.1rem; // divider height (Figma 281px)
+
+    .article-item {
+      flex: 0 0 calc((100% - 2.4rem) / 4);
+
+      &:nth-child(n + 5) {
+        display: none;
+      }
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1199px) {
+    row-gap: 2rem;
+
+    .article-item {
+      flex-basis: calc((100% - 0.8rem) / 2);
+    }
+
+    .article-item:nth-child(odd):not(:last-child)::after {
+      display: block;
+    }
+  }
+
+  // mobile: horizontal scroller, ~75% wide cards so the next one peeks in
+  @media (max-width: 767px) {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    column-gap: calc(var(--m) * 8);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .article-item {
+      flex: 0 0 75.6%;
+      scroll-snap-align: start;
+    }
+
+    .article-item:nth-child(odd):not(:last-child)::after {
+      display: none;
+    }
+  }
+}
+
+// ── Footer ──
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 12rem 5rem 2rem;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 28.6rem;
+
+  &__brand {
+    font-family: var(--font-title);
+    font-size: 15.63rem;
+    line-height: 1;
+    letter-spacing: 0.1563rem;
+    white-space: nowrap;
+  }
+
+  &__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--color-ink-50);
+    font-size: 1.4rem;
+    line-height: 1.2;
+    letter-spacing: -0.084rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  &__social {
+    display: flex;
+    align-items: center;
+    gap: 4.6rem;
+  }
+
+  &__social-list {
+    display: flex;
+    gap: 2rem;
+    font-family: var(--font-title);
+    letter-spacing: 0.056rem;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 1199px) {
+    padding: 6rem 2rem 2rem;
+
+    &__brand {
+      font-size: 8.4vw;
+    }
+
+    &__bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.2rem;
+      white-space: normal;
+    }
+
+    &__social {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+  }
+
+  // Figma mobile (303:5979, 402px): 2-line brand, then social row, copyright, privacy link (all scaled by --m)
+  @media (max-width: 767px) {
+    gap: calc(var(--m) * 20);
+    padding: calc(var(--m) * 100) calc(var(--m) * 20) calc(var(--m) * 20);
+    contain-intrinsic-size: auto 40.6rem;
+
+    &__brand {
+      font-size: calc(var(--m) * 57);
+      line-height: 0.9;
+      letter-spacing: -0.01em;
+      white-space: normal;
+      text-box: trim-both cap alphabetic;
+    }
+
+    &__bottom {
+      gap: calc(var(--m) * 20);
+      width: 100%;
+      font-size: calc(var(--m) * 12);
+      line-height: 1.35;
+      letter-spacing: -0.08em;
+    }
+
+    // order: social row → copyright → privacy link (DOM order is copyright, link, social)
+    &__social {
+      order: -1;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0;
+      width: 100%;
+    }
+
+    &__social-list {
+      gap: calc(var(--m) * 10);
+      letter-spacing: 0.04em;
+    }
+
+    &__copy .u-br-mob {
+      display: none;
+    }
+
+    // copyright + privacy link sit 6px apart
+    &__link {
+      margin-top: calc(var(--m) * -14);
+    }
+  }
+}
