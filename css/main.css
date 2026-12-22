@@ -2503,6 +2503,17 @@ img {
   .home-layout {
     padding-top: calc(var(--m) * 101);
   }
+  .home-layout::before {
+    content: "";
+    position: fixed;
+    top: -200px;
+    right: 0;
+    left: 0;
+    z-index: 99;
+    height: 201px;
+    background: #fff;
+    pointer-events: none;
+  }
 }
 
 .wca-btn {
@@ -3129,16 +3140,6 @@ img {
     flex-wrap: wrap;
     height: calc(var(--m) * 101);
     border-bottom: 0;
-  }
-  .site-header::before {
-    content: "";
-    position: absolute;
-    right: 0;
-    bottom: 100%;
-    left: 0;
-    height: 200px;
-    background: #fff;
-    pointer-events: none;
   }
   .site-header__logo {
     flex: 0 0 auto;

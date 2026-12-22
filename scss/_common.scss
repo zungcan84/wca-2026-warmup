@@ -70,6 +70,21 @@ img {
 
   @media (max-width: 767px) {
     padding-top: calc(var(--m) * 101);
+
+    // In-app browsers (iOS) let the page show through behind their translucent top bar, above the fixed nav.
+    // This white block is fixed on its own, parked off screen at a negative top, right above the nav
+    // (1px overlap: no hairline, and it is never culled as fully off screen).
+    &::before {
+      content: "";
+      position: fixed;
+      top: -200px;
+      right: 0;
+      left: 0;
+      z-index: 99; // just under .site-header
+      height: 201px;
+      background: #fff;
+      pointer-events: none;
+    }
   }
 }
 

@@ -326,19 +326,6 @@
     height: calc(var(--m) * 101);
     border-bottom: 0;
 
-    // In-app browsers (iOS) let the page show through behind their translucent top bar, above the fixed nav:
-    // extend the nav's white upwards so nothing scrolls past there
-    &::before {
-      content: "";
-      position: absolute;
-      right: 0;
-      bottom: 100%;
-      left: 0;
-      height: 200px;
-      background: #fff;
-      pointer-events: none;
-    }
-
     &__logo {
       flex: 0 0 auto;
       height: calc(var(--m) * 70);
