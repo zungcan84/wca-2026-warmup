@@ -74,13 +74,12 @@ img {
 }
 
 // ── CTA button: round icon cell + label pill (dark by default, --light = white) ──
-// Hover: the icon cell slides from the left to the right edge, the label slides left into its place
+// Hover: the arrow flies out to the top-right and re-enters from the bottom-left; icon cell and label stay put
 .wca-btn {
   --btn-h: 5rem;
   --btn-gap: 0.4rem;
   --btn-bg: #000;
   --btn-fg: #fff;
-  --btn-ease: cubic-bezier(0.65, 0, 0.35, 1);
 
   position: relative;
   display: inline-flex;
@@ -121,7 +120,6 @@ img {
     border-radius: 50%;
     background: var(--btn-bg);
     overflow: hidden;
-    transition: left 0.5s var(--btn-ease);
 
     img {
       display: block;
@@ -140,18 +138,12 @@ img {
     border-radius: 5.098rem;
     background: var(--btn-bg);
     color: var(--btn-fg);
-    transition: transform 0.5s var(--btn-ease);
   }
 
-  &:hover:not(:disabled),
-  &:focus-visible:not(:disabled) {
-    .wca-btn__icon {
-      left: calc(100% - var(--btn-h));
-    }
-
-    .wca-btn__label {
-      transform: translateX(calc(-1 * (var(--btn-h) + var(--btn-gap))));
-    }
+  // hover / focus: only the arrow moves (lib.js wcaButton toggles .fly), same flight as the card arrow
+  &__icon img.fly {
+    --fly: 4rem;
+    animation: cardArrowFly 0.55s both;
   }
 
   &--light {
@@ -196,9 +188,8 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wca-btn__icon,
-  .wca-btn__label {
-    transition: none;
+  .wca-btn__icon img.fly {
+    animation: none;
   }
 }
 
@@ -477,12 +468,12 @@ img {
   }
 
   38% {
-    transform: translate(2.8rem, -2.8rem);
+    transform: translate(var(--fly, 2.8rem), calc(-1 * var(--fly, 2.8rem)));
     animation-timing-function: step-end;
   }
 
   52% {
-    transform: translate(-2.8rem, 2.8rem);
+    transform: translate(calc(-1 * var(--fly, 2.8rem)), var(--fly, 2.8rem));
     animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
   }
 

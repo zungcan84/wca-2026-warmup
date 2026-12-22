@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "818025df8e";
+      window.WCA_VERSION = "f470dbebca";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -45,8 +45,8 @@
       if ("scrollRestoration" in history) history.scrollRestoration = "manual";
       if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     </script>
-    <link rel="stylesheet" href="css/main.css?v=818025df8e" />
-    <script type="module" src="js/importHtml.js?v=818025df8e"></script>
+    <link rel="stylesheet" href="css/main.css?v=f470dbebca" />
+    <script type="module" src="js/importHtml.js?v=f470dbebca"></script>
   </head>
 
   <body data-page="home">
@@ -478,9 +478,9 @@
       <div data-html-module="assets/html-modules/nominee-detail-popup.html"></div>
     </main>
 
-    <script src="js/jquery-4.0.0.slim.min.js?v=818025df8e"></script>
-    <script src="js/swiper-bundle.min.js?v=818025df8e"></script>
-    <script src="js/fancybox.umd.js?v=818025df8e"></script>
-    <script type="module" src="js/init-dist.js?v=818025df8e"></script>
+    <script src="js/jquery-4.0.0.slim.min.js?v=f470dbebca"></script>
+    <script src="js/swiper-bundle.min.js?v=f470dbebca"></script>
+    <script src="js/fancybox.umd.js?v=f470dbebca"></script>
+    <script type="module" src="js/init-dist.js?v=f470dbebca"></script>
   </body>
 </html>

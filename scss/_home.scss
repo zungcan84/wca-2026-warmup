@@ -566,7 +566,8 @@
     position: relative;
     width: 100%;
     aspect-ratio: 1920 / 700;
-    background: #000;
+    // stand-in for the artwork's own gradient backdrop until the canvas has drawn it (never black)
+    background: linear-gradient(#31232f, #29202a 20%, #2a2029 40%, #36222d 70%, #3a222e 80%, #70283a 90%, #b2304b);
     overflow: hidden;
     container-type: inline-size;
 
@@ -701,6 +702,7 @@
 
     &__cover {
       aspect-ratio: 868 / 1144;
+      background: linear-gradient(#5d3349, #462b3c 20%, #362532 40%, #241e26 70%, #d43453 80%, #f75f8d 90%, #f782b2);
     }
 
     &__cover-scrim {

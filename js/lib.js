@@ -38,6 +38,14 @@ export const wcaButton = () => {
     fly(btn);
   });
 
+  // same as the card arrow: it flies on the way out too
+  document.addEventListener("pointerout", (e) => {
+    if (e.pointerType === "touch") return;
+    const btn = e.target.closest(".wca-btn");
+    if (!btn || btn.contains(e.relatedTarget)) return;
+    fly(btn);
+  });
+
   document.addEventListener("focusin", (e) => {
     const btn = e.target.closest(".wca-btn");
     if (btn && btn.matches(":focus-visible")) fly(btn);
@@ -1128,11 +1136,11 @@ export const nominationCover = () => {
           entries => {
             const hit = entries[entries.length - 1];
             const was = inView;
-            inView = hit.isIntersecting && (started || hit.intersectionRatio >= 0.3);
-            if (inView && !was) {
-              begin();
-              resume();
-            }
+            inView = hit.isIntersecting;
+            // the gradient backdrop is drawn as soon as the banner peeks in; the intro waits for 30%
+            if (inView && !started && hit.intersectionRatio < 0.3) I0 = Infinity;
+            else if (inView) begin();
+            if (inView && !was) resume();
           },
           { threshold: [0, 0.3] },
         );
@@ -1633,6 +1641,8 @@ export const heroKv = () => {
   //   UI trước (hình rời: sao, nón, chuỗi, bóng, viên) ≥ 1× · logo W 0.82× · nền 0.65×
   // LAG = phần chậm lại so với trang; RISE = hình rời gần nhất trôi nhanh hơn trang bao nhiêu.
   const SCROLL = { bgLag: .35, logoLag: .18, rise: .12 };
+  // Mobile: parallax chỉ có ở nền và logo W; hình rời giữ nguyên chuyển động riêng và đi cùng nền.
+  const phone = matchMedia('(max-width: 767px)');
   const FRONT = new Set(['star', 'cone', 'chain', 'ball', 'pill']);
   const scrollAim = () => { par.ts = still.matches ? 0 : Math.max(0, Math.min(1, scrollY / (hero.offsetHeight || 1))); need = true; };
   addEventListener('scroll', scrollAim, { passive: true });
@@ -1681,7 +1691,7 @@ export const heroKv = () => {
       tiles.push({ view, panel: p, box: [x0, y0, x1-x0, y1-y0], world: [view[0]+x0/k, view[1]+y0/k, view[0]+x1/k, view[1]+y1/k], lit: tileLit(i) });
     }
     const ks = k*cur.s, px = -par.x*PAR.amt*PAR.amp, py = -par.y*PAR.amt*PAR.amp, lift = -par.s*SCROLL.logoLag*H/ks, wx = px*PAR.w*k/ks, wy = py*PAR.w*k/ks;
-    E.renderTiles({ grade: [P.con, P.sat, P.bri, P.dep], grain: P.grain, cell: cv.clientWidth < 700 ? 1 : Math.max(1, P.cell*dpr*.65), seed: P.gfps ? Math.floor(t*Math.round(P.T*P.gfps) + 1e-6) : 0, sgn: -1, bg: [0, 0, 0], hide: id => P.hide[G_OF[id]], still: id => G_OF[id] === 'bg', motion: withPar(mot(t), par.s*H/k), fly: P.fly > 0, inst: id => mot.offsets(t, id) },
+    E.renderTiles({ grade: [P.con, P.sat, P.bri, P.dep], grain: P.grain, cell: cv.clientWidth < 700 ? 1 : Math.max(1, P.cell*dpr*.65), seed: P.gfps ? Math.floor(t*Math.round(P.T*P.gfps) + 1e-6) : 0, sgn: -1, bg: [0, 0, 0], hide: id => P.hide[G_OF[id]], still: id => G_OF[id] === 'bg', motion: withPar(mot(t), phone.matches ? 0 : par.s*H/k), fly: P.fly > 0, inst: id => mot.offsets(t, id) },
       tiles, [[WL, 0, -.6], [WR, 1, 1]].map(([id, n, d]) => ({ ids: new Set([id]), lit: litW(n), view: [WC[0] - W/2/ks - wx - px*PAR.w2*d - (n - .5)*PAR.gap, WC[1] - H/2/ks - wy - py*PAR.w2*d + lift, W/ks, H/ks] })));
   };
   // đo tốc độ thật, chậm thì hạ độ nét một nấc rồi đo lại: có nhanh lên thì giữ, không thì trả lại độ nét và thôi hẳn

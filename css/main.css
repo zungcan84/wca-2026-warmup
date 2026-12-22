@@ -2510,7 +2510,6 @@ img {
   --btn-gap: 0.4rem;
   --btn-bg: #000;
   --btn-fg: #fff;
-  --btn-ease: cubic-bezier(0.65, 0, 0.35, 1);
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -2548,7 +2547,6 @@ img {
   border-radius: 50%;
   background: var(--btn-bg);
   overflow: hidden;
-  transition: left 0.5s var(--btn-ease);
 }
 .wca-btn__icon img {
   display: block;
@@ -2565,13 +2563,10 @@ img {
   border-radius: 5.098rem;
   background: var(--btn-bg);
   color: var(--btn-fg);
-  transition: transform 0.5s var(--btn-ease);
 }
-.wca-btn:hover:not(:disabled) .wca-btn__icon, .wca-btn:focus-visible:not(:disabled) .wca-btn__icon {
-  left: calc(100% - var(--btn-h));
-}
-.wca-btn:hover:not(:disabled) .wca-btn__label, .wca-btn:focus-visible:not(:disabled) .wca-btn__label {
-  transform: translateX(calc(-1 * (var(--btn-h) + var(--btn-gap))));
+.wca-btn__icon img.fly {
+  --fly: 4rem;
+  animation: cardArrowFly 0.55s both;
 }
 .wca-btn--light {
   --btn-bg: #fff;
@@ -2605,9 +2600,8 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wca-btn__icon,
-  .wca-btn__label {
-    transition: none;
+  .wca-btn__icon img.fly {
+    animation: none;
   }
 }
 .article-list {
@@ -2854,11 +2848,11 @@ img {
     animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.3);
   }
   38% {
-    transform: translate(2.8rem, -2.8rem);
+    transform: translate(var(--fly, 2.8rem), calc(-1 * var(--fly, 2.8rem)));
     animation-timing-function: step-end;
   }
   52% {
-    transform: translate(-2.8rem, 2.8rem);
+    transform: translate(calc(-1 * var(--fly, 2.8rem)), var(--fly, 2.8rem));
     animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
   }
   100% {
@@ -3337,7 +3331,7 @@ img {
   position: relative;
   width: 100%;
   aspect-ratio: 1920/700;
-  background: #000;
+  background: linear-gradient(#31232f, #29202a 20%, #2a2029 40%, #36222d 70%, #3a222e 80%, #70283a 90%, #b2304b);
   overflow: hidden;
   container-type: inline-size;
 }
@@ -3444,6 +3438,7 @@ img {
   }
   .nomination__cover {
     aspect-ratio: 868/1144;
+    background: linear-gradient(#5d3349, #462b3c 20%, #362532 40%, #241e26 70%, #d43453 80%, #f75f8d 90%, #f782b2);
   }
   .nomination__cover-scrim {
     width: 103%;
