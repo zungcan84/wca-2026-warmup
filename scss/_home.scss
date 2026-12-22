@@ -5,6 +5,11 @@
     transform: translate3d(0, -101%, 0);
   }
 
+  // parked above the screen it would still show behind a translucent browser bar
+  &:not(.is-nav-in) .site-header {
+    visibility: hidden;
+  }
+
   .about__head,
   .about__title,
   .about__label,
@@ -67,8 +72,8 @@
   width: 100%;
   height: 10rem;
   border-bottom: 0.1rem solid rgba(0, 0, 0, 0.1);
-  // 99%, not solid: a fully opaque bar over the WebGL banner makes Chrome mis-clip the canvas (black band at its bottom)
-  background: rgba(255, 255, 255, 0.99);
+  // 99.6%, not solid: a fully opaque bar over the WebGL banner makes Chrome mis-clip the canvas (black band at its bottom)
+  background: rgba(255, 255, 255, 0.996);
 
   // Zone 1 — white, logo
   &__logo {
@@ -321,6 +326,19 @@
     height: calc(var(--m) * 101);
     border-bottom: 0;
 
+    // In-app browsers (iOS) let the page show through behind their translucent top bar, above the fixed nav:
+    // extend the nav's white upwards so nothing scrolls past there
+    &::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 100%;
+      left: 0;
+      height: 200px;
+      background: #fff;
+      pointer-events: none;
+    }
+
     &__logo {
       flex: 0 0 auto;
       height: calc(var(--m) * 70);
@@ -398,7 +416,7 @@
       justify-content: space-between;
       height: calc(var(--m) * 31);
       padding: 0 calc(var(--m) * 20) 0 calc(var(--m) * 16);
-      background: rgba(241, 241, 241, 0.99); // not solid, same reason as the header background
+      background: rgba(241, 241, 241, 0.996); // not solid, same reason as the header background
       color: rgba(0, 0, 0, 0.4);
       font-size: calc(var(--m) * 14);
       line-height: 1;

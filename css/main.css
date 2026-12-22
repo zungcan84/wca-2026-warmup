@@ -2862,6 +2862,9 @@ img {
 .is-intro .site-header {
   transform: translate3d(0, -101%, 0);
 }
+.is-intro:not(.is-nav-in) .site-header {
+  visibility: hidden;
+}
 .is-intro .about__head,
 .is-intro .about__title,
 .is-intro .about__label,
@@ -2916,7 +2919,7 @@ img {
   width: 100%;
   height: 10rem;
   border-bottom: 0.1rem solid rgba(0, 0, 0, 0.1);
-  background: rgba(255, 255, 255, 0.99);
+  background: rgba(255, 255, 255, 0.996);
 }
 .site-header__logo {
   display: flex;
@@ -3127,6 +3130,16 @@ img {
     height: calc(var(--m) * 101);
     border-bottom: 0;
   }
+  .site-header::before {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    left: 0;
+    height: 200px;
+    background: #fff;
+    pointer-events: none;
+  }
   .site-header__logo {
     flex: 0 0 auto;
     height: calc(var(--m) * 70);
@@ -3190,7 +3203,7 @@ img {
     justify-content: space-between;
     height: calc(var(--m) * 31);
     padding: 0 calc(var(--m) * 20) 0 calc(var(--m) * 16);
-    background: rgba(241, 241, 241, 0.99);
+    background: rgba(241, 241, 241, 0.996);
     color: rgba(0, 0, 0, 0.4);
     font-size: calc(var(--m) * 14);
     line-height: 1;
