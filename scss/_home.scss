@@ -875,6 +875,13 @@
     line-height: 1.32;
     letter-spacing: 0.02em;
     text-transform: uppercase;
+    transition: background-color 0.2s;
+  }
+
+  @media (hover: hover) {
+    &__item:not(.is-active) &__link:hover {
+      background: #e4e4e4;
+    }
   }
 
   &__item.is-active &__link {

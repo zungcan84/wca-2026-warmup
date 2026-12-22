@@ -3602,6 +3602,12 @@ img {
   line-height: 1.32;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+  transition: background-color 0.2s;
+}
+@media (hover: hover) {
+  .nomination-filter__item:not(.is-active) .nomination-filter__link:hover {
+    background: #e4e4e4;
+  }
 }
 .nomination-filter__item.is-active .nomination-filter__link {
   background: var(--color-wca-black);
@@ -4688,7 +4694,7 @@ img {
   height: 5rem;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
   background: #000;
   cursor: pointer;
 }
@@ -4766,6 +4772,67 @@ img {
 .submit-popup__select-icon {
   flex: 0 0 1.6rem;
   pointer-events: none;
+  transition: transform 0.2s;
+}
+.submit-popup__control-wrap--select {
+  position: relative;
+  cursor: pointer;
+}
+.submit-popup__control-wrap.is-open .submit-popup__select-icon {
+  transform: rotate(180deg);
+}
+.submit-popup__select {
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.submit-popup__select.is-empty {
+  color: var(--color-black-02);
+}
+.submit-popup__select-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.submit-popup__options {
+  --option-pad: 3.2rem;
+  position: absolute;
+  top: calc(100% + 1px);
+  right: 0;
+  left: 0;
+  z-index: 10;
+  max-height: 36rem;
+  padding: 1.2rem 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--color-black-01), 0 1.2rem 3.2rem rgba(0, 0, 0, 0.12);
+  cursor: default;
+}
+@media (max-width: 767px) {
+  .submit-popup__options {
+    --option-pad: 20px;
+  }
+}
+.submit-popup__option {
+  padding: 1.2rem var(--option-pad);
+  color: var(--color-wca-black);
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  line-height: 1.32;
+  letter-spacing: 0.032rem;
+  cursor: pointer;
+}
+.submit-popup__option.is-current {
+  background: #e4e4e4;
+}
+.submit-popup__option[aria-selected=true] {
+  background: var(--color-wca-black);
+  color: #fff;
 }
 .submit-popup__hint {
   padding-top: 0.8rem;
