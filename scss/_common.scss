@@ -87,14 +87,13 @@ img {
     overflow: hidden;
   }
 
-  // no position / z-index here: a stacking context would put the nav under the detail popup
+  // no position / z-index / -webkit-overflow-scrolling here: on iOS they create a stacking context around the nav
   .home-layout {
     height: 100vh;
     height: 100dvh;
     padding-top: 0; // on a scroller it would also push the sticky category tabs down → margin on the hero instead
     overflow: hidden auto;
     overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
   }
 
   .hero-news {

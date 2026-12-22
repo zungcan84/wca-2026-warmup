@@ -2520,7 +2520,6 @@ img {
   padding-top: 0;
   overflow: hidden auto;
   overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
 }
 .is-frame-scroll .hero-news {
   margin-top: calc(var(--m) * 101);
@@ -4626,6 +4625,9 @@ img {
   }
   .fancybox__dialog:has(.detail-popup) .fancybox__container {
     --fancybox-backdrop-bg: #fff;
+  }
+  .fancybox__dialog:has(.detail-popup) .fancybox__backdrop {
+    position: absolute;
   }
   .fancybox__dialog:has(.detail-popup) .fancybox__slide {
     padding: 0;

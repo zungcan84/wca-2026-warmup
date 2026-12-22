@@ -294,6 +294,11 @@
       --fancybox-backdrop-bg: #fff;
     }
 
+    // stays inside the dialog, i.e. below the nav, so it can never cover the nav whatever the stacking order
+    .fancybox__backdrop {
+      position: absolute;
+    }
+
     // full-bleed sheet: drop Fancybox's 8px slide inset
     .fancybox__slide {
       padding: 0;
