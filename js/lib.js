@@ -119,8 +119,10 @@ export const nominationFilter = () => {
     activate(link.closest(".nomination-filter__item"));
   });
 
-  const current = items.find((el) => el.classList.contains("is-active"));
-  if (current) requestAnimationFrame(() => scrollTabIntoView(current));
+  // Mobile opens on the first tab ("Tất cả hạng mục"); desktop keeps the tab marked is-active in home.html
+  const isMobile = matchMedia("(max-width: 767px)").matches;
+  const current = isMobile ? items[0] : items.find((el) => el.classList.contains("is-active"));
+  if (current) requestAnimationFrame(() => activate(current));
 };
 
 // ── Nomination cover (WebGL2 hero banner) ──
