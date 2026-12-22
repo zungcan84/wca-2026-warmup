@@ -1740,7 +1740,7 @@ export const heroKv = () => {
       for (const o of E.ops) if (o.k === 'comp' && G_OF[o.n.id] === 'hill') o.list.forEach(q => { if (q.L.bb[3] > o.n.bb[3] - 8) q.L.bleed = 4; }); // chân đồi phủ kín mép ô
       mot = makeMotion(E, P);
       layout(0, true); draw(0); setPlay(playing); hero.classList.add('is-on'); if (it >= IN.end) heroDone();
-      it = Math.max(it, phone.matches ? .6 : 1e-6); // mobile: khung còn đang mở từ một điểm nên cho sáng sớm hơn, tránh mở ra một mảng đen
+      it = Math.max(it, .6); // khung còn đang mở từ một điểm nên cho sáng sớm hơn, tránh mở ra một mảng đen
       await new Promise(x => setTimeout(x, 120)); heroReady(); sync();
       new ResizeObserver(() => layout()).observe(hero);
       new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(hero);
@@ -1915,9 +1915,8 @@ export const scrollEffects = () => {
 };
 
 // ── Opening sequence ──
-// Desktop: hero animation → nav slides down → about.
-// Mobile: white page → the hero frame opens (point → line → full size, .is-hero-open in _home.scss); half-way through,
-// nav and about follow. Scrolling stays locked until the hero animation has finished.
+// White page → the hero frame opens (point → line → full size, .is-hero-open in _home.scss); half-way through,
+// nav and about follow. Scrolling stays locked until the hero animation has finished. Same on desktop and mobile.
 // html.is-intro (set inline in home.html) hides everything; heroKv fires HERO_READY / HERO_DONE.
 const NAV_SLIDE = 700; // ms, a little under the .site-header transition so about follows without a gap
 const HERO_HALF_OPEN = 1350; // ms into the 1.9s heroOpen keyframes: the frame is at 50% height
@@ -1942,41 +1941,24 @@ export const pageIntro = () => {
   root.dataset.intro = "wait";
   if (!root.classList.contains("is-intro")) return;
 
-  let done = false;
-  const run = (delay) => {
-    if (done) return;
-    done = true;
-    removeEventListener("scroll", onScroll);
-    root.classList.add("is-nav-in");
+  const unlock = lockScroll();
+  let opened = false;
+  const open = () => {
+    if (opened) return;
+    opened = true;
+    root.classList.add("is-hero-open");
+    setTimeout(() => root.classList.add("is-nav-in"), HERO_HALF_OPEN);
     setTimeout(() => {
       revealAbout();
       root.classList.remove("is-intro");
       setTimeout(() => root.classList.remove("is-nav-in"), 1000);
-    }, delay);
+    }, HERO_HALF_OPEN + NAV_SLIDE);
   };
-  // desktop: the visitor scrolls before the hero is done → show everything right away
-  const onScroll = () => scrollY > 10 && run(0);
 
-  if (matchMedia("(max-width: 767px)").matches) {
-    const unlock = lockScroll();
-    let opened = false;
-    const open = () => {
-      if (opened) return;
-      opened = true;
-      root.classList.add("is-hero-open");
-      setTimeout(() => run(NAV_SLIDE), HERO_HALF_OPEN);
-    };
-    document.addEventListener(HERO_READY, open, { once: true });
-    document.addEventListener(HERO_DONE, unlock, { once: true });
-    setTimeout(open, HERO_START_LIMIT);
-    setTimeout(unlock, INTRO_LIMIT);
-    return;
-  }
-
-  document.addEventListener(HERO_DONE, () => run(NAV_SLIDE), { once: true });
-  addEventListener("scroll", onScroll, { passive: true });
-  setTimeout(() => !document.querySelector(".hero-news.is-on") && run(NAV_SLIDE), HERO_START_LIMIT);
-  setTimeout(() => run(NAV_SLIDE), INTRO_LIMIT);
+  document.addEventListener(HERO_READY, open, { once: true });
+  document.addEventListener(HERO_DONE, unlock, { once: true });
+  setTimeout(open, HERO_START_LIMIT);
+  setTimeout(unlock, INTRO_LIMIT);
 };
 
 // ── Card arrow: flies out and back in when the pointer enters / leaves the CTA button itself ──

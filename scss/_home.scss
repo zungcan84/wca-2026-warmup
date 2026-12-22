@@ -14,15 +14,13 @@
   }
 }
 
-// Mobile: the hero frame opens from a point into a line, then to full height (white page around it)
-@media (max-width: 767px) {
-  .is-intro .hero-news {
-    clip-path: inset(50%);
-  }
+// The hero frame opens from a point into a line, then to full height (white page around it)
+.is-intro .hero-news {
+  clip-path: inset(50%);
+}
 
-  .is-hero-open .hero-news {
-    animation: heroOpen 1.9s both;
-  }
+.is-hero-open .hero-news {
+  animation: heroOpen 1.9s both;
 }
 
 @keyframes heroOpen {
@@ -48,6 +46,7 @@
 
 .is-scroll-locked {
   overflow: hidden;
+  scrollbar-gutter: stable; // no sideways jump when the desktop scrollbar comes back
   overscroll-behavior: none;
 }
 
