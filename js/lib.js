@@ -465,8 +465,8 @@ export const nominationCover = () => {
   let SPIN = 0;
 
   const M = { x: 0, y: 0, tx: 0, ty: 0 };
-  // parallax khi cuộn: khung giữ nguyên, vật thể (sao, ống, mảng tròn, mặt) trôi theo độ sâu; nền đứng yên nên không lộ mép. Đơn vị khung (FH=700); đổi dấu để đảo chiều.
-  const SCROLL_AMP = 220;
+  // parallax khi cuộn: chữ (lớp trước) chạy nhanh hơn — xem updateCopyParallax. Vật thể trên nền chỉ nhích nhẹ theo độ sâu nên luôn chậm hơn chữ. Đơn vị khung (FH=700).
+  const SCROLL_AMP = 40;
   const SCROLL_DEP = { star: 1, tube: 0.85, face: 0.7, pie: 0.55 };
   let SCR = 0;
   const onPointerMove = e => {
@@ -1627,9 +1627,10 @@ export const heroKv = () => {
   const TIP = ['4473','3469','3473','3470'], rnd = id => (parseInt(id) * .6180339) % 1; // sao đầu pháo hoa đi cùng pháo hoa
   const depth = id => id === '3471' ? 0 : TIP.includes(id.slice(0, 4)) ? DEPTH.fire : id === '3353' || id === '3356' ? .4 : (DEPTH[G_OF[id]] || 0) * (G_OF[id] === 'star' || G_OF[id] === 'pill' ? .8 + .4*rnd(id) : 1);
   const par = { x: 0, y: 0, tx: 0, ty: 0, s: 0, ts: 0, b0: null, free: matchMedia('(hover: none)').matches };
-  // parallax khi cuộn: KHÔNG phóng, KHÔNG đổi tỉ lệ khung — các lớp vật thể trôi lên theo độ sâu (gần thì nhanh), nền/đồi đứng yên. Tăng SCROLL_GAIN = trôi nhiều hơn, đổi dấu = đảo chiều.
-  const SCROLL_GAIN = 9;
-  const scrollAim = () => { par.ts = still.matches ? 0 : Math.max(0, Math.min(1, scrollY / (hero.offsetHeight || 1))) * SCROLL_GAIN; need = true; };
+  // parallax khi cuộn: lớp đứng trước chạy nhanh hơn lớp phía sau. Nền đi đúng tốc độ trang; logo W (trước cùng) trôi lên thêm
+  // SCROLL_LOGO × quãng cuộn; các vật thể trên nền chỉ nhích nhẹ theo độ sâu (SCROLL_OBJ), luôn chậm hơn logo.
+  const SCROLL_LOGO = .35, SCROLL_OBJ = .06;
+  const scrollAim = () => { par.ts = still.matches ? 0 : Math.max(0, Math.min(1, scrollY / (hero.offsetHeight || 1))); need = true; };
   addEventListener('scroll', scrollAim, { passive: true });
   const parStep = sec => { if (still.matches || !PAR.amt || !playing) return;
     if (par.free) { par.tx = .55*Math.sin(performance.now()/3400); par.ty = .55*Math.sin(performance.now()/4700 + 1); } // máy cảm ứng chưa có tín hiệu: tự trôi chậm
@@ -1640,9 +1641,10 @@ export const heroKv = () => {
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (e.pointerType !== 'mouse') par.free = !par.b0; });
   addEventListener('deviceorientation', e => { if (e.gamma == null || e.beta == null) return; // nghiêng máy: tư thế cầm quen dần thành mốc giữa
     const b = par.b0 ??= [e.gamma, e.beta]; b[0] += (e.gamma-b[0])*.004; b[1] += (e.beta-b[1])*.004; const land = innerWidth > innerHeight; aim((land ? e.beta-b[1] : e.gamma-b[0])/18, (land ? -(e.gamma-b[0]) : e.beta-b[1])/18); });
-  const withPar = M => { const X = par.x*PAR.amt, Y = par.y*PAR.amt, S = par.s; if (Math.abs(X) + Math.abs(Y) + Math.abs(S) < 1e-4) return M;
+  const withPar = (M, S) => { const X = par.x*PAR.amt, Y = par.y*PAR.amt; // S: quãng trôi khi cuộn, đơn vị artwork
+    if (Math.abs(X) + Math.abs(Y) + Math.abs(S) < 1e-4) return M;
     return id => { const m = M(id), d = depth(id); if (G_OF[id] === 'bg') { const k = PAR.bg*(.5 + rnd(id)); return { ...m, gp: [X*k, Y*k] }; } if (!d) return m;
-      const A = [...(m && m.A || [1,0,0, 0,1,0])]; A[2] -= X*PAR.amp*d; if (G_OF[id] !== 'stem') A[5] -= (Y + S)*PAR.amp*d; return { ...m, A }; }; };
+      const A = [...(m && m.A || [1,0,0, 0,1,0])]; A[2] -= X*PAR.amp*d; if (G_OF[id] !== 'stem') A[5] -= (Y*PAR.amp + S)*d; return { ...m, A }; }; };
 
   // chữ W vốn là hai cánh quạt giống nhau ghép lại: tách thành hai lớp để sáng và trôi riêng
   const splitW = eng => { for (const k of ['ops', 'opsFly']) eng[k] = eng[k].flatMap(o => o.k !== 'comp' || o.n.id !== '3371' ? [o] : [[WL, 1], [WR, 0]].map(([id, l]) => ({ ...o, n: { ...o.n, id }, list: o.list.filter(q => LEFT.includes(q.L.id) == l) }))); };
@@ -1673,9 +1675,9 @@ export const heroKv = () => {
       const view = [wx - X/k, wy - Y/k, W/k, H/k];
       tiles.push({ view, panel: p, box: [x0, y0, x1-x0, y1-y0], world: [view[0]+x0/k, view[1]+y0/k, view[0]+x1/k, view[1]+y1/k], lit: tileLit(i) });
     }
-    const ks = k*cur.s, px = -par.x*PAR.amt*PAR.amp, py = -(par.y + par.s*.5)*PAR.amt*PAR.amp, wx = px*PAR.w*k/ks, wy = py*PAR.w*k/ks;
-    E.renderTiles({ grade: [P.con, P.sat, P.bri, P.dep], grain: P.grain, cell: cv.clientWidth < 700 ? 1 : Math.max(1, P.cell*dpr*.65), seed: P.gfps ? Math.floor(t*Math.round(P.T*P.gfps) + 1e-6) : 0, sgn: -1, bg: [0, 0, 0], hide: id => P.hide[G_OF[id]], still: id => G_OF[id] === 'bg', motion: withPar(mot(t)), fly: P.fly > 0, inst: id => mot.offsets(t, id) },
-      tiles, [[WL, 0, -.6], [WR, 1, 1]].map(([id, n, d]) => ({ ids: new Set([id]), lit: litW(n), view: [WC[0] - W/2/ks - wx - px*PAR.w2*d - (n - .5)*PAR.gap, WC[1] - H/2/ks - wy - py*PAR.w2*d, W/ks, H/ks] })));
+    const ks = k*cur.s, px = -par.x*PAR.amt*PAR.amp, py = -par.y*PAR.amt*PAR.amp, lift = par.s*SCROLL_LOGO*H/ks, wx = px*PAR.w*k/ks, wy = py*PAR.w*k/ks;
+    E.renderTiles({ grade: [P.con, P.sat, P.bri, P.dep], grain: P.grain, cell: cv.clientWidth < 700 ? 1 : Math.max(1, P.cell*dpr*.65), seed: P.gfps ? Math.floor(t*Math.round(P.T*P.gfps) + 1e-6) : 0, sgn: -1, bg: [0, 0, 0], hide: id => P.hide[G_OF[id]], still: id => G_OF[id] === 'bg', motion: withPar(mot(t), par.s*SCROLL_OBJ*H/k), fly: P.fly > 0, inst: id => mot.offsets(t, id) },
+      tiles, [[WL, 0, -.6], [WR, 1, 1]].map(([id, n, d]) => ({ ids: new Set([id]), lit: litW(n), view: [WC[0] - W/2/ks - wx - px*PAR.w2*d - (n - .5)*PAR.gap, WC[1] - H/2/ks - wy - py*PAR.w2*d + lift, W/ks, H/ks] })));
   };
   // đo tốc độ thật, chậm thì hạ độ nét một nấc rồi đo lại: có nhanh lên thì giữ, không thì trả lại độ nét và thôi hẳn
   let n = 0, sum = 0, old = null, locked = false;
@@ -1686,7 +1688,7 @@ export const heroKv = () => {
     rafId = requestAnimationFrame(frame); const ms = now - last; last = now;
     if (playing) { t = (t + Math.min(100, ms)/1000/P.T) % 1; pace(ms); }
     parStep(Math.min(60, ms)/1000);
-    { const ds = par.ts - par.s; if (Math.abs(ds) > 1e-3) { par.s += ds*(1 - Math.exp(-Math.min(60, ms)/1000*7)); need = true; } }
+    { const ds = par.ts - par.s; if (Math.abs(ds) > 1e-3) { par.s += ds*(1 - Math.exp(-Math.min(60, ms)/1000*14)); need = true; } }
     if (it < IN.end) { it += Math.min(34, ms)/1000; need = true; } // máy khựng thì chậm lại chứ không nhảy cóc
     if (playing || from || need) { need = false; draw(now); }
   };
@@ -1786,9 +1788,27 @@ const registerReveal = () => {
   }
 };
 
+// Nomination banner: the copy is the front layer, so it travels faster than the artwork behind it.
+// COPY_SPEED = extra distance per scrolled px (0 when the banner is centred in the viewport); it is reduced when
+// needed so the copy never touches the banner edge while that edge is still on screen.
+const COPY_SPEED = 0.3;
+
+const updateCopyParallax = (vh) => {
+  const banner = document.querySelector(".nomination__cover");
+  const copy = banner?.querySelector(".nomination__cover-copy");
+  if (!copy) return;
+  const r = banner.getBoundingClientRect();
+  if (r.bottom < -100 || r.top > vh + 100) return;
+  const room = Math.max(0, (r.height - copy.offsetHeight) / 2 - 12);
+  const visibleTravel = Math.max(1, Math.abs(vh - r.height) / 2);
+  const speed = Math.min(COPY_SPEED, room / visibleTravel);
+  banner.style.setProperty("--copy-y", `${((r.top + r.height / 2 - vh / 2) * speed).toFixed(1)}px`);
+};
+
 const updateParallax = () => {
   parallaxFrame = 0;
   const vh = window.innerHeight;
+  updateCopyParallax(vh);
   parallaxItems.forEach(({ live }, el) => {
     const box = el.matches("img, canvas") ? el.parentElement : el;
     const r = box.getBoundingClientRect();
