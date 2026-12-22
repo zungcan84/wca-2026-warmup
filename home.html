@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "b06593fe31";
+      window.WCA_VERSION = "d7a515efce";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -52,14 +52,15 @@
         setTimeout(function () { document.documentElement.classList.remove("is-intro"); }, 14000); // safety net
       }
     </script>
-    <link rel="stylesheet" href="css/main.css?v=b06593fe31" />
-    <script type="module" src="js/importHtml.js?v=b06593fe31"></script>
+    <link rel="stylesheet" href="css/main.css?v=d7a515efce" />
+    <script type="module" src="js/importHtml.js?v=d7a515efce"></script>
   </head>
 
   <body data-page="home">
     <!-- PAGE TYPE: HOME PAGE -->
 
     <main class="home-layout wca2026-main">
+      <div class="top-cover" aria-hidden="true"></div>
       <div data-html-module="assets/html-modules/header.html"></div>
       <!-- INSERT HTML HERE -->
       <!-- Hero -->
@@ -485,9 +486,9 @@
       <div data-html-module="assets/html-modules/nominee-detail-popup.html"></div>
     </main>
 
-    <script src="js/jquery-4.0.0.slim.min.js?v=b06593fe31"></script>
-    <script src="js/swiper-bundle.min.js?v=b06593fe31"></script>
-    <script src="js/fancybox.umd.js?v=b06593fe31"></script>
-    <script type="module" src="js/init-dist.js?v=b06593fe31"></script>
+    <script src="js/jquery-4.0.0.slim.min.js?v=d7a515efce"></script>
+    <script src="js/swiper-bundle.min.js?v=d7a515efce"></script>
+    <script src="js/fancybox.umd.js?v=d7a515efce"></script>
+    <script type="module" src="js/init-dist.js?v=d7a515efce"></script>
   </body>
 </html>

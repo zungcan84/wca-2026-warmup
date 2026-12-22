@@ -70,21 +70,27 @@ img {
 
   @media (max-width: 767px) {
     padding-top: calc(var(--m) * 101);
+  }
+}
 
-    // In-app browsers (iOS) let the page show through behind their translucent top bar, above the fixed nav.
-    // This white block is fixed on its own, parked off screen at a negative top, right above the nav
-    // (1px overlap: no hairline, and it is never culled as fully off screen).
-    &::before {
-      content: "";
-      position: fixed;
-      top: -200px;
-      right: 0;
-      left: 0;
-      z-index: 99; // just under .site-header
-      height: 201px;
-      background: #fff;
-      pointer-events: none;
-    }
+// ── White cover above the mobile nav (lib.js topCover) ──
+// In-app browsers (iOS, e.g. Telegram) show the scrolling page behind their translucent address bar, above the fixed
+// nav, but do not paint fixed elements there. So this is page content (absolute) that JS moves along with the scroll:
+// 250px above the nav + 50px tucked under it, which hides a frame of delay on fast scrolls.
+.top-cover {
+  display: none;
+
+  @media (max-width: 767px) {
+    position: absolute;
+    top: -250px;
+    right: 0;
+    left: 0;
+    z-index: 99; // just under .site-header
+    display: block;
+    height: 300px;
+    background: #fff;
+    pointer-events: none;
+    will-change: transform;
   }
 }
 

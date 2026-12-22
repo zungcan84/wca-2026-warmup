@@ -443,7 +443,7 @@
   position: relative;
   aspect-ratio: 1920 / 940;
   overflow: hidden;
-  background: #000;
+  background: #fff; // the canvas paints its own black; white shows where the backdrop lags behind the scroll
 
   // WebGL2 fails / context lost → static poster
   &.is-nogl {

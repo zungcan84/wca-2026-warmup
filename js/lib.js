@@ -58,6 +58,21 @@ export const wcaButton = () => {
   });
 };
 
+// ── White cover above the mobile nav (see .top-cover in _common.scss) ──
+export const topCover = () => {
+  const cover = document.querySelector(".top-cover");
+  if (!cover || cover.dataset.ready === "true") return;
+  cover.dataset.ready = "true";
+
+  // updated straight in the scroll event (no rAF hop) to stay as close to the nav as possible
+  const follow = () => {
+    cover.style.transform = `translate3d(0, ${Math.max(0, window.scrollY)}px, 0)`;
+  };
+  addEventListener("scroll", follow, { passive: true });
+  addEventListener("resize", follow);
+  follow();
+};
+
 // ── Fancybox ──
 let isFancyboxBound = false;
 
@@ -1628,7 +1643,7 @@ export const heroKv = () => {
     l.g.forEach((p, i) => pos[p] = [i % l.c - l.c/2 + .5, Math.floor(i / l.c) - l.r/2 + .5]);
     return { name, k, s, logo: l.logo, pos }; };
 
-  let E, mot, cur, from, goal, t0 = 0, dpr = 1, cap = 3, t = 0, last = 0, playing = !still.matches, need = true, bakeT = 0, visible = true, rafId = 0;
+  let E, mot, cur, from, goal, t0 = 0, dpr = 1, cap = 3, t = 0, last = 0, playing = !still.matches, need = true, bakeT = 0, visible = true, rafId = 0, clipTop = 0;
   // ---------- màn mở đầu (giây): đen tuyền → từng ô sáng lần lượt theo vòng kim đồng hồ quanh chữ W → chữ W → logo
   const IN = { soft: .3, start: .3, step: .22, tile: 2.1, w: 2.3, wd: 1.5, w2: .6, logo: 3.1, ld: .9, get end() { return Math.max(this.start + 7*this.step + this.tile, this.w + this.w2 + this.wd) + .05; } };
   let it = still.matches ? IN.end : 0;
@@ -1689,6 +1704,8 @@ export const heroKv = () => {
     if (from) { f = Math.min(1, (now-t0) / 900); if (f >= 1) from = null; }
     if (from) { const e = ease(f); cur = { name: goal.name, k: mix(from.k, goal.k, e), s: mix(from.s, goal.s, e), logo: mix(from.logo, goal.logo, e), pos: goal.pos.map((q, i) => [mix(from.pos[i][0], q[0], e), mix(from.pos[i][1], q[1], e)]) }; } else cur = goal;
     const lag = Math.min(par.s*SCROLL.bgLag, par.ts)*H; // nền tụt lại phía sau; không vượt quãng đã cuộn nên mép trên không hở
+    // vài trình duyệt trong app cho thấy cả vùng phía trên nav: cắt bỏ dải trống ở đỉnh canvas để lộ nền trắng thay vì đen
+    const gap = Math.ceil(lag/dpr); if (gap !== clipTop) { clipTop = gap; cv.style.clipPath = gap ? `inset(${gap}px 0 0)` : ''; }
     const k = cur.k*dpr, tiles = [], ord = order(goal.pos), lin = x => Math.min(1, Math.max(0, x)), on = it < IN.end,
       pack = p => p < 1 ? [p, Math.min(1, p*5), 1] : null, // [sáng lúc mở trang, gradient tối, độ sáng chung]
       litW = n => pack(on ? seg(IN.w + n*IN.w2, IN.wd) : 1), // n: 0 cánh trái sáng trước, 1 cánh phải sáng sau
