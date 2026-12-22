@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
+      window.WCA_VERSION = "de89b1f3c0";
+      if (location.protocol === "https:") {
+        fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var q = new URLSearchParams(location.search);
+            if (!d.v || d.v === window.WCA_VERSION || q.get("v") === d.v) return;
+            q.set("v", d.v);
+            location.replace(location.pathname + "?" + q);
+          })
+          .catch(function () {});
+      }
+    </script>
+    <script>
+      (function () {
+        var viewport = document.querySelector("meta[name=viewport]");
+        if (!viewport) {
+          viewport = document.createElement("meta");
+          viewport.name = "viewport";
+          document.head.appendChild(viewport);
+        }
+        if (screen.width >= 768) {
+          viewport.content = "width=1440";
+        } else {
+          viewport.content =
+            "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0";
+        }
+      })();
+    </script>
+
+    <title>WECHOICE 2026 - Về WCA 2026</title>
+    <meta
+      name="description"
+      content="Về WeChoice Awards 2026: Cuộc sống sẽ tươi đẹp hơn khi ta bắt đầu làm điều trái tim hát."
+    />
+
+    <script>
+      // reload / logo click always restarts from the top (no scroll or #hash restore)
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    </script>
+    <script>
+      // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
+      if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
+    </script>
+    <link rel="stylesheet" href="css/main.css?v=de89b1f3c0" />
+    <script type="module" src="js/importHtml.js?v=de89b1f3c0"></script>
+  </head>
+
+  <body data-page="about">
+    <!-- PAGE TYPE: ABOUT PAGE (Figma 361:1683) -->
+
+    <main class="home-layout wca2026-main">
+      <div data-html-module="assets/html-modules/header.html"></div>
+
+      <!-- 3 layers: artwork (stays put) · text (the only one that scrolls) · logo W (on top) -->
+      <section class="about-page" aria-label="Về WeChoice Awards 2026">
+        <div class="about-page__art" aria-hidden="true">
+          <div class="about-page__tile about-page__tile--1"><div class="about-page__tile-art"><img src="skin/about/tile-1.webp" width="960" height="880" alt="" /></div></div>
+          <div class="about-page__tile about-page__tile--2"><div class="about-page__tile-art"><img src="skin/about/tile-2.webp" width="960" height="880" alt="" /></div></div>
+          <div class="about-page__tile about-page__tile--3"><div class="about-page__tile-art"><img src="skin/about/tile-3.webp" width="960" height="880" alt="" /><canvas class="about-page__strings" data-strings="3"></canvas></div></div>
+          <div class="about-page__tile about-page__tile--4"><div class="about-page__tile-art"><img src="skin/about/tile-4.webp" width="960" height="880" alt="" /></div></div>
+          <div class="about-page__tile about-page__tile--5"><div class="about-page__tile-art"><img src="skin/about/tile-5.webp" width="960" height="880" alt="" /></div></div>
+          <div class="about-page__tile about-page__tile--6"><div class="about-page__tile-art"><img src="skin/about/tile-6-back.webp" width="960" height="880" alt="" /><canvas class="about-page__strings" data-strings="6"></canvas><img src="skin/about/tile-6-front.webp" width="960" height="880" alt="" /></div></div>
+          <div class="about-page__tile about-page__tile--7"><div class="about-page__tile-art"><img src="skin/about/tile-7.webp" width="960" height="880" alt="" /></div></div>
+          <div class="about-page__tile about-page__tile--8"><div class="about-page__tile-art"><img src="skin/about/tile-8.webp" width="960" height="880" alt="" /></div></div>
+        </div>
+
+        <div class="about-page__text">
+          <div class="about-page__panel about-page__intro">
+            <h1 class="about-page__display">Wechoice<br />Awards.</h1>
+            <div class="about-page__intro-foot">
+              <p class="about-page__note">WCA Chương thứ 11<br />chính thức mở ra.<br />Bạn đã sẵn sàng?</p>
+              <p class="about-page__display">2026</p>
+            </div>
+          </div>
+
+          <div class="about-page__panel about-page__theme">
+            <div class="about-page__theme-head">
+              <p class="about-page__theme-label">
+                <span>Chủ đề Wechoice</span>
+                <span class="about-page__theme-row"><span>Awards</span> <span>2026</span></span>
+              </p>
+              <img class="about-page__theme-mark" src="skin/about/logo-mark.svg" width="60" height="35" alt="" />
+            </div>
+            <h2 class="about-page__display">Làm điều<br />trái tim hát</h2>
+          </div>
+
+          <div class="about-page__panel about-page__story">
+            <h2 class="about-page__headline">
+              <span>Cuộc sống</span> <span>sẽ tươi đẹp hơn</span> <span>khi ta bắt đầu</span>
+              <span>làm điều trái tim hát</span>
+            </h2>
+            <div class="about-page__story-body">
+              <p class="about-page__lead">
+                <span>Năm 2026, WeChoice Awards</span>
+                <span>muốn kể những câu chuyện về những con người</span>
+                <span>đã chọn bắt đầu từ trái tim của chính mình</span>
+              </p>
+              <div class="about-page__copy">
+                <p>
+                  kể cả khi con đường phía trước còn nhiều hoài nghi và không phải ai cũng nhìn thấy giá trị của điều họ
+                  đang làm. Họ dám theo đuổi những ý tưởng tưởng chừng xa vời, dám bắt tay vào những việc chưa có tiền
+                  lệ, và quan trọng hơn, không dừng lại sau những lần thất bại hay khi thành quả vẫn chưa xuất hiện.
+                  Bằng sự bền bỉ qua từng lựa chọn và hành động cụ thể, họ từng bước biến điều mình tin thành những giá
+                  trị có thật, mang lại thay đổi tích cực cho bản thân và cộng đồng.
+                </p>
+                <p>
+                  Bởi khi mỗi người dám bắt đầu từ điều trái tim mình mách bảo, rồi kiên trì biến nó thành hành động,
+                  cuộc sống sẽ có thêm nhiều lý do để trở nên tốt đẹp hơn.
+                </p>
+              </div>
+              <a
+                class="wca-btn wca-btn--block-mob"
+                data-fancybox
+                data-src="#submit-popup"
+                href="javascript:;"
+                title="Gửi đề cử"
+              >
+                <span class="wca-btn__icon"><img src="skin/cta-arrow-white.svg" width="24" height="24" alt="" /></span>
+                <span class="wca-btn__label">Gửi đề cử</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-page__logo" aria-hidden="true">
+          <img class="about-page__logo-img" src="skin/about/logo-w.webp" width="500" height="451" alt="" />
+        </div>
+      </section>
+
+      <div data-html-module="assets/html-modules/submit-popup.html"></div>
+    </main>
+
+    <script src="js/jquery-4.0.0.slim.min.js?v=de89b1f3c0"></script>
+    <script src="js/swiper-bundle.min.js?v=de89b1f3c0"></script>
+    <script src="js/fancybox.umd.js?v=de89b1f3c0"></script>
+    <script type="module" src="js/init-dist.js?v=de89b1f3c0"></script>
+  </body>
+</html>

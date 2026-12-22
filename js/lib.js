@@ -230,6 +230,359 @@ export const categorySelect = () => {
   sync();
 };
 
+// ── About page ──
+// Strings of the artwork, in tile coordinates (480 × 440): x at the top edge, beads as y positions.
+// Every string of a tile is parallel: x = x0 + slope · y.
+const STRING_SETS = {
+  3: {
+    slope: -0.22866,
+    bottom: 440,
+    strings: [
+      [84.36, [94.5]], [144.7, []], [205.03, [114.9]], [263.51, [35.9]], [321.99, []], [380.47, [52.6]], [438.95, [360.7]]
+    ]
+  },
+  6: {
+    slope: -0.32492,
+    bottom: 392, // tied to the hill in front of them
+    strings: [
+      [349.7, []], [409.64, [403.9]], [469.58, [351.1]], [529.53, [301.2]], [589.47, [422.5]]
+    ]
+  }
+};
+const STRING_MODES = 4; // harmonics
+const STRING_MAX = 17; // largest swing, tile px
+
+// One canvas of strings. Each string is fixed at both ends; plucking it at a point excites its harmonics like a real
+// string (amplitudes of a triangular pluck), then every harmonic rings and fades on its own.
+const createStrings = (canvas) => {
+  const set = STRING_SETS[canvas.dataset.strings];
+  const tile = canvas.closest(".about-page__tile");
+  const ctx = canvas.getContext("2d");
+  const norm = Math.hypot(1, set.slope);
+  const dir = [set.slope / norm, 1 / norm]; // along the string, downwards
+  const nor = [dir[1], -dir[0]]; // across it, to the right
+  let scale = 1;
+  let frame = 0;
+  let last = 0;
+  let strings = [];
+
+  const layout = () => {
+    const box = canvas.getBoundingClientRect();
+    const clip = tile.getBoundingClientRect();
+    if (!box.width || !clip.width) return;
+    const css = box.width / 480;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(box.width * dpr);
+    canvas.height = Math.round(box.height * dpr);
+    scale = canvas.width / 480;
+    // the ends sit where the string leaves the visible part of the tile
+    const view = {
+      left: (clip.left - box.left) / css,
+      right: (clip.right - box.left) / css,
+      top: (clip.top - box.top) / css,
+      bottom: Math.min(set.bottom, (clip.bottom - box.top) / css)
+    };
+    strings = set.strings.map(([x0, beads], i) => {
+      const yRight = (view.right - x0) / set.slope;
+      const yLeft = (view.left - x0) / set.slope;
+      const y0 = Math.max(view.top, yRight);
+      const y1 = Math.max(y0 + 1, Math.min(view.bottom, yLeft));
+      const old = strings[i];
+      return {
+        x0,
+        y0,
+        y1,
+        beads,
+        length: (y1 - y0) * norm,
+        visible: y1 - y0 > 12,
+        hz: 6.2 + i * 0.55, // shorter / thinner towards the right
+        re: old?.re || new Float32Array(STRING_MODES),
+        im: old?.im || new Float32Array(STRING_MODES)
+      };
+    });
+    draw();
+  };
+
+  const offset = (s, t) => {
+    if (t <= 0 || t >= 1) return 0;
+    let v = 0;
+    for (let n = 0; n < STRING_MODES; n++) v += s.re[n] * Math.sin((n + 1) * Math.PI * t);
+    return v;
+  };
+
+  const trace = (s, sign) => {
+    const steps = 32;
+    // outside its fixed ends the string goes on straight (it is hidden or clipped there)
+    ctx.beginPath();
+    ctx.moveTo(s.x0 + set.slope * -20, -20);
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const y = s.y0 + (s.y1 - s.y0) * t;
+      const o = offset(s, t) * sign;
+      ctx.lineTo(s.x0 + set.slope * y + nor[0] * o, y + nor[1] * o);
+    }
+    ctx.lineTo(s.x0 + set.slope * 460, 460);
+    ctx.stroke();
+  };
+
+  const draw = () => {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, 480, 440);
+    ctx.strokeStyle = ctx.fillStyle = "#fff";
+    ctx.lineWidth = 4.7;
+    ctx.lineJoin = "round";
+    for (const s of strings) {
+      if (energy(s) > 0.6) {
+        // the eye sees a vibrating string on both sides at once
+        ctx.globalAlpha = 0.3;
+        trace(s, -1);
+        ctx.globalAlpha = 1;
+      }
+      trace(s, 1);
+      for (const beadY of s.beads) {
+        const o = offset(s, (beadY - s.y0) / (s.y1 - s.y0));
+        ctx.save();
+        ctx.translate(s.x0 + set.slope * beadY + nor[0] * o, beadY + nor[1] * o);
+        ctx.transform(nor[0], nor[1], dir[0], dir[1], 0, 0);
+        ctx.beginPath();
+        ctx.moveTo(2.35, -20.3);
+        ctx.bezierCurveTo(2.35, -13.4, 9, -6.9, 9, 0);
+        ctx.bezierCurveTo(9, 6.9, 2.35, 13.4, 2.35, 20.3);
+        ctx.lineTo(-2.35, 20.3);
+        ctx.bezierCurveTo(-2.35, 13.4, -9, 6.9, -9, 0);
+        ctx.bezierCurveTo(-9, -6.9, -2.35, -13.4, -2.35, -20.3);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  };
+
+  const energy = (s) => {
+    let e = 0;
+    for (let n = 0; n < STRING_MODES; n++) e += Math.hypot(s.re[n], s.im[n]);
+    return e;
+  };
+
+  const tick = (now) => {
+    const dt = Math.min(0.04, (now - last) / 1000);
+    last = now;
+    let ringing = false;
+    for (const s of strings) {
+      if (energy(s) < 0.12) {
+        s.re.fill(0);
+        s.im.fill(0);
+        continue;
+      }
+      ringing = true;
+      for (let n = 0; n < STRING_MODES; n++) {
+        const fade = Math.exp(-(1.5 + n * 1.1) * dt); // higher harmonics die first
+        const a = 2 * Math.PI * s.hz * (n + 1) * dt;
+        const re = s.re[n];
+        s.re[n] = (re * Math.cos(a) - s.im[n] * Math.sin(a)) * fade;
+        s.im[n] = (re * Math.sin(a) + s.im[n] * Math.cos(a)) * fade;
+      }
+    }
+    draw();
+    frame = ringing ? requestAnimationFrame(tick) : 0;
+  };
+
+  const pluck = (index, t, amount) => {
+    const s = strings[index];
+    if (!s?.visible) return;
+    const p = Math.max(0.08, Math.min(0.92, t));
+    const size = amount * Math.min(1, s.length / 200); // a short string cannot swing far
+    const room = Math.max(0, 1 - energy(s) / (STRING_MAX * 1.6));
+    for (let n = 1; n <= STRING_MODES; n++) {
+      s.re[n - 1] += (room * 2 * size * Math.sin(n * Math.PI * p)) / (n * n * Math.PI * Math.PI * p * (1 - p));
+    }
+    if (!frame) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  };
+
+  const toTile = (x, y) => {
+    const box = canvas.getBoundingClientRect();
+    return [((x - box.left) / box.width) * 480, ((y - box.top) / box.height) * 440];
+  };
+  const side = (s, [x, y]) => (x - s.x0 - set.slope * y) / norm;
+
+  return {
+    layout,
+    // the pointer went from a to b (client px): pluck every string in between, harder when it moves faster
+    sweep(a, b, speed) {
+      const p = toTile(...a);
+      const q = toTile(...b);
+      strings.forEach((s, i) => {
+        const da = side(s, p);
+        const db = side(s, q);
+        if (da === db || da > 0 === db > 0) return;
+        const y = p[1] + ((q[1] - p[1]) * da) / (da - db);
+        const t = (y - s.y0) / (s.y1 - s.y0);
+        if (t > 0.01 && t < 0.99) pluck(i, t, Math.sign(db - da) * Math.min(STRING_MAX, 5 + speed * 9));
+      });
+    },
+    tap(point) {
+      const p = toTile(...point);
+      const t = (s) => (p[1] - s.y0) / (s.y1 - s.y0);
+      let best = -1;
+      strings.forEach((s, i) => {
+        if (t(s) < 0 || t(s) > 1 || Math.abs(side(s, p)) > 26) return;
+        if (best < 0 || Math.abs(side(s, p)) < Math.abs(side(strings[best], p))) best = i;
+      });
+      if (best >= 0) pluck(best, t(strings[best]), 14);
+    },
+    strum(amount, gap) {
+      strings.forEach((s, i) => setTimeout(() => pluck(i, 0.4 + 0.05 * (i % 3), amount), i * gap));
+    }
+  };
+};
+
+export const aboutPage = () => {
+  const page = document.querySelector(".about-page");
+  if (!page || page.dataset.ready === "true") return;
+  page.dataset.ready = "true";
+
+  const art = page.querySelector(".about-page__art");
+  const logo = page.querySelector(".about-page__logo-img");
+  const desktop = matchMedia("(min-width: 1024px)");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+  // ── strings ──
+  const harps = [...page.querySelectorAll("canvas[data-strings]")].map(createStrings);
+  const relayout = () => harps.forEach((h) => h.layout());
+  new ResizeObserver(relayout).observe(art);
+  relayout();
+
+  let from = null;
+  const covered = (target) => target.closest?.(".about-page__panel, .site-header, .fancybox__dialog");
+  addEventListener(
+    "pointermove",
+    (e) => {
+      const at = { x: e.clientX, y: e.clientY, time: e.timeStamp };
+      if (covered(e.target)) {
+        from = null;
+        return;
+      }
+      if (from) {
+        const speed = Math.hypot(at.x - from.x, at.y - from.y) / Math.max(1, at.time - from.time);
+        harps.forEach((h) => h.sweep([from.x, from.y], [at.x, at.y], speed));
+      }
+      from = at;
+    },
+    { passive: true }
+  );
+  document.addEventListener("pointerleave", () => (from = null));
+  addEventListener("pointerdown", (e) => {
+    from = e.pointerType === "touch" ? { x: e.clientX, y: e.clientY, time: e.timeStamp } : from;
+    if (!covered(e.target)) harps.forEach((h) => h.tap([e.clientX, e.clientY]));
+  });
+  // a first, soft strum shows that they can be played
+  if (!calm) setTimeout(() => harps.forEach((h) => h.strum(7, 90)), 900);
+
+  // ── logo ──
+  const stage = () => art.offsetHeight;
+  // desktop: how much of the second screen has come in · mobile: how far the artwork has docked
+  const progress = () => {
+    if (desktop.matches) return clamp01(pageScrollY() / Math.max(1, stage()));
+    const style = getComputedStyle(art);
+    const intro = page.querySelector(".about-page__intro").offsetHeight;
+    const head = parseFloat(getComputedStyle(page).paddingTop) || 0;
+    const cut = headerHeight() - parseFloat(style.top); // part of the artwork that ends up behind the nav
+    return cut < 1 ? 0 : clamp01((pageScrollY() - head - intro) / cut);
+  };
+  const headerHeight = () => page.getBoundingClientRect().top + pageScrollY();
+
+  const place = (p) => {
+    if (desktop.matches) {
+      // leaves a little late: the theme panel clears the way first, then the W settles in the middle of the right half
+      const t = clamp01((p - 0.12) / 0.86);
+      const x = inOut(t) * 0.2578 * page.clientWidth;
+      const swing = calm ? 0 : Math.sin(Math.PI * inOut(t));
+      logo.style.transform =
+        `translate3d(${x.toFixed(1)}px, ${(-swing * 0.035 * stage()).toFixed(1)}px, 0) ` +
+        `rotate(${(swing * 7).toFixed(2)}deg) scale(${(1 - swing * 0.07).toFixed(4)})`;
+    } else {
+      // stays centred in the part of the artwork that is still visible
+      const cut = Math.max(0, headerHeight() - parseFloat(getComputedStyle(art).top));
+      logo.style.transform = `translate3d(0, ${((p * cut) / 2).toFixed(1)}px, 0) scale(${(1 - p * 0.14).toFixed(4)})`;
+    }
+  };
+
+  let shown = progress();
+  let raf = 0;
+  let then = 0;
+  const follow = (now) => {
+    const goal = progress();
+    // a light lag smooths out wheel notches; the one-page tween below is smooth already
+    const k = calm || !desktop.matches ? 1 : 1 - Math.exp(-Math.min(50, now - then) / 70);
+    then = now;
+    shown = Math.abs(goal - shown) < 0.0005 ? goal : shown + (goal - shown) * k;
+    place(shown);
+    raf = shown === goal ? 0 : requestAnimationFrame(follow);
+  };
+  const wake = () => {
+    if (raf) return;
+    then = performance.now();
+    raf = requestAnimationFrame(follow);
+  };
+  onPageScroll(wake);
+  addEventListener("resize", () => {
+    shown = progress();
+    place(shown);
+  });
+  place(shown);
+
+  // ── one-page scroll (desktop): one gesture = one screen ──
+  if (calm) return;
+  const DURATION = 1200;
+  let tween = 0;
+  const last = () => document.documentElement.scrollHeight - innerHeight;
+  // only while the page is exactly two screens; if the text needs more room, scrolling stays native
+  const paged = () =>
+    desktop.matches && Math.abs(last() - stage()) < 4 && !document.querySelector(".fancybox__dialog");
+  const go = (to) => {
+    const start = scrollY;
+    if (Math.abs(to - start) < 2) return;
+    cancelAnimationFrame(tween);
+    const t0 = performance.now();
+    if (to > start) setTimeout(() => harps[0].strum(9, 70), DURATION * 0.55); // the W brushes past them
+    const step = (now) => {
+      const t = clamp01((now - t0) / DURATION);
+      scrollTo(0, start + (to - start) * inOut(t));
+      tween = t < 1 ? requestAnimationFrame(step) : 0;
+    };
+    tween = requestAnimationFrame(step);
+  };
+  addEventListener(
+    "wheel",
+    (e) => {
+      if (e.ctrlKey || !paged() || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      if (!tween && Math.abs(e.deltaY) > 3) go(e.deltaY > 0 ? last() : 0);
+    },
+    { passive: false }
+  );
+  addEventListener("keydown", (e) => {
+    if (!paged() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest?.("a, button, input, textarea, select") && e.key === " ") return;
+    const down = ["ArrowDown", "PageDown", "End"].includes(e.key) || (e.key === " " && !e.shiftKey);
+    const up = ["ArrowUp", "PageUp", "Home"].includes(e.key) || (e.key === " " && e.shiftKey);
+    if (!down && !up) return;
+    e.preventDefault();
+    if (!tween) go(down ? last() : 0);
+  });
+  // tablets with the desktop layout: finish the swipe
+  let touchY = 0;
+  addEventListener("touchstart", (e) => (touchY = e.touches[0].clientY), { passive: true });
+  addEventListener("touchend", (e) => {
+    const moved = touchY - e.changedTouches[0].clientY;
+    if (paged() && !tween && Math.abs(moved) > 40) setTimeout(() => go(moved > 0 ? last() : 0), 30);
+  });
+};
+
 // ── Fancybox ──
 let isFancyboxBound = false;
 

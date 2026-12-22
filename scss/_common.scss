@@ -96,7 +96,8 @@ img {
     overscroll-behavior-y: contain;
   }
 
-  .hero-news {
+  .hero-news,
+  .about-page {
     margin-top: calc(var(--m) * 101);
   }
 

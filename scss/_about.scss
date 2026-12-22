@@ -1,0 +1,371 @@
+// ── About page (Figma 361:1683) ──
+// Three layers in one section: __art (sticky, never moves) · __text (scrolls over it) · __logo (sticky, on top; lib.js
+// aboutPage slides it to the right half while the text goes by).
+// Desktop: exactly two screens. Below 1024px: one column, the artwork docks under the nav and the text scrolls beneath it.
+.about-page {
+  --head: 10rem;
+  --stage: calc(100vh - var(--head));
+  --stage: calc(100dvh - var(--head));
+  // 1 Figma px: follows the smaller of width (1920) and height (880), so nothing overflows on short or narrow screens
+  --u: min(100vw / 1920, var(--stage) / 880);
+
+  position: relative;
+  display: grid;
+  isolation: isolate;
+  background: #f8f8f8;
+
+  &__art,
+  &__text,
+  &__logo {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+
+  // ── Layer 1: artwork, 4 × 2 tiles ──
+  &__art {
+    position: sticky;
+    top: var(--head);
+    z-index: 1;
+    align-self: start;
+    display: grid;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    height: var(--stage);
+  }
+
+  &__tile {
+    position: relative;
+    container-type: size;
+    overflow: hidden;
+  }
+
+  // a 480 × 440 box that covers its tile; every piece inside (image, strings, hills) shares its coordinates
+  &__tile-art {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100cqw + 1px, (100cqh + 1px) * 480 / 440);
+    aspect-ratio: 480 / 440;
+    transform: translate(-50%, -50%);
+    isolation: isolate;
+
+    img,
+    canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  &__strings {
+    mix-blend-mode: overlay;
+  }
+
+  // ── Layer 2: text ──
+  &__text {
+    z-index: 2;
+    display: grid;
+    grid-template-rows: calc(var(--stage) / 2) calc(var(--stage) / 2) minmax(var(--stage), auto);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    pointer-events: none; // the pointer reaches the strings through the gaps
+  }
+
+  &__panel {
+    box-sizing: border-box;
+    background: #f8f8f8;
+    pointer-events: auto;
+  }
+
+  &__display {
+    color: #000;
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * 110);
+    font-weight: 400;
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    text-box: trim-both cap alphabetic;
+  }
+
+  &__intro {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(var(--u) * 32);
+  }
+
+  &__intro-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    width: calc(var(--u) * 476);
+  }
+
+  &__note {
+    color: var(--color-ink-60);
+    font-size: max(12px, var(--u) * 16);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+
+  &__theme {
+    grid-area: 2 / 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: calc(var(--u) * 32);
+
+    .about-page__display {
+      line-height: 1;
+      text-align: right;
+    }
+  }
+
+  &__theme-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: calc(var(--u) * 431);
+  }
+
+  &__theme-label {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 7);
+    width: calc(var(--u) * 239);
+    color: var(--color-black-06);
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * 22);
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    > span,
+    .about-page__theme-row > span {
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  &__theme-row {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  &__theme-mark {
+    width: calc(var(--u) * 59.712);
+    height: auto;
+  }
+
+  &__story {
+    grid-area: 3 / 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: calc(var(--u) * 48);
+    padding: calc(var(--u) * 32) calc(var(--u) * 32) calc(var(--u) * 60);
+  }
+
+  &__headline {
+    color: var(--color-wca-black);
+    font-family: var(--font-title);
+    font-size: calc(var(--u) * 60);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+
+    span {
+      display: block;
+    }
+  }
+
+  &__story-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: min(100%, var(--u) * 896);
+    padding: 0 calc(var(--u) * 100);
+  }
+
+  &__lead {
+    color: var(--color-wca-black);
+    font-family: var(--font-title);
+    font-size: max(15px, var(--u) * 22);
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+
+    @media (min-width: 1024px) {
+      span {
+        display: block;
+      }
+    }
+  }
+
+  &__copy {
+    margin: calc(var(--u) * 32) 0 calc(var(--u) * 52);
+    color: var(--color-ink-60);
+    font-size: max(12px, var(--u) * 16);
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+  }
+
+  // ── Layer 3: logo W ──
+  &__logo {
+    position: sticky;
+    top: var(--head);
+    z-index: 3;
+    align-self: start;
+    display: grid;
+    place-items: center;
+    height: var(--stage);
+    pointer-events: none;
+  }
+
+  &__logo-img {
+    width: calc(var(--u) * 500);
+    height: auto;
+    will-change: transform;
+  }
+
+  // ── One column (phones, small windows) ──
+  // Screen 1: intro / artwork + W / theme fill the first screen. On scroll the artwork rides up, docks under the nav
+  // and stays there; the rest of the text slides beneath it, so the logo never covers a word.
+  @media (max-width: 1023px) {
+    --u: calc(var(--m) * 1);
+    --pad: calc(var(--m) * 20);
+    --intro-h: calc(var(--m) * 196);
+    --theme-h: calc(var(--m) * 196);
+    --art-h: max(var(--m) * 216, var(--stage) - var(--intro-h) - var(--theme-h));
+    --dock-h: calc(var(--m) * 216); // what stays visible under the nav while reading
+    --stick: calc(var(--head) + var(--dock-h) - var(--art-h));
+
+    display: flex;
+    flex-direction: column;
+
+    &__text {
+      display: contents;
+    }
+
+    &__art,
+    &__logo {
+      order: 2;
+      top: var(--stick);
+      flex: 0 0 var(--art-h);
+      align-self: stretch;
+      height: var(--art-h);
+    }
+
+    &__logo {
+      margin-top: calc(-1 * var(--art-h));
+    }
+
+    // the four centre tiles of the desktop artwork, i.e. the ones behind the W, strings included
+    &__art {
+      z-index: 2;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &__tile--1,
+    &__tile--4,
+    &__tile--5,
+    &__tile--8 {
+      display: none;
+    }
+
+    &__tile--6 &__tile-art,
+    &__tile--7 &__tile-art {
+      top: auto;
+      bottom: 0;
+      transform: translate(-50%, 0);
+    }
+
+    &__panel {
+      position: relative;
+      z-index: 1;
+    }
+
+    &__intro {
+      order: 1;
+      height: var(--intro-h);
+      padding: var(--pad);
+    }
+
+    &__theme {
+      order: 3;
+      height: var(--theme-h);
+      padding: var(--pad);
+    }
+
+    &__display {
+      font-size: calc(var(--m) * 60);
+    }
+
+    &__theme &__display {
+      font-size: calc(var(--m) * 54);
+    }
+
+    &__intro-foot {
+      flex-direction: row;
+      width: 100%;
+    }
+
+    &__note {
+      font-size: calc(var(--m) * 13);
+    }
+
+    &__theme-head {
+      width: 100%;
+    }
+
+    &__theme-label {
+      gap: calc(var(--m) * 5);
+      width: calc(var(--m) * 180);
+      font-size: calc(var(--m) * 15);
+    }
+
+    &__theme-mark {
+      width: calc(var(--m) * 42);
+    }
+
+    &__story {
+      order: 4;
+      gap: calc(var(--m) * 40);
+      min-height: calc(var(--stage) - var(--dock-h));
+      padding: calc(var(--m) * 40) var(--pad);
+    }
+
+    &__headline {
+      font-size: calc(var(--m) * 36);
+      letter-spacing: 0;
+    }
+
+    &__story-body {
+      align-items: stretch;
+      width: 100%;
+      padding: 0;
+    }
+
+    &__lead {
+      font-size: calc(var(--m) * 19);
+    }
+
+    &__copy {
+      margin: calc(var(--m) * 20) 0 calc(var(--m) * 32);
+      font-size: calc(var(--m) * 15);
+      line-height: 1.45;
+    }
+
+    &__logo-img {
+      width: calc(var(--m) * 226);
+    }
+  }
+
+  @media (max-width: 767px) {
+    --head: calc(var(--m) * 101);
+  }
+}
