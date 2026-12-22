@@ -58,20 +58,14 @@ export const wcaButton = () => {
   });
 };
 
-// ── White cover above the mobile nav (see .top-cover in _common.scss) ──
-export const topCover = () => {
-  const cover = document.querySelector(".top-cover");
-  if (!cover || cover.dataset.ready === "true") return;
-  cover.dataset.ready = "true";
-
-  // updated straight in the scroll event (no rAF hop) to stay as close to the nav as possible
-  const follow = () => {
-    cover.style.transform = `translate3d(0, ${Math.max(0, window.scrollY)}px, 0)`;
-  };
-  addEventListener("scroll", follow, { passive: true });
-  addEventListener("resize", follow);
-  follow();
-};
+// ── Page scroll ──
+// On iPhone the page scrolls inside .home-layout (html.is-frame-scroll), elsewhere it is the window.
+const pageScrollY = () =>
+  document.documentElement.classList.contains("is-frame-scroll")
+    ? document.querySelector(".home-layout")?.scrollTop || 0
+    : window.scrollY;
+// element scroll events do not bubble: capture catches both the window and the frame
+const onPageScroll = (fn) => document.addEventListener("scroll", fn, { passive: true, capture: true });
 
 // ── Fancybox ──
 let isFancyboxBound = false;
@@ -1670,8 +1664,8 @@ export const heroKv = () => {
   // Mobile: parallax chỉ có ở nền và logo W; hình rời giữ nguyên chuyển động riêng và đi cùng nền.
   const phone = matchMedia('(max-width: 767px)');
   const FRONT = new Set(['star', 'cone', 'chain', 'ball', 'pill']);
-  const scrollAim = () => { par.ts = still.matches ? 0 : Math.max(0, Math.min(1, scrollY / (hero.offsetHeight || 1))); need = true; };
-  addEventListener('scroll', scrollAim, { passive: true });
+  const scrollAim = () => { par.ts = still.matches ? 0 : Math.max(0, Math.min(1, pageScrollY() / (hero.offsetHeight || 1))); need = true; };
+  onPageScroll(scrollAim);
   const parStep = sec => { if (still.matches || !PAR.amt || !playing) return;
     if (par.free) { par.tx = .55*Math.sin(performance.now()/3400); par.ty = .55*Math.sin(performance.now()/4700 + 1); } // máy cảm ứng chưa có tín hiệu: tự trôi chậm
     const f = 1 - Math.exp(-sec*3.2); par.x += (par.tx-par.x)*f; par.y += (par.ty-par.y)*f; };
@@ -1912,7 +1906,7 @@ const registerParallax = () => {
 
   if (!isParallaxBound) {
     isParallaxBound = true;
-    window.addEventListener("scroll", scheduleParallax, { passive: true });
+    onPageScroll(scheduleParallax);
     window.addEventListener("resize", () => {
       readParallaxAmounts();
       scheduleParallax();

@@ -73,24 +73,36 @@ img {
   }
 }
 
-// ── White cover above the mobile nav (lib.js topCover) ──
-// In-app browsers (iOS, e.g. Telegram) show the scrolling page behind their translucent address bar, above the fixed
-// nav, but do not paint fixed elements there. So this is page content (absolute) that JS moves along with the scroll:
-// 250px above the nav + 50px tucked under it, which hides a frame of delay on fast scrolls.
-.top-cover {
-  display: none;
+// ── iPhone: the page scrolls inside its own frame ──
+// In-app browsers (Telegram…) let window-scrolled content show behind their translucent address bar, above the nav, and
+// nothing fixed gets painted there. A frame that starts at the top of the nav clips the content natively, at any speed.
+// (html class set inline in home.html, JS reads the position through pageScrollY in lib.js)
+.is-frame-scroll {
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
 
-  @media (max-width: 767px) {
-    position: absolute;
-    top: -250px;
-    right: 0;
-    left: 0;
-    z-index: 99; // just under .site-header
-    display: block;
-    height: 300px;
-    background: #fff;
-    pointer-events: none;
-    will-change: transform;
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  // no position / z-index here: a stacking context would put the nav under the detail popup
+  .home-layout {
+    height: 100vh;
+    height: 100dvh;
+    padding-top: 0; // on a scroller it would also push the sticky category tabs down → margin on the hero instead
+    overflow: hidden auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .hero-news {
+    margin-top: calc(var(--m) * 101);
+  }
+
+  &.is-scroll-locked .home-layout {
+    overflow: hidden;
   }
 }
 
