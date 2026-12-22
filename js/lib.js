@@ -579,7 +579,7 @@ export const nominationCover = () => {
     const e = one ? 1 : io(0.55, 1.15, tt);
     let h, eh, g1;
     if (one) {
-      const m = (EH + G + H) * io(0.55, 1.9, tt);
+      const m = (EH + G + H) * io(0.2, 1.55, tt);
       eh = Math.min(m, EH);
       g1 = Math.min(Math.max(m - EH, 0), G);
       h = Math.min(Math.max(m - EH - G, 0), H);
@@ -588,20 +588,20 @@ export const nominationCover = () => {
       eh = EH * e;
       g1 = G * e;
     }
-    const g2 = G * io(0.55, 1.1, tt);
+    const g2 = G * io(0.2, 0.75, tt);
     const V = eh + g1 + h + g2 + CH;
     const ty = -V / 2 + eh + g1 - (-T / 2 + EH + G);
     const cy = (V - T) / 2;
     const ey = -V / 2 - -T / 2 - (one ? 0 : (EH - eh) * 0.5);
     cta.style.clipPath = `inset(0 ${50 * (1 - b)}% 0 ${50 * (1 - b)}%)`;
     cta.style.transform = `translateY(${cy}px)`;
-    scrim.style.opacity = io(0.4, 1.6, tt);
+    scrim.style.opacity = io(0.1, 1.3, tt);
     ebW.style.transform = `translateY(${ey}px)`;
     ebW.style.opacity = e;
     if (one) ebW.style.clipPath = `inset(0 0 ${EH - eh}px 0)`;
     win.style.transform = `translateY(${ty}px)`;
     win.style.clipPath = `inset(0 0 ${H - h}px 0)`;
-    if (tt >= (one ? 1.95 : 2.6)) {
+    if (tt >= (one ? 1.6 : 2.6)) {
       TX.done = true;
       scrim.style.opacity = '';
       for (const el of [ebW, win, cta, title, eb]) el.style.cssText = '';
@@ -743,7 +743,7 @@ export const nominationCover = () => {
       }
       seed = Math.floor((now / 1000) * 4) % 997;
       textFrame((now - I0) / 1000);
-      const ti = (now - I0) / 1000 - (MODE === 10 ? 1.7 : IB);
+      const ti = (now - I0) / 1000 - (MODE === 10 ? 0.15 : IB); // artwork and copy come in together
       let W10 = null;
       if (MODE >= 10 && !reduce && ti < 6) {
         if (!O10 || ti < 0) {
@@ -1595,7 +1595,9 @@ return { Engine, KW, KH, about, mul, makeMotion, GROUPS, G_OF };
  * Data attributes on `.hero-news`: data-kv-src (default "https://event.mediacdn.vn/wca/2026/warmup/skin/hero-kv/kv.json").
  * Idempotent: safe to call more than once.
  */
+const HERO_READY = "heroIntroReady"; // first frame drawn, its own intro starts now
 const HERO_DONE = "heroIntroDone";
+const heroReady = () => document.dispatchEvent(new CustomEvent(HERO_READY));
 const heroDone = () => document.dispatchEvent(new CustomEvent(HERO_DONE));
 
 export const heroKv = () => {
@@ -1738,13 +1740,14 @@ export const heroKv = () => {
       for (const o of E.ops) if (o.k === 'comp' && G_OF[o.n.id] === 'hill') o.list.forEach(q => { if (q.L.bb[3] > o.n.bb[3] - 8) q.L.bleed = 4; }); // chân đồi phủ kín mép ô
       mot = makeMotion(E, P);
       layout(0, true); draw(0); setPlay(playing); hero.classList.add('is-on'); if (it >= IN.end) heroDone();
-      it = Math.max(it, 1e-6); await new Promise(x => setTimeout(x, 120)); sync();
+      it = Math.max(it, phone.matches ? .6 : 1e-6); // mobile: khung còn đang mở từ một điểm nên cho sáng sớm hơn, tránh mở ra một mảng đen
+      await new Promise(x => setTimeout(x, 120)); heroReady(); sync();
       new ResizeObserver(() => layout()).observe(hero);
       new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(hero);
       document.addEventListener("visibilitychange", sync);
       still.onchange = () => setPlay(!still.matches);
       cv.addEventListener('webglcontextlost', e => { e.preventDefault(); hero.classList.remove('is-on'); hero.classList.add('is-nogl'); });
-    } catch (e) { console.error(e); hero.classList.add('is-nogl'); heroDone(); }
+    } catch (e) { console.error(e); hero.classList.add('is-nogl'); heroReady(); setTimeout(heroDone, 1900); }
   })();
 };
 
@@ -1911,15 +1914,33 @@ export const scrollEffects = () => {
   registerParallax();
 };
 
-// ── Opening sequence: hero animation → nav slides down → about ──
-// html.is-intro (set inline in home.html) hides the nav and about; heroKv fires HERO_DONE when its intro has played.
+// ── Opening sequence ──
+// Desktop: hero animation → nav slides down → about.
+// Mobile: white page → the hero frame opens (point → line → full size, .is-hero-open in _home.scss); half-way through,
+// nav and about follow. Scrolling stays locked until the hero animation has finished.
+// html.is-intro (set inline in home.html) hides everything; heroKv fires HERO_READY / HERO_DONE.
 const NAV_SLIDE = 700; // ms, a little under the .site-header transition so about follows without a gap
+const HERO_HALF_OPEN = 1350; // ms into the 1.9s heroOpen keyframes: the frame is at 50% height
 const HERO_START_LIMIT = 5000; // hero data never arrives → carry on without it
+const INTRO_LIMIT = 9000; // whatever happens, everything is shown and scrollable by then
+
+const lockScroll = () => {
+  const block = (e) => e.cancelable && e.preventDefault();
+  const root = document.documentElement;
+  root.classList.add("is-scroll-locked");
+  // iOS keeps rubber-banding with overflow:hidden alone
+  document.addEventListener("touchmove", block, { passive: false });
+  return () => {
+    root.classList.remove("is-scroll-locked");
+    document.removeEventListener("touchmove", block);
+  };
+};
 
 export const pageIntro = () => {
   const root = document.documentElement;
   if (root.dataset.intro) return;
   root.dataset.intro = "wait";
+  if (!root.classList.contains("is-intro")) return;
 
   let done = false;
   const run = (delay) => {
@@ -1933,17 +1954,29 @@ export const pageIntro = () => {
       setTimeout(() => root.classList.remove("is-nav-in"), 1000);
     }, delay);
   };
-  // the visitor scrolls before the hero is done: show everything right away
+  // desktop: the visitor scrolls before the hero is done → show everything right away
   const onScroll = () => scrollY > 10 && run(0);
 
-  if (!root.classList.contains("is-intro")) {
-    done = true;
+  if (matchMedia("(max-width: 767px)").matches) {
+    const unlock = lockScroll();
+    let opened = false;
+    const open = () => {
+      if (opened) return;
+      opened = true;
+      root.classList.add("is-hero-open");
+      setTimeout(() => run(NAV_SLIDE), HERO_HALF_OPEN);
+    };
+    document.addEventListener(HERO_READY, open, { once: true });
+    document.addEventListener(HERO_DONE, unlock, { once: true });
+    setTimeout(open, HERO_START_LIMIT);
+    setTimeout(unlock, INTRO_LIMIT);
     return;
   }
+
   document.addEventListener(HERO_DONE, () => run(NAV_SLIDE), { once: true });
   addEventListener("scroll", onScroll, { passive: true });
   setTimeout(() => !document.querySelector(".hero-news.is-on") && run(NAV_SLIDE), HERO_START_LIMIT);
-  setTimeout(() => run(NAV_SLIDE), 9000);
+  setTimeout(() => run(NAV_SLIDE), INTRO_LIMIT);
 };
 
 // ── Card arrow: flies out and back in when the pointer enters / leaves the CTA button itself ──
