@@ -73,7 +73,7 @@ const fetchHtmlModule = (url) => {
   }
 
   const fetchPromise = (async () => {
-    const res = await fetch(url);
+    const res = await fetch(url, { cache: 'no-cache' }); // always revalidate, never a stale module
     if (!res.ok) {
       throw new Error(`[importHtml] Failed to load module: ${url} (${res.status})`);
     }
@@ -96,7 +96,7 @@ const fetchContentManifest = (manifestPath = DEFAULT_CONTENT_MANIFEST_PATH) => {
 
   const loadTask = (async () => {
     try {
-      const res = await fetch(manifestPath);
+      const res = await fetch(manifestPath, { cache: 'no-cache' });
       if (!res.ok) {
         console.warn(`[importHtml] Content manifest not found: ${manifestPath} (${res.status})`);
         return null;
@@ -573,8 +573,9 @@ document.addEventListener('htmlModulesLoaded', async () => {
     return;
   }
   try {
-    const { initApp } = await import('./init.js');
-    initApp?.();
+    // same URL as the <script> in home.html, so the bundle is never loaded twice or from an old cache
+    await import(`./init-dist.js?v=${window.WCA_VERSION || ''}`);
+    window.initApp?.();
   } catch (err) {
     console.warn('[importHtml] Failed to run page logic on htmlModulesLoaded:', err);
   }
