@@ -1,3 +1,24 @@
+// ── Opening sequence (lib.js pageIntro) ──
+// is-intro: hero is playing, nav parked above the screen and about hidden · is-nav-in: nav slides down
+.is-intro {
+  .site-header {
+    transform: translate3d(0, -101%, 0);
+  }
+
+  .about__head,
+  .about__title,
+  .about__label,
+  .about__scroll,
+  .about__content {
+    opacity: 0;
+  }
+}
+
+.is-nav-in .site-header {
+  transform: none;
+  transition: transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
 // ── Header ──
 // Figma desk 1920 × 100 (two equal zones) · mob 402 × 101
 .site-header {

@@ -7,7 +7,13 @@
 // ── Config ──
 const FANCYBOX_OPTIONS = {
   closeButton: false, // popups ship their own [data-fancybox-close] button
-  dragToClose: false
+  dragToClose: false,
+  // the mobile detail popup opens under the nav; a non-modal dialog keeps the nav visible and clickable
+  modal: (fancybox) =>
+    !(
+      matchMedia("(max-width: 767px)").matches &&
+      fancybox.getOptions?.().triggerEl?.dataset.src === "#nominee-detail-popup"
+    )
 };
 
 // ── CTA button (.wca-btn): arrow flies out and back in on hover / keyboard focus ──
@@ -1589,6 +1595,9 @@ return { Engine, KW, KH, about, mul, makeMotion, GROUPS, G_OF };
  * Data attributes on `.hero-news`: data-kv-src (default "https://event.mediacdn.vn/wca/2026/warmup/skin/hero-kv/kv.json").
  * Idempotent: safe to call more than once.
  */
+const HERO_DONE = "heroIntroDone";
+const heroDone = () => document.dispatchEvent(new CustomEvent(HERO_DONE));
+
 export const heroKv = () => {
   const hero = document.querySelector(".hero-news");
   const cv = hero?.querySelector(".hero-news__canvas");
@@ -1704,7 +1713,7 @@ export const heroKv = () => {
     if (playing) { t = (t + Math.min(100, ms)/1000/P.T) % 1; pace(ms); }
     parStep(Math.min(60, ms)/1000);
     { const ds = par.ts - par.s; if (Math.abs(ds) > 1e-3) { par.s += ds*(1 - Math.exp(-Math.min(60, ms)/1000*14)); need = true; } }
-    if (it < IN.end) { it += Math.min(34, ms)/1000; need = true; } // máy khựng thì chậm lại chứ không nhảy cóc
+    if (it < IN.end) { it += Math.min(34, ms)/1000; need = true; if (it >= IN.end) heroDone(); } // máy khựng thì chậm lại chứ không nhảy cóc
     if (playing || from || need) { need = false; draw(now); }
   };
   // hero ra khỏi viewport (hoặc tab bị ẩn) → huỷ vòng rAF; quay lại thì chạy tiếp từ đúng nhịp cũ
@@ -1728,22 +1737,20 @@ export const heroKv = () => {
       for (const o of E.ops) if (o.k === 'comp' && (o.n.id === WL || o.n.id === WR)) o.list.forEach(q => q.L.bleed = 2); // vá khe hở giữa các mảnh chữ W
       for (const o of E.ops) if (o.k === 'comp' && G_OF[o.n.id] === 'hill') o.list.forEach(q => { if (q.L.bb[3] > o.n.bb[3] - 8) q.L.bleed = 4; }); // chân đồi phủ kín mép ô
       mot = makeMotion(E, P);
-      layout(0, true); draw(0); setPlay(playing); hero.classList.add('is-on');
+      layout(0, true); draw(0); setPlay(playing); hero.classList.add('is-on'); if (it >= IN.end) heroDone();
       it = Math.max(it, 1e-6); await new Promise(x => setTimeout(x, 120)); sync();
       new ResizeObserver(() => layout()).observe(hero);
       new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(hero);
       document.addEventListener("visibilitychange", sync);
       still.onchange = () => setPlay(!still.matches);
       cv.addEventListener('webglcontextlost', e => { e.preventDefault(); hero.classList.remove('is-on'); hero.classList.add('is-nogl'); });
-    } catch (e) { console.error(e); hero.classList.add('is-nogl'); }
+    } catch (e) { console.error(e); hero.classList.add('is-nogl'); heroDone(); }
   })();
 };
 
 
 // ── Scroll effects: reveal elements as they enter the viewport + parallax on large images ──
 const REVEAL_SELECTORS = [
-  ".about__head",
-  ".about__title",
   ".article-list--nominee .article-item",
   ".timeline__head",
   ".timeline-item",
@@ -1758,6 +1765,14 @@ const PARALLAX_TARGETS = [
   { selector: ".timeline-item__img", amount: 0.16 },
   { selector: ".recap", amount: 0.16 }
 ];
+
+// About belongs to the opening sequence (pageIntro), so it is registered only after the nav has appeared.
+// Mobile: title → label → "scroll" hint → text + button. Desktop: head, then title.
+const ABOUT_REVEAL = {
+  mobile: [".about__title", ".about__label", ".about__scroll", ".about__content"],
+  desktop: [".about__head", ".about__title"]
+};
+const ABOUT_STAGGER = { mobile: 0.3, desktop: 0.08 };
 
 let revealObserver = null;
 let isParallaxBound = false;
@@ -1784,13 +1799,31 @@ const showReveal = (el) => {
   setTimeout(end, 2600); // fallback if transitionend never fires
 };
 
-const registerReveal = () => {
+const ensureRevealObserver = () => {
   if (!revealObserver) {
     revealObserver = new IntersectionObserver(
       (entries) => entries.forEach((en) => en.isIntersecting && showReveal(en.target)),
       { rootMargin: "0px 0px -8% 0px", threshold: 0.05 }
     );
   }
+};
+
+const revealAbout = () => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  ensureRevealObserver();
+  const mode = matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop";
+  const els = ABOUT_REVEAL[mode].map((s) => document.querySelector(s)).filter(Boolean);
+  els.forEach((el, i) => {
+    el.style.setProperty("--rd", `${i * ABOUT_STAGGER[mode]}s`);
+    el.setAttribute("data-reveal", "");
+    revealObserver.observe(el);
+  });
+  // the stagger is only for the opening; what is reached later by scrolling shows at once
+  setTimeout(() => els.forEach((el) => !el.classList.contains("is-in") && el.style.setProperty("--rd", "0s")), 1500);
+};
+
+const registerReveal = () => {
+  ensureRevealObserver();
 
   for (const selector of REVEAL_SELECTORS) {
     document.querySelectorAll(selector).forEach((el) => {
@@ -1876,6 +1909,41 @@ export const scrollEffects = () => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   registerReveal();
   registerParallax();
+};
+
+// ── Opening sequence: hero animation → nav slides down → about ──
+// html.is-intro (set inline in home.html) hides the nav and about; heroKv fires HERO_DONE when its intro has played.
+const NAV_SLIDE = 700; // ms, a little under the .site-header transition so about follows without a gap
+const HERO_START_LIMIT = 5000; // hero data never arrives → carry on without it
+
+export const pageIntro = () => {
+  const root = document.documentElement;
+  if (root.dataset.intro) return;
+  root.dataset.intro = "wait";
+
+  let done = false;
+  const run = (delay) => {
+    if (done) return;
+    done = true;
+    removeEventListener("scroll", onScroll);
+    root.classList.add("is-nav-in");
+    setTimeout(() => {
+      revealAbout();
+      root.classList.remove("is-intro");
+      setTimeout(() => root.classList.remove("is-nav-in"), 1000);
+    }, delay);
+  };
+  // the visitor scrolls before the hero is done: show everything right away
+  const onScroll = () => scrollY > 10 && run(0);
+
+  if (!root.classList.contains("is-intro")) {
+    done = true;
+    return;
+  }
+  document.addEventListener(HERO_DONE, () => run(NAV_SLIDE), { once: true });
+  addEventListener("scroll", onScroll, { passive: true });
+  setTimeout(() => !document.querySelector(".hero-news.is-on") && run(NAV_SLIDE), HERO_START_LIMIT);
+  setTimeout(() => run(NAV_SLIDE), 9000);
 };
 
 // ── Card arrow: flies out and back in when the pointer enters / leaves the CTA button itself ──

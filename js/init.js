@@ -5,14 +5,14 @@
  * No component logic lives here — all implementations belong in lib.js.
  */
 
-import { fancyboxPopup, heroKv, nominationFilter, nominationCover, wcaButton, scrollEffects, cardArrow } from "./lib.js";
+import { fancyboxPopup, heroKv, nominationFilter, nominationCover, wcaButton, scrollEffects, cardArrow, pageIntro } from "./lib.js";
 
 // Common initializers executed on all pages
 const COMMON_INITIALIZERS = [fancyboxPopup, wcaButton, scrollEffects, cardArrow];
 
 // Page-specific initializers
 const PAGE_INITIALIZERS = {
-  home: [heroKv, nominationCover, nominationFilter]
+  home: [pageIntro, heroKv, nominationCover, nominationFilter]
 };
 
 export const initApp = () => {

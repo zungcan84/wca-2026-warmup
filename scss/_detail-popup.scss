@@ -1,68 +1,27 @@
 // ── Nominee detail popup (Fancybox inline content) ──
 // Fancybox moves this node into its dialog and sets display:flex when it is still hidden.
+// Figma desk 346:7676 (1244 × 713): photo | text (scrolls) | 60px rail — mob 340:6147: full-width sheet under the nav.
 .detail-popup {
   --f-html-padding: 0;
   --f-html-bg: #fff;
+  --popup-h: min(71.3rem, 100vh - 4rem);
+  --popup-h: min(71.3rem, 100dvh - 4rem);
 
   display: none;
-  width: 124rem;
+  width: 124.4rem;
   max-width: calc(100vw - 4rem);
-  height: 80.9rem;
-  max-height: calc(100vh - 4rem);
-  max-height: calc(100dvh - 4rem);
+  height: var(--popup-h);
   overflow: hidden;
   background: #fff;
   font-family: var(--font-body);
 
-  &__thumb {
-    position: relative;
-    flex: 0 0 36.2%;
-    overflow: hidden;
-  }
-
-  &__thumb-img {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  &__share {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.8rem;
-    height: 4rem;
-    padding: 0.8rem;
-    border: 0;
-    background: #000;
-    color: #fff;
-    font-family: var(--font-body);
-    font-size: 1.4rem;
-    line-height: 1.41;
-    letter-spacing: -0.112rem;
-    cursor: pointer;
-  }
-
-  &__body {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    background: #fff;
-  }
-
+  // photo + text scroll together; on desktop the photo is sticky so it stays beside the text
   &__scroll {
     display: flex;
-    flex-direction: column;
-    gap: 3.2rem;
+    flex: 1 1 0;
+    align-items: flex-start;
+    min-width: 0;
     height: 100%;
-    padding: 4rem;
     overflow-y: auto;
     overscroll-behavior: contain;
 
@@ -93,131 +52,246 @@
     }
   }
 
+  &__thumb {
+    position: sticky;
+    top: 0;
+    flex: 1 1 0;
+    min-width: 0;
+    height: var(--popup-h);
+    overflow: hidden;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 3.5815rem rgba(0, 0, 0, 0.12);
+      pointer-events: none;
+    }
+  }
+
+  &__thumb-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  &__info {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
   &__heading {
-    display: flex;
-    flex: 0 0 auto;
-    flex-direction: column;
-    gap: 2rem;
-    padding-right: 10rem;
+    padding: 5rem;
+    line-height: 1.2;
   }
 
-  &__category {
-    display: flex;
-    gap: 1rem;
-    font-size: 1.8rem;
-    line-height: 1.41;
-  }
-
-  &__category-label {
-    color: var(--color-black-04);
-  }
-
-  &__category-link {
-    color: #000;
+  &__eyebrow {
+    margin-bottom: 6rem;
+    color: var(--color-black-06);
     font-family: var(--font-title);
+    font-size: 1.4rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 
   &__title {
+    margin-bottom: 1rem;
     color: #000;
-    font-family: var(--font-title);
-    font-size: 6rem;
+    font-family: var(--font-body);
+    font-size: 4rem;
     font-weight: 400;
-    line-height: 1.1;
+    letter-spacing: -0.08em;
     text-transform: uppercase;
   }
 
   &__sapo {
-    color: var(--color-black-04);
+    color: var(--color-black-06);
     font-size: 1.6rem;
-    line-height: 1.2;
-    letter-spacing: -0.016rem;
-  }
-
-  &__divider {
-    flex: 0 0 auto;
-    width: 100%;
-    height: 0;
-    margin: 0;
-    border: 0;
-    border-top: 1px solid var(--color-black-01);
+    letter-spacing: -0.01em;
   }
 
   &__content {
-    flex: 0 0 auto;
+    padding: 3.2rem 5rem;
   }
 
   &__text {
     color: #505050;
     font-size: 1.8rem;
     line-height: 1.41;
-    letter-spacing: -0.09rem;
+    letter-spacing: -0.05em;
+  }
 
-    // blank line between paragraphs in the design
-    &--gap {
-      margin-bottom: 2.538rem;
+  // close (top) · category (vertical text) · share (bottom)
+  &__rail {
+    --rail: 6rem;
+    --rail-btn: 3.6rem;
+    --rail-icon: 2rem;
+
+    display: flex;
+    flex: 0 0 var(--rail);
+    flex-direction: column;
+    align-items: center;
+    width: var(--rail);
+    height: 100%;
+    border-left: 1px solid #e2e2e2;
+    background: #fff;
+  }
+
+  &__rail-btn {
+    display: grid;
+    flex: 0 0 var(--rail-btn);
+    place-items: center;
+    width: var(--rail-btn);
+    height: var(--rail-btn);
+    margin: calc((var(--rail) - var(--rail-btn)) / 2) 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #f1f1f1;
+    cursor: pointer;
+    transition: background-color 0.2s;
+
+    @media (hover: hover) {
+      &:hover {
+        background: #e2e2e2;
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-wca-black);
+      outline-offset: 2px;
+    }
+
+    img {
+      width: var(--rail-icon);
+      height: var(--rail-icon);
     }
   }
 
-  &__close {
-    position: absolute;
-    top: 0.8rem;
-    right: 0.8rem;
-    z-index: 2;
+  &__category {
     display: flex;
+    flex: 1 1 0;
     align-items: center;
     justify-content: center;
-    width: 5rem;
-    height: 5rem;
-    padding: 0;
-    border: 0;
-    background: #000;
-    cursor: pointer;
+    width: 100%;
+    min-height: 0;
+    border: solid var(--color-black-01);
+    border-width: 1px 0;
+    color: rgba(0, 0, 0, 0.5);
+    font-size: 1.4rem;
+    line-height: 1.41;
+    letter-spacing: -0.08em;
+    text-transform: capitalize;
+    white-space: nowrap;
+  }
+
+  &__category-link {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
   }
 
   @media (max-width: 1199px) {
-    width: 90rem;
-  }
-
-  @media (max-width: 767px) {
-    flex-direction: column;
-    width: calc(100vw - 2rem);
-    max-width: none;
-    height: calc(100dvh - 2rem);
-    max-height: calc(100dvh - 2rem);
-    // containing block for the close button (pinned to the popup's top-right corner)
-    position: relative;
-
-    &__thumb {
-      flex: 0 0 min(30rem, 35dvh);
-    }
-
-    // body gets the remaining height; only the text scrolls, so the whole article can be read
-    &__body {
-      position: static;
-      display: flex;
-      flex: 1 1 0;
-      flex-direction: column;
-      min-height: 0;
-    }
-
-    &__scroll {
-      flex: 1 1 0;
-      height: auto;
-      min-height: 0;
-      padding: 2rem 1.6rem;
-      -webkit-overflow-scrolling: touch;
-    }
-
     &__heading {
-      padding-right: 0;
+      padding: 3.2rem;
     }
 
-    &__category {
-      flex-direction: column;
+    &__eyebrow {
+      margin-bottom: 4rem;
     }
 
     &__title {
       font-size: 3.2rem;
+    }
+
+    &__content {
+      padding: 0 3.2rem 3.2rem;
+    }
+  }
+
+  // Mobile: heading → photo → text in a 342px column, rail pinned on the right
+  @media (max-width: 767px) {
+    --popup-h: calc(100vh - var(--m) * 101);
+    --popup-h: calc(100dvh - var(--m) * 101);
+
+    width: 100vw;
+    max-width: none;
+
+    // flattened into one column so the photo can sit between the heading and the text
+    &__scroll {
+      flex-direction: column;
+      align-items: stretch;
+      -webkit-overflow-scrolling: touch;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    &__info {
+      display: contents;
+    }
+
+    &__heading {
+      order: 1;
+      padding: calc(var(--m) * 32) calc(var(--m) * 20) calc(var(--m) * 20);
+    }
+
+    &__eyebrow {
+      margin-bottom: calc(var(--m) * 16);
+      font-size: calc(var(--m) * 12);
+    }
+
+    &__title {
+      margin-bottom: calc(var(--m) * 10);
+      font-size: calc(var(--m) * 28);
+    }
+
+    &__sapo {
+      font-size: calc(var(--m) * 14);
+    }
+
+    &__thumb {
+      position: relative;
+      order: 2;
+      flex: 0 0 auto;
+      height: auto;
+      aspect-ratio: 269.5 / 336.875;
+    }
+
+    &__content {
+      order: 3;
+      padding: calc(var(--m) * 20) calc(var(--m) * 32) calc(var(--m) * 40) calc(var(--m) * 20);
+    }
+
+    &__text {
+      font-size: calc(var(--m) * 18);
+    }
+
+    &__rail {
+      --rail: calc(var(--m) * 60);
+      --rail-btn: calc(var(--m) * 36);
+      --rail-icon: calc(var(--m) * 20);
+    }
+
+    &__category {
+      font-size: calc(var(--m) * 14);
+    }
+  }
+}
+
+// Mobile: the dialog is non-modal (lib.js fancyboxPopup) and sits under the fixed nav, which stays visible and usable
+@media (max-width: 767px) {
+  .fancybox__dialog:has(.detail-popup) {
+    top: calc(var(--m) * 101);
+    z-index: 90;
+    height: calc(100vh - var(--m) * 101);
+    height: calc(100dvh - var(--m) * 101);
+
+    // full-bleed sheet: drop Fancybox's 8px slide inset
+    .fancybox__slide {
+      padding: 0;
     }
   }
 }
