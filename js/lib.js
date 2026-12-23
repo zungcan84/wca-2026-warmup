@@ -234,17 +234,20 @@ export const categorySelect = () => {
 // ── About page ──
 // Strings of the artwork, in tile coordinates (480 × 440): x at the top edge, beads as y positions.
 // Every string of a tile is parallel: x = x0 + slope · y.
+// The desktop crops the tile to 440 px; phones show its full 569 px (129 more at the top of tile 3, at the bottom of 6).
 const STRING_SETS = {
   3: {
     slope: -0.22866,
     bottom: 440,
+    phone: { top: -129, bottom: 440 },
     strings: [
-      [84.36, [94.5]], [144.7, []], [205.03, [114.9]], [263.51, [35.9]], [321.99, []], [380.47, [52.6]], [438.95, [360.7]]
+      [84.36, [94.5]], [144.7, [-43.5]], [205.03, [114.9]], [263.51, [35.9]], [321.99, []], [380.47, [52.6]], [438.95, [360.7]]
     ]
   },
   6: {
     slope: -0.32492,
-    bottom: 392, // tied to the hill in front of them
+    bottom: 392, // tied to the hill in front of them, which lies lower on phones
+    phone: { top: 0, bottom: 484 },
     strings: [
       [349.7, []], [409.64, [403.9]], [469.58, [351.1]], [529.53, [301.2]], [589.47, [422.5]]
     ]
@@ -268,7 +271,11 @@ const createStrings = (canvas) => {
   let strings = [];
   let version = 0; // grows with every redraw, so the live artwork knows when to take a new copy
 
+  let area = { top: 0, height: 440 }; // the part of the tile that this canvas covers
+
   const layout = () => {
+    const phone = matchMedia("(max-width: 1023px)").matches;
+    area = phone ? { top: set.phone.top, height: 569 } : { top: 0, height: 440 };
     const box = canvas.getBoundingClientRect();
     const clip = tile.getBoundingClientRect();
     if (!box.width || !clip.width) return;
@@ -281,8 +288,8 @@ const createStrings = (canvas) => {
     const view = {
       left: (clip.left - box.left) / css,
       right: (clip.right - box.left) / css,
-      top: (clip.top - box.top) / css,
-      bottom: Math.min(set.bottom, (clip.bottom - box.top) / css)
+      top: area.top + (clip.top - box.top) / css,
+      bottom: Math.min(phone ? set.phone.bottom : set.bottom, area.top + (clip.bottom - box.top) / css)
     };
     strings = set.strings.map(([x0, beads], i) => {
       const yRight = (view.right - x0) / set.slope;
@@ -316,21 +323,21 @@ const createStrings = (canvas) => {
     const steps = 32;
     // outside its fixed ends the string goes on straight (it is hidden or clipped there)
     ctx.beginPath();
-    ctx.moveTo(s.x0 + set.slope * -20, -20);
+    ctx.moveTo(s.x0 + set.slope * (area.top - 20), area.top - 20);
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
       const y = s.y0 + (s.y1 - s.y0) * t;
       const o = offset(s, t) * sign;
       ctx.lineTo(s.x0 + set.slope * y + nor[0] * o, y + nor[1] * o);
     }
-    ctx.lineTo(s.x0 + set.slope * 460, 460);
+    ctx.lineTo(s.x0 + set.slope * 600, 600);
     ctx.stroke();
   };
 
   const draw = () => {
     version++;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.clearRect(0, 0, 480, 440);
+    ctx.setTransform(scale, 0, 0, scale, 0, -area.top * scale);
+    ctx.clearRect(0, area.top, 480, area.height);
     ctx.strokeStyle = ctx.fillStyle = "#fff";
     ctx.lineWidth = 4.7;
     ctx.lineJoin = "round";
@@ -406,7 +413,7 @@ const createStrings = (canvas) => {
 
   const toTile = (x, y) => {
     const box = canvas.getBoundingClientRect();
-    return [((x - box.left) / box.width) * 480, ((y - box.top) / box.height) * 440];
+    return [((x - box.left) / box.width) * 480, area.top + ((y - box.top) / box.height) * area.height];
   };
   const side = (s, [x, y]) => (x - s.x0 - set.slope * y) / norm;
 
@@ -415,6 +422,9 @@ const createStrings = (canvas) => {
     layout,
     get version() {
       return version;
+    },
+    get area() {
+      return area;
     },
     // the pointer went from a to b (client px): pluck every string in between, harder when it moves faster
     sweep(a, b, speed) {
@@ -451,10 +461,7 @@ export const aboutPage = () => {
   page.dataset.ready = "true";
 
   const art = page.querySelector(".about-page__art");
-  const logo = page.querySelector(".about-page__logo-img");
-  const desktop = matchMedia("(min-width: 1024px)");
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const clamp01 = (v) => Math.max(0, Math.min(1, v));
 
   // ── strings ──
   const harps = [...page.querySelectorAll("canvas[data-strings]")].map(createStrings);
@@ -490,32 +497,6 @@ export const aboutPage = () => {
 
   // ── live artwork + W (same engine and motion as the home hero) ──
   aboutKv(page, harps);
-
-  // ── logo ──
-  // desktop: stays in the middle of the screen (CSS only).
-  // mobile: stays centred in the part of the artwork that is still visible while it docks under the nav
-  const headerHeight = () => page.getBoundingClientRect().top + pageScrollY();
-  const place = () => {
-    if (desktop.matches) {
-      logo.style.transform = "";
-      return;
-    }
-    const intro = page.querySelector(".about-page__intro").offsetHeight;
-    const head = parseFloat(getComputedStyle(page).paddingTop) || 0;
-    const cut = Math.max(0, headerHeight() - parseFloat(getComputedStyle(art).top)); // ends up behind the nav
-    const p = cut < 1 ? 0 : clamp01((pageScrollY() - head - intro) / cut);
-    logo.style.transform = `translate3d(0, ${((p * cut) / 2).toFixed(1)}px, 0) scale(${(1 - p * 0.14).toFixed(4)})`;
-  };
-  let raf = 0;
-  const wake = () => {
-    raf ||= requestAnimationFrame(() => {
-      raf = 0;
-      place();
-    });
-  };
-  onPageScroll(wake);
-  addEventListener("resize", wake);
-  place();
 };
 
 // ── Fancybox ──
@@ -2244,7 +2225,9 @@ const aboutKv = async (page, harps) => {
   const TILE_H = KH / 2;
   const TILE_CUT = 129 * U; // the top row shows the lower part of its tiles
   // layers that belong to one tile and must not run over its edge
-  const PANELS = { 3353: 0, 3454: 3, 3415: 3, 3464: 4, h5: 4, 3744: 5, 3809: 6, 3714: 7, 3777: 7 };
+  const PANELS = { 3353: 0, 3454: 3, 3415: 3, 3464: 4, h5: 4, 3744: 5, m3744: 5, 3285: 6, 3809: 6, 3714: 7, 3777: 7 };
+  G_OF.m3744 = "hill"; // the hill of tile 6 as it lies on phones, where the tile is taller
+  const phone = matchMedia("(max-width: 1023px)");
   // shapes that appear twice in the design: offset of the second one
   const TREE = [2 * TILE_W + 240 * U, 255 * U];
   const TWINS = { 3445: TREE, 3448: TREE, 3451: TREE, 3472: [-119 * U, -178.75 * U] };
@@ -2286,6 +2269,7 @@ const aboutKv = async (page, harps) => {
   let t = 0;
   let scaleBack = 1; // canvas px per artwork unit
   let bakeTimer = 0;
+  let logoVisible = true;
 
   const layout = (first) => {
     const box = art.getBoundingClientRect();
@@ -2308,7 +2292,7 @@ const aboutKv = async (page, harps) => {
       const x1 = Math.round((clip.right - box.left) * dpr);
       const y1 = Math.round((clip.bottom - box.top) * dpr);
       const harp = harps.find((q) => tile.contains(q.canvas));
-      const strings = harp && { harp, rect: [wx, wy, 480 * U, 440 * U] };
+      const strings = harp && { harp, rect: [wx, (i >> 2) * TILE_H + (i < 4 ? 129 + harp.area.top : harp.area.top) * U, 480 * U, harp.area.height * U] };
       return {
         view,
         panel: i,
@@ -2356,7 +2340,7 @@ const aboutKv = async (page, harps) => {
       cell: Math.max(1, P.cell * dpr * 0.65),
       seed: Math.floor(t * Math.round(P.T * P.gfps) + 1e-6),
       sgn: -1,
-      hide: (id) => id === "logo"
+      hide: (id) => id === "logo" || id === (phone.matches ? "3744" : "m3744")
     };
     const X = par.x * PAR.amt;
     const Y = par.y * PAR.amt;
@@ -2389,12 +2373,14 @@ const aboutKv = async (page, harps) => {
       [{ ids: new Set(), lit: [1, 1, 1], view: [0, 0, KW, KH] }]
     );
 
-    // the W moves as many px as in the hero, although it is drawn smaller here
+    // the W moves as many px as in the hero, although it is drawn smaller here (less on phones, where it is tiny)
+    if (!logoVisible) return;
     const W = logoCanvas.width;
     const H = logoCanvas.height;
     const k = W / (500 + 2 * W_ROOM) / W_UNIT;
-    const px = (-X * PAR.amp * scaleBack * (W / logoCanvas.offsetWidth)) / dpr / k;
-    const py = (-Y * PAR.amp * scaleBack * (W / logoCanvas.offsetWidth)) / dpr / k;
+    const zoom = Math.min((scaleBack * (W / logoCanvas.offsetWidth)) / dpr / k, 1.42);
+    const px = -X * PAR.amp * zoom;
+    const py = -Y * PAR.amp * zoom;
     WINGS.forEach(([id, , apart], i) => {
       const move = PAR.w + PAR.w2 * apart;
       wing.view = [W_BOX[0] - W_ROOM * W_UNIT - px * move, W_BOX[1] - W_ROOM * W_UNIT - py * move, W / k, H / k];
@@ -2433,6 +2419,8 @@ const aboutKv = async (page, harps) => {
     const f = 1 - Math.exp((-Math.min(60, ms) / 1000) * 3.2);
     par.x += (par.tx - par.x) * f;
     par.y += (par.ty - par.y) * f;
+    // on phones the story covers the artwork completely once the first screen has gone
+    if (phone.matches && pageScrollY() > art.offsetHeight + 40) return;
     draw();
   };
   const sync = () => {
@@ -2480,6 +2468,7 @@ const aboutKv = async (page, harps) => {
       visible = e.isIntersecting;
       sync();
     }).observe(art);
+    new IntersectionObserver(([e]) => (logoVisible = e.isIntersecting)).observe(logoCanvas);
     document.addEventListener("visibilitychange", sync);
     for (const canvas of [artCanvas, logoCanvas])
       canvas.addEventListener("webglcontextlost", (e) => {
