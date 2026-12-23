@@ -13,7 +13,7 @@ const COMMON_INITIALIZERS = [fancyboxPopup, siteMenu, wcaButton, scrollEffects, 
 // Page-specific initializers
 const PAGE_INITIALIZERS = {
   home: [pageIntro, heroKv, nominationCover, nominationFilter, landOnSection],
-  about: [aboutPage]
+  about: [pageIntro, aboutPage]
 };
 
 export const initApp = () => {

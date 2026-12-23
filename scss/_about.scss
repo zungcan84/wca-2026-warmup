@@ -572,3 +572,80 @@
     --head: calc(var(--m) * 101);
   }
 }
+
+// ── Opening, same as the hero on the home page (_home.scss, lib.js pageIntro) ──
+// White page → the first screen opens from its centre: point → line → full height. Half-way, nav and text come in.
+// The section is taller than the screen, so the clip is measured from its first --stage.
+.is-intro .about-page {
+  --mid: calc(var(--stage) / 2);
+  --rest: calc(100% - var(--mid));
+
+  clip-path: inset(var(--mid) 50% var(--rest));
+
+  // the live artwork is black at first: no cross-fade with the static images
+  &__art-canvas,
+  &__logo-canvas,
+  &__logo-img img {
+    transition: none;
+  }
+}
+
+.is-intro.is-hero-open .about-page {
+  animation: aboutOpen 1.9s both;
+}
+
+@keyframes aboutOpen {
+  0% {
+    clip-path: inset(var(--mid) 50% var(--rest) 50%);
+    animation-timing-function: ease-out;
+  }
+
+  10% {
+    clip-path: inset(calc(var(--mid) - 2px) calc(50% - 2px) calc(var(--rest) - 2px) calc(50% - 2px));
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  42% {
+    clip-path: inset(calc(var(--mid) - 2px) 0 calc(var(--rest) - 2px) 0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  100% {
+    clip-path: inset(0 0 calc(100% - var(--stage)) 0);
+  }
+}
+
+// text of the first screen: waits, then rises in one after the other
+.is-intro:not(.is-nav-in) .about-page {
+  &__intro > *,
+  &__theme-label,
+  &__theme-mark,
+  &__theme > h2 {
+    opacity: 0;
+    transform: translateY(3rem);
+  }
+}
+
+.is-nav-in .about-page {
+  &__intro > *,
+  &__theme-label,
+  &__theme-mark,
+  &__theme > h2 {
+    transition:
+      opacity 0.8s ease,
+      transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  &__intro-foot {
+    transition-delay: 0.1s !important;
+  }
+
+  &__theme-label,
+  &__theme-mark {
+    transition-delay: 0.2s !important;
+  }
+
+  &__theme > h2 {
+    transition-delay: 0.3s !important;
+  }
+}

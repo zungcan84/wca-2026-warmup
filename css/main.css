@@ -4887,6 +4887,54 @@ img {
   }
 }
 
+.is-intro .about-page {
+  --mid: calc(var(--stage) / 2);
+  --rest: calc(100% - var(--mid));
+  clip-path: inset(var(--mid) 50% var(--rest));
+}
+.is-intro .about-page__art-canvas, .is-intro .about-page__logo-canvas, .is-intro .about-page__logo-img img {
+  transition: none;
+}
+
+.is-intro.is-hero-open .about-page {
+  animation: aboutOpen 1.9s both;
+}
+
+@keyframes aboutOpen {
+  0% {
+    clip-path: inset(var(--mid) 50% var(--rest) 50%);
+    animation-timing-function: ease-out;
+  }
+  10% {
+    clip-path: inset(calc(var(--mid) - 2px) calc(50% - 2px) calc(var(--rest) - 2px) calc(50% - 2px));
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  42% {
+    clip-path: inset(calc(var(--mid) - 2px) 0 calc(var(--rest) - 2px) 0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  100% {
+    clip-path: inset(0 0 calc(100% - var(--stage)) 0);
+  }
+}
+.is-intro:not(.is-nav-in) .about-page__intro > *, .is-intro:not(.is-nav-in) .about-page__theme-label, .is-intro:not(.is-nav-in) .about-page__theme-mark, .is-intro:not(.is-nav-in) .about-page__theme > h2 {
+  opacity: 0;
+  transform: translateY(3rem);
+}
+
+.is-nav-in .about-page__intro > *, .is-nav-in .about-page__theme-label, .is-nav-in .about-page__theme-mark, .is-nav-in .about-page__theme > h2 {
+  transition: opacity 0.8s ease, transform 0.9s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.is-nav-in .about-page__intro-foot {
+  transition-delay: 0.1s !important;
+}
+.is-nav-in .about-page__theme-label, .is-nav-in .about-page__theme-mark {
+  transition-delay: 0.2s !important;
+}
+.is-nav-in .about-page__theme > h2 {
+  transition-delay: 0.3s !important;
+}
+
 .site-menu {
   --item: 3.2rem;
   --x: 2rem;

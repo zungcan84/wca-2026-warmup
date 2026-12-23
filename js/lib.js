@@ -307,7 +307,8 @@ const STRING_SETS = {
   3: {
     slope: -0.22866,
     bottom: 440,
-    phone: { top: -129, bottom: 440 },
+    // on phones it stands right above tile 6: same slant as the strings there, turned about the middle of the tile
+    phone: { top: -129, bottom: 440, slope: -0.32492, shift: 14.9 },
     strings: [
       [84.36, [94.5]], [144.7, [-43.5]], [205.03, [114.9]], [263.51, [35.9]], [321.99, []]
     ]
@@ -330,9 +331,13 @@ const createStrings = (canvas) => {
   const set = STRING_SETS[canvas.dataset.strings];
   const tile = canvas.closest(".about-page__tile");
   const ctx = canvas.getContext("2d");
-  const norm = Math.hypot(1, set.slope);
-  const dir = [set.slope / norm, 1 / norm]; // along the string, downwards
-  const nor = [dir[1], -dir[0]]; // across it, to the right
+  let slope, norm, dir, nor; // slant · its length per y · along the string, downwards · across it, to the right
+  const slant = (value) => {
+    slope = value;
+    norm = Math.hypot(1, slope);
+    dir = [slope / norm, 1 / norm];
+    nor = [dir[1], -dir[0]];
+  };
   let scale = 1;
   let frame = 0;
   let last = 0;
@@ -343,6 +348,8 @@ const createStrings = (canvas) => {
 
   const layout = () => {
     const phone = matchMedia("(max-width: 1023px)").matches;
+    slant((phone && set.phone.slope) || set.slope);
+    const shift = (phone && set.phone.shift) || 0;
     area = phone ? { top: set.phone.top, height: 569 } : { top: 0, height: 440 };
     const box = canvas.getBoundingClientRect();
     const clip = tile.getBoundingClientRect();
@@ -359,9 +366,10 @@ const createStrings = (canvas) => {
       top: area.top + (clip.top - box.top) / css,
       bottom: Math.min(phone ? set.phone.bottom : set.bottom, area.top + (clip.bottom - box.top) / css)
     };
-    strings = set.strings.map(([x0, beads], i) => {
-      const yRight = (view.right - x0) / set.slope;
-      const yLeft = (view.left - x0) / set.slope;
+    strings = set.strings.map(([left, beads], i) => {
+      const x0 = left + shift;
+      const yRight = (view.right - x0) / slope;
+      const yLeft = (view.left - x0) / slope;
       const y0 = Math.max(view.top, yRight);
       const y1 = Math.max(y0 + 1, Math.min(view.bottom, yLeft));
       const old = strings[i];
@@ -391,14 +399,14 @@ const createStrings = (canvas) => {
     const steps = 32;
     // outside its fixed ends the string goes on straight (it is hidden or clipped there)
     ctx.beginPath();
-    ctx.moveTo(s.x0 + set.slope * (area.top - 20), area.top - 20);
+    ctx.moveTo(s.x0 + slope * (area.top - 20), area.top - 20);
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
       const y = s.y0 + (s.y1 - s.y0) * t;
       const o = offset(s, t) * sign;
-      ctx.lineTo(s.x0 + set.slope * y + nor[0] * o, y + nor[1] * o);
+      ctx.lineTo(s.x0 + slope * y + nor[0] * o, y + nor[1] * o);
     }
-    ctx.lineTo(s.x0 + set.slope * 600, 600);
+    ctx.lineTo(s.x0 + slope * 600, 600);
     ctx.stroke();
   };
 
@@ -420,7 +428,7 @@ const createStrings = (canvas) => {
       for (const beadY of s.beads) {
         const o = offset(s, (beadY - s.y0) / (s.y1 - s.y0));
         ctx.save();
-        ctx.translate(s.x0 + set.slope * beadY + nor[0] * o, beadY + nor[1] * o);
+        ctx.translate(s.x0 + slope * beadY + nor[0] * o, beadY + nor[1] * o);
         ctx.transform(nor[0], nor[1], dir[0], dir[1], 0, 0);
         ctx.beginPath();
         ctx.moveTo(2.35, -20.3);
@@ -483,7 +491,7 @@ const createStrings = (canvas) => {
     const box = canvas.getBoundingClientRect();
     return [((x - box.left) / box.width) * 480, area.top + ((y - box.top) / box.height) * area.height];
   };
-  const side = (s, [x, y]) => (x - s.x0 - set.slope * y) / norm;
+  const side = (s, [x, y]) => (x - s.x0 - slope * y) / norm;
 
   return {
     canvas,
@@ -600,7 +608,9 @@ export const aboutPage = () => {
     if (!covered(e.target)) harps.forEach((h) => h.tap([e.clientX, e.clientY]));
   });
   // a first, soft strum shows that they can be played
-  if (!calm) setTimeout(() => harps.forEach((h) => h.strum(7, 90)), 900);
+  const greet = () => harps.forEach((h) => h.strum(7, 90));
+  if (document.documentElement.classList.contains("is-intro")) document.addEventListener(HERO_DONE, greet, { once: true });
+  else if (!calm) setTimeout(greet, 900);
 
   holdButtons(page.querySelectorAll(".about-page__choice"));
 
@@ -2150,6 +2160,11 @@ return { makeMotion, GROUPS, G_OF }; })();
 return { Engine, KW, KH, about, mul, makeMotion, GROUPS, G_OF };
 })();
 
+// thứ tự trong một ô: nền (0) → mảng hình → đồi, mặt trời, dây → từng vật (1)
+const PAIR = { 3395: 3394, 3402: 3401, 3408: 3407, 3422: 3419, 3429: 3426, 3441: 3438, 3479: 3476, 4359: 4356, 4366: 4363 }, BASE = ['3267','3268','3269','3270','3284','3316','3317','3318'];
+const LIT_RANK = { h5: .36, m3744: .36 }; for (const [g, [, list]] of Object.entries(HERO_KV.GROUPS)) for (const id of list) { const q = (parseInt(PAIR[id] || id) * .6180339) % 1;
+  LIT_RANK[id] = BASE.includes(id) ? 0 : g === 'bg' ? .16 + .16*q : g === 'hill' ? .36 : g === 'sun' ? .42 : g === 'str' ? .46 : g === 'stem' ? .5 : .52 + .48*q; }
+
 /**
  * Hero KV: WebGL2 artwork canvas for `.hero-news` (markup lives in the page, JS only enhances it).
  * Data attributes on `.hero-news`: data-kv-src (default "https://event.mediacdn.vn/wca/2026/warmup/skin/hero-kv/kv.json").
@@ -2195,10 +2210,6 @@ export const heroKv = () => {
   const smooth = x => { x = Math.min(1, Math.max(0, x)); return x*x*(3-2*x); };
   const seg = (a, d) => smooth((it-a)/d);
   const order = pos => { const g = i => Math.atan2(pos[i][1], pos[i][0]), a = [0,1,2,3,4,5,6,7].map(i => [(g(i) - g(0) + Math.PI*2 + .01) % (Math.PI*2), i]).sort((p, q) => p[0]-q[0]), o = Array(9).fill(8); a.forEach((p, n) => o[p[1]] = n); return o; };
-  // thứ tự trong một ô: nền (0) → mảng hình → đồi, mặt trời, dây → từng vật (1)
-  const PAIR = { 3395: 3394, 3402: 3401, 3408: 3407, 3422: 3419, 3429: 3426, 3441: 3438, 3479: 3476, 4359: 4356, 4366: 4363 }, BASE = ['3267','3268','3269','3270','3284','3316','3317','3318'];
-  const rank = {}; for (const [g, [, list]] of Object.entries(GROUPS)) for (const id of list) { const q = (parseInt(PAIR[id] || id) * .6180339) % 1;
-    rank[id] = BASE.includes(id) ? 0 : g === 'bg' ? .16 + .16*q : g === 'hill' ? .36 : g === 'sun' ? .42 : g === 'str' ? .46 : g === 'stem' ? .5 : .52 + .48*q; }
   const WL = '3371a', WR = '3371b', LEFT = ['3373','3376','3377','3378'], mix = (a, b, f) => a + (b-a)*f, ease = x => 1 - Math.pow(1-x, 4);
 
   // ---------- parallax: mỗi lớp một độ sâu; hình gần lệch nhiều và ngược hướng con trỏ, gradient nền lệch nhẹ cùng hướng
@@ -2255,7 +2266,7 @@ export const heroKv = () => {
       pack = p => p < 1 ? [p, Math.min(1, p*5), 1] : null, // [sáng lúc mở trang, gradient tối, độ sáng chung]
       litW = n => pack(on ? seg(IN.w + n*IN.w2, IN.wd) : 1), // n: 0 cánh trái sáng trước, 1 cánh phải sáng sau
       tileLit = i => { const a = on ? lin((it-IN.start-ord[i]*IN.step)/IN.tile) : 1; if (a >= 1) return null;
-        return id => pack(smooth((a - (1-IN.soft)*(rank[id] ?? .5))/IN.soft)); };
+        return id => pack(smooth((a - (1-IN.soft)*(LIT_RANK[id] ?? .5))/IN.soft)); };
     for (const i of [8,0,1,2,3,4,5,6,7]) {
       if (i === CENTER && !from && cur.name !== 'square') continue;
       const p = i === CENTER ? 1 : i, wx = p%4*CW, wy = (p>>2)*CH, X = W/2 + (cur.pos[i][0]-.5)*CW*k, Y = H/2 + (cur.pos[i][1]-.5)*CH*k + lag;
@@ -2380,6 +2391,19 @@ const aboutKv = async (page, harps) => {
   let scaleBack = 1; // canvas px per artwork unit
   let bakeTimer = 0;
   let logoVisible = true;
+  // opening, same as the hero (times in s): black → tiles light up clockwise around the W → left wing → right wing
+  const IN = { soft: 0.78, step: 0.23, tile: 1.2, w: 0.85, wd: 1.5, w2: 0.65, end: 3.05 };
+  const TILE_ORDER = { 2: 0, 3: 1, 5: 2, 4: 3 }; // the tiles that the text leaves free
+  let it = document.documentElement.classList.contains("is-intro") ? 0 : IN.end;
+  const smooth = (x) => {
+    const v = Math.min(1, Math.max(0, x));
+    return v * v * (3 - 2 * v);
+  };
+  const lit = (p) => (p < 1 ? [p, Math.min(1, p * 5), 1] : null);
+  const tileLit = (panel) => {
+    const a = Math.min(1, Math.max(0, (it - (TILE_ORDER[panel] ?? 0) * IN.step) / IN.tile));
+    return a < 1 ? (id) => lit(smooth((a - (1 - IN.soft) * (LIT_RANK[id] ?? 0.5)) / IN.soft)) : null;
+  };
   let stale = false; // the canvases were resized and have not been drawn yet
 
   const layout = (first) => {
@@ -2409,7 +2433,6 @@ const aboutKv = async (page, harps) => {
         panel: i,
         box: [x0, y0, x1 - x0, y1 - y0],
         world: [view[0] + x0 / k, view[1] + y0 / k, view[0] + x1 / k, view[1] + y1 / k],
-        lit: () => null,
         harp: strings,
         // on every background layer except the blue slope, which lies in front of the strings
         strings: (id) => (strings?.tex && G_OF[id] === "bg" && id !== "3366" ? strings : null)
@@ -2481,7 +2504,7 @@ const aboutKv = async (page, harps) => {
           return { ...m, A };
         }
       },
-      tiles,
+      tiles.map((tile) => ({ ...tile, lit: tileLit(tile.panel) })),
       [{ ids: new Set(), lit: [1, 1, 1], view: [0, 0, KW, KH] }]
     );
 
@@ -2496,7 +2519,8 @@ const aboutKv = async (page, harps) => {
     WINGS.forEach(([id, , apart], i) => {
       const move = PAR.w + PAR.w2 * apart;
       wing.view = [W_BOX[0] - W_ROOM * W_UNIT - px * move, W_BOX[1] - W_ROOM * W_UNIT - py * move, W / k, H / k];
-      wing.render({ ...look, grade: logoLook, keep: i > 0, pick: (q) => q === id, motion: motWing(t) });
+      const glow = lit(smooth((it - IN.w - i * IN.w2) / IN.wd));
+      wing.render({ ...look, grade: logoLook, lit: glow || [1, 1, 1], keep: i > 0, pick: (q) => q === id, motion: motWing(t) });
     });
   };
 
@@ -2527,6 +2551,10 @@ const aboutKv = async (page, harps) => {
     if (par.free) {
       par.tx = 0.55 * Math.sin(now / 3400);
       par.ty = 0.55 * Math.sin(now / 4700 + 1);
+    }
+    if (it < IN.end) {
+      it += Math.min(34, ms) / 1000;
+      if (it >= IN.end) heroDone();
     }
     const f = 1 - Math.exp((-Math.min(60, ms) / 1000) * 3.2);
     par.x += (par.tx - par.x) * f;
@@ -2579,6 +2607,11 @@ const aboutKv = async (page, harps) => {
     layout(true);
     draw(true);
     page.classList.add("is-live");
+    if (it < IN.end) {
+      it = 0.6; // already glowing when the frame starts to open
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      heroReady();
+    }
     sync();
     new ResizeObserver(() => layout()).observe(art);
     new IntersectionObserver(([e]) => {
@@ -2595,6 +2628,8 @@ const aboutKv = async (page, harps) => {
       });
   } catch (e) {
     console.error(e);
+    heroReady(); // the opening goes on with the static images
+    setTimeout(heroDone, 1900);
   }
 };
 
@@ -2764,7 +2799,7 @@ export const scrollEffects = () => {
 // ── Opening sequence ──
 // White page → the hero frame opens (point → line → full size, .is-hero-open in _home.scss); half-way through,
 // nav and about follow. Scrolling stays locked until the hero animation has finished. Same on desktop and mobile.
-// html.is-intro (set inline in home.html) hides everything; heroKv fires HERO_READY / HERO_DONE.
+// html.is-intro (set inline in home.html and about.html) hides everything; heroKv / aboutKv fires HERO_READY / HERO_DONE.
 const NAV_SLIDE = 700; // ms, a little under the .site-header transition so about follows without a gap
 const HERO_HALF_OPEN = 1350; // ms into the 1.9s heroOpen keyframes: the frame is at 50% height
 const HERO_START_LIMIT = 5000; // hero data never arrives → carry on without it
