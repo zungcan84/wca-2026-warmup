@@ -1280,8 +1280,9 @@
     display: flex;
     flex: 1;
     gap: 1.6058rem;
-    min-height: 33.2203rem;
-    padding: 2.0073rem 5.0182rem;
+    min-height: 36.213rem;
+    // bottom = top of the .recap section below; the last lines are trimmed there so that the visible gaps are equal
+    padding: 2.0073rem 5.0182rem 5rem;
     background: #fff;
     border: solid var(--color-line);
     border-width: 0 var(--bw-r) 0 var(--bw-l);
@@ -1362,6 +1363,13 @@
     font-size: 1.6rem;
     line-height: 1.32;
     letter-spacing: -0.01em;
+  }
+
+  @media (min-width: 1200px) {
+    &__date,
+    &__desc {
+      text-box: trim-end cap alphabetic;
+    }
   }
 
   @media (max-width: 1199px) {
@@ -1566,7 +1574,11 @@
     letter-spacing: 0.02em;
     text-transform: uppercase;
     opacity: 0.8;
-    margin-bottom: 4rem;
+    margin-bottom: 4.5rem;
+
+    @media (min-width: 1200px) {
+      text-box: trim-start cap alphabetic;
+    }
   }
 
   &__body {
