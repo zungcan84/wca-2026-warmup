@@ -448,7 +448,6 @@ export const aboutPage = () => {
   const desktop = matchMedia("(min-width: 1024px)");
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const clamp01 = (v) => Math.max(0, Math.min(1, v));
-  const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
   // ── strings ──
   const harps = [...page.querySelectorAll("canvas[data-strings]")].map(createStrings);
@@ -497,13 +496,13 @@ export const aboutPage = () => {
 
   const place = (p) => {
     if (desktop.matches) {
-      // leaves a little late: the theme panel clears the way first, then the W settles in the middle of the right half
-      const t = clamp01((p - 0.12) / 0.86);
-      const x = inOut(t) * 0.2578 * page.clientWidth;
-      const swing = calm ? 0 : Math.sin(Math.PI * inOut(t));
+      // moves a similar step with every wheel notch, soft at both ends, and settles in the middle of the right half
+      const t = (1 - Math.cos(Math.PI * p)) / 2;
+      const x = t * 0.2578 * page.clientWidth;
+      const swing = calm ? 0 : Math.sin(Math.PI * t);
       logo.style.transform =
         `translate3d(${x.toFixed(1)}px, ${(-swing * 0.035 * stage()).toFixed(1)}px, 0) ` +
-        `rotate(${(swing * 7).toFixed(2)}deg) scale(${(1 - swing * 0.07).toFixed(4)})`;
+        `rotate(${(swing * 4).toFixed(2)}deg) scale(${(1 - swing * 0.07).toFixed(4)})`;
     } else {
       // stays centred in the part of the artwork that is still visible
       const cut = Math.max(0, headerHeight() - parseFloat(getComputedStyle(art).top));
@@ -516,10 +515,13 @@ export const aboutPage = () => {
   let then = 0;
   const follow = (now) => {
     const goal = progress();
-    // a light lag smooths out wheel notches; the one-page tween below is smooth already
+    // a light lag smooths out wheel notches; the page itself scrolls natively
     const k = calm || !desktop.matches ? 1 : 1 - Math.exp(-Math.min(50, now - then) / 70);
     then = now;
+    const before = shown;
     shown = Math.abs(goal - shown) < 0.0005 ? goal : shown + (goal - shown) * k;
+    // on its way right the W brushes past the strings
+    if (desktop.matches && !calm && before < 0.45 && shown >= 0.45) harps[0].strum(9, 70);
     place(shown);
     raf = shown === goal ? 0 : requestAnimationFrame(follow);
   };
@@ -534,53 +536,6 @@ export const aboutPage = () => {
     place(shown);
   });
   place(shown);
-
-  // ── one-page scroll (desktop): one gesture = one screen ──
-  if (calm) return;
-  const DURATION = 1200;
-  let tween = 0;
-  const last = () => document.documentElement.scrollHeight - innerHeight;
-  // only while the page is exactly two screens; if the text needs more room, scrolling stays native
-  const paged = () =>
-    desktop.matches && Math.abs(last() - stage()) < 4 && !document.querySelector(".fancybox__dialog");
-  const go = (to) => {
-    const start = scrollY;
-    if (Math.abs(to - start) < 2) return;
-    cancelAnimationFrame(tween);
-    const t0 = performance.now();
-    if (to > start) setTimeout(() => harps[0].strum(9, 70), DURATION * 0.55); // the W brushes past them
-    const step = (now) => {
-      const t = clamp01((now - t0) / DURATION);
-      scrollTo(0, start + (to - start) * inOut(t));
-      tween = t < 1 ? requestAnimationFrame(step) : 0;
-    };
-    tween = requestAnimationFrame(step);
-  };
-  addEventListener(
-    "wheel",
-    (e) => {
-      if (e.ctrlKey || !paged() || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-      e.preventDefault();
-      if (!tween && Math.abs(e.deltaY) > 3) go(e.deltaY > 0 ? last() : 0);
-    },
-    { passive: false }
-  );
-  addEventListener("keydown", (e) => {
-    if (!paged() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.target.closest?.("a, button, input, textarea, select") && e.key === " ") return;
-    const down = ["ArrowDown", "PageDown", "End"].includes(e.key) || (e.key === " " && !e.shiftKey);
-    const up = ["ArrowUp", "PageUp", "Home"].includes(e.key) || (e.key === " " && e.shiftKey);
-    if (!down && !up) return;
-    e.preventDefault();
-    if (!tween) go(down ? last() : 0);
-  });
-  // tablets with the desktop layout: finish the swipe
-  let touchY = 0;
-  addEventListener("touchstart", (e) => (touchY = e.touches[0].clientY), { passive: true });
-  addEventListener("touchend", (e) => {
-    const moved = touchY - e.changedTouches[0].clientY;
-    if (paged() && !tween && Math.abs(moved) > 40) setTimeout(() => go(moved > 0 ? last() : 0), 30);
-  });
 };
 
 // ── Fancybox ──
