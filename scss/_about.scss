@@ -63,6 +63,21 @@
     mix-blend-mode: overlay;
   }
 
+  // live artwork over the static tiles; fades in once its first frame is drawn
+  &__art-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+    pointer-events: none;
+  }
+
+  &.is-live &__art-canvas {
+    opacity: 1;
+  }
+
   // ── Layer 2: text ──
   &__text {
     z-index: 2;
@@ -329,9 +344,35 @@
   }
 
   &__logo-img {
+    position: relative;
     width: calc(var(--u) * 500);
-    height: auto;
     will-change: transform;
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      transition: opacity 0.2s ease 0.6s; // leaves after the live W has fully covered it
+    }
+  }
+
+  // 40 px of room around the 500 × 450.5 box (W_ROOM in lib.js) for the wings to move in
+  &__logo-canvas {
+    position: absolute;
+    top: calc(-40 / 450.5 * 100%);
+    left: -8%;
+    width: 116%;
+    aspect-ratio: 580 / 530.5;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  &.is-live &__logo-img img {
+    opacity: 0;
+  }
+
+  &.is-live &__logo-canvas {
+    opacity: 1;
   }
 
   // ── One column (phones, small windows) ──

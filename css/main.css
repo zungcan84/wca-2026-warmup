@@ -4434,6 +4434,18 @@ img {
 .about-page__strings {
   mix-blend-mode: overlay;
 }
+.about-page__art-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  pointer-events: none;
+}
+.about-page.is-live .about-page__art-canvas {
+  opacity: 1;
+}
 .about-page__text {
   z-index: 2;
   display: grid;
@@ -4663,9 +4675,30 @@ img {
   pointer-events: none;
 }
 .about-page__logo-img {
+  position: relative;
   width: calc(var(--u) * 500);
-  height: auto;
   will-change: transform;
+}
+.about-page__logo-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: opacity 0.2s ease 0.6s;
+}
+.about-page__logo-canvas {
+  position: absolute;
+  top: -8.8790233074%;
+  left: -8%;
+  width: 116%;
+  aspect-ratio: 580/530.5;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.about-page.is-live .about-page__logo-img img {
+  opacity: 0;
+}
+.about-page.is-live .about-page__logo-canvas {
+  opacity: 1;
 }
 @media (max-width: 1023px) {
   .about-page {

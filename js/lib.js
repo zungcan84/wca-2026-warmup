@@ -266,6 +266,7 @@ const createStrings = (canvas) => {
   let frame = 0;
   let last = 0;
   let strings = [];
+  let version = 0; // grows with every redraw, so the live artwork knows when to take a new copy
 
   const layout = () => {
     const box = canvas.getBoundingClientRect();
@@ -327,6 +328,7 @@ const createStrings = (canvas) => {
   };
 
   const draw = () => {
+    version++;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, 480, 440);
     ctx.strokeStyle = ctx.fillStyle = "#fff";
@@ -409,7 +411,11 @@ const createStrings = (canvas) => {
   const side = (s, [x, y]) => (x - s.x0 - set.slope * y) / norm;
 
   return {
+    canvas,
     layout,
+    get version() {
+      return version;
+    },
     // the pointer went from a to b (client px): pluck every string in between, harder when it moves faster
     sweep(a, b, speed) {
       const p = toTile(...a);
@@ -481,6 +487,9 @@ export const aboutPage = () => {
   });
   // a first, soft strum shows that they can be played
   if (!calm) setTimeout(() => harps.forEach((h) => h.strum(7, 90)), 900);
+
+  // ── live artwork + W (same engine and motion as the home hero) ──
+  aboutKv(page, harps);
 
   // ── logo ──
   // desktop: stays in the middle of the screen (CSS only).
@@ -1674,6 +1683,7 @@ uniform vec4 uWave; uniform vec2 uWaveE; uniform vec3 uBead; uniform vec4 uGW; u
 uniform float uPh,uOff,uScat,uRamp; uniform float uCell; uniform int uSeed;
 uniform int uNR; uniform vec4 uRay[16]; uniform vec2 uRC; uniform vec3 uSweep;
 uniform vec3 uLit; uniform vec2 uGP; uniform vec4 uGrade; uniform vec4 uView; uniform vec4 uFV; uniform float uOp, uGam; uniform int uFB[4];
+/*STR_U*/
 const float TAU=6.28318530718;
 uint h(uint x){ x^=x>>16; x*=0x7feb352dU; x^=x>>15; x*=0x846ca68bU; x^=x>>16; return x; }
 float rnd(ivec2 p,int s){ return float(h(uint(p.x)+h(uint(p.y)+h(uint(s)))))/4294967295.; }
@@ -1689,6 +1699,7 @@ vec4 toColor(float t,float a){
   col=pow(max(col,0.),vec3(uGrade.w)); float ct=uGrade.x-1.;
   col=ct>0.?mix(col,col*col*(3.-2.*col),ct):.5+(col-.5)*uGrade.x;
   col=clamp(mix(vec3(dot(col,vec3(.3,.59,.11))),col,uGrade.y)+uGrade.z,0.,1.);
+/*STR_C*/
   if(uLit.x<1.){ float Y=dot(col,vec3(.3,.59,.11)); // chưa sáng = gradient đen; màu sáng lên trước, màu tối theo sau
     float k=clamp(uLit.x*1.6-(1.-Y)*.6,0.,1.); k*=k*(3.-2.*k); col=mix(vec3(Y*Y*.3+.012)*uLit.y,col,k); }
   col*=uLit.z; // z: tối dần đều khi cuộn, giữ sắc độ nên không gắt
@@ -1762,18 +1773,21 @@ function softDraw(c, W, H, pad, sg, paint) {
   }
   c.imageSmoothingEnabled = true; c.drawImage(x.canvas, 0, 0, w, h, -pad, -pad, w/q, h/q);
 }
+// Dây đàn của trang About: texture trắng, hoà kiểu Overlay lên các lớp nền (vật bay và đồi nằm trên dây).
+const STR_U = 'uniform sampler2D uStr; uniform vec4 uStrR; uniform bool uStrOn;';
+const STR_C = '  if(uStrOn) col=mix(col,min(col*2.,1.),texture(uStr,(vW-uStrR.xy)/uStrR.zw).a);';
 class Engine {
-  constructor(canvas, data, logoImg, keep = true) { // keep: giữ lại khung hình để chụp / xuất; bản web tắt cho nhẹ
-    const gl = this.gl = canvas.getContext('webgl2', { antialias: false, alpha: false, preserveDrawingBuffer: keep, powerPreference: 'high-performance' });
+  constructor(canvas, data, logoImg, keep = true, { alpha = false, strings = false } = {}) { this.alpha = alpha; // keep: giữ lại khung hình để chụp / xuất; bản web tắt cho nhẹ
+    const gl = this.gl = canvas.getContext('webgl2', { antialias: false, alpha, preserveDrawingBuffer: keep, powerPreference: 'high-performance' });
     if (!gl) throw Error('Trình duyệt không hỗ trợ WebGL2');
     gl.getExtension('EXT_color_buffer_float'); gl.getExtension('EXT_color_buffer_half_float'); gl.getExtension('OES_texture_float_linear');
     this.cv = canvas; this.D = data; this.logoImg = logoImg;
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };
-    const p = this.pr = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(p);
+    const p = this.pr = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, strings ? FS.replace('/*STR_U*/', STR_U).replace('/*STR_C*/', STR_C) : FS)); gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
     gl.useProgram(p); this.u = {};
     for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i), k = a.name.replace('[0]', ''); this.u[k] = gl.getUniformLocation(p, a.name); }
-    gl.uniform1i(this.u.uMask, 0); gl.uniform1i(this.u.uClip, 1); gl.uniform1i(this.u.uLut, 2); gl.uniform1i(this.u.uFbo, 3);
+    gl.uniform1i(this.u.uMask, 0); gl.uniform1i(this.u.uClip, 1); gl.uniform1i(this.u.uLut, 2); gl.uniform1i(this.u.uFbo, 3); if (strings) gl.uniform1i(this.u.uStr, 4);
     this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
     this.build(); this.lut(); this.ts = 0;
   }
@@ -1797,9 +1811,10 @@ class Engine {
     // thứ tự khi vật bay: mọi nền và đồi ở dưới, vật bay ở trên, chữ W trên cùng
     { const id = o => o.k === 'leaf' ? o.L.id : o.n.id, low = new Set(['4371','4356','4359','4363','4366']), k = ops.findIndex(o => id(o) === '3366') + 1, a = ops.slice(0, k), z = ops.slice(k);
       this.opsFly = [...a.filter(o => !low.has(id(o))), ...a.filter(o => low.has(id(o))), ...z.filter(o => id(o) !== '3371'), ...z.filter(o => id(o) === '3371')]; }
-    for (const id of ['3714','3454','3459','3464']) leaves[id].line = 33; // thân pháo hoa: nét 33 nằm trong, ruột rỗng (như Figma 15/12)
+    for (const id of ['3714','3454','3459','3464']) if (leaves[id]) leaves[id].line = 33; // thân pháo hoa: nét 33 nằm trong, ruột rỗng (như Figma 15/12)
     // nan quạt của chữ W: đo góc từng nan rồi vẽ bằng công thức để xoè được
     for (const [ray, fan, cy] of [['3378', '3377', 518], ['3389', '3388', 509]]) {
+      if (!leaves[ray]) continue; // bộ artwork không có chữ W
       const L = leaves[ray], c = new OffscreenCanvas(4, 4).getContext('2d'), P2 = new Path2D(L.g); const iv = []; let on = false, a0 = 0;
       for (let a = -90; a <= 90; a += .05) { const r = a * Math.PI / 180, hit = c.isPointInPath(P2, Math.max(.4, Math.cos(r) * 300), cy + Math.sin(r) * 300); if (hit && !on) { on = true; a0 = r; } if (!hit && on) { on = false; iv.push([a0, r]); } }
       if (on) iv.push([a0, Math.PI / 2]);
@@ -1884,8 +1899,9 @@ class Engine {
     gl.enable(gl.SCISSOR_TEST);
     for (const t of tiles) { const [x, y, w, h] = t.box; gl.scissor(x, H - y - h, w, h); const q = t.world;
       run(t.view, (id, b) => { if (tops.some(p => p.ids.has(id))) return false;
+        const only = G.panelOf && G.panelOf(id); if (only !== undefined && only !== t.panel) return false; // lớp thuộc riêng một ô
         if (G.still(id) && (Math.floor((b[0]+b[2])/2/(KW/4)) !== t.panel % 4 || Math.floor((b[1]+b[3])/2/(KH/2)) !== t.panel >> 2)) return false; // nền ô nào chỉ vẽ trong ô đó, không để viền lấn sang ô bên
-        const m = G.still(id) ? 4 : 220, s = G.inst(id); if (s) return s.some(v => b[0]+v[0]-m < q[2] && b[2]+v[0]+m > q[0] && b[1]+v[1]-m < q[3] && b[3]+v[1]+m > q[1]); return b[0]-m < q[2] && b[2]+m > q[0] && b[1]-m < q[3] && b[3]+m > q[1]; }, { bounds: [q[0]-6, q[1]-6, q[2]+6, q[3]+6], litOf: t.lit }); }
+        const m = G.still(id) ? 4 : 220, s = G.inst(id); if (s) return s.some(v => b[0]+v[0]-m < q[2] && b[2]+v[0]+m > q[0] && b[1]+v[1]-m < q[3] && b[3]+v[1]+m > q[1]); return b[0]-m < q[2] && b[2]+m > q[0] && b[1]-m < q[3] && b[3]+m > q[1]; }, { bounds: [q[0]-6, q[1]-6, q[2]+6, q[3]+6], litOf: t.lit, strings: t.strings }); }
     gl.disable(gl.SCISSOR_TEST);
     for (const p of tops) run(p.view, id => p.ids.has(id), { lit: p.lit });
     this.view = v0;
@@ -1913,10 +1929,11 @@ class Engine {
     gl.uniform4f(u.uView, ...v); gl.uniform1f(u.uGam, G.gam ?? 1/2.2); gl.uniform1f(u.uCell, G.cell); gl.uniform1i(u.uSeed, G.seed); gl.uniform4f(u.uGrade, ...(G.grade || [1, 1, 0, 1])); gl.uniform3f(u.uLit, ...(G.lit || [1, 1, 1]));
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.tLut);
     gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); if (!G.keep) { gl.clearColor(...(G.bg || [0,0,0]), 1); gl.clear(gl.COLOR_BUFFER_BIT); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); if (!G.keep) { gl.clearColor(...(G.bg || [0,0,0]), this.alpha ? 0 : 1); gl.clear(gl.COLOR_BUFFER_BIT); }
     const kv = G.bounds || [0, 0, KW, KH], X = (a, b) => a ? [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])] : b;
     for (const o of G.fly ? this.opsFly : this.ops) {
       if (G.pick && !G.pick(o.k === 'leaf' ? o.L.id : o.n.id, o.k === 'leaf' ? o.L.bb : o.n.bb)) continue;
+      if (G.strings) { const q = G.strings(o.k === 'leaf' ? o.L.id : o.n.id); gl.uniform1i(u.uStrOn, q ? 1 : 0); if (q) { gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, q.tex); gl.uniform4f(u.uStrR, ...q.rect); } }
       const li = G.litOf && G.litOf(o.k === 'leaf' ? o.L.id : o.n.id); if (G.litOf) gl.uniform3f(u.uLit, ...(li || [1, 1, 1])); // độ sáng riêng từng lớp
       if (o.k === 'leaf') { if (G.hide(o.L.id)) continue; const mo = { ...(G.motion(o.L.id, o.L) || {}) }; if (li && o.L.bm === 'EXCLUSION') mo.op = (mo.op ?? 1)*li[0]*li[2]; mo.rect = X(mo.rect || o.L.rect, kv); const mode = o.L.bm === 'EXCLUSION' ? 2 : 1, I = G.inst && G.inst(o.L.id);
         if (I) { const b = o.L.bb, A = mo.A || [1,0,0, 0,1,0]; for (const v of I) if (b[0]+v[0]-220 < kv[2] && b[2]+v[0]+220 > kv[0] && b[1]+v[1]-220 < kv[3] && b[3]+v[1]+220 > kv[1]) this.leaf(o.L, { ...mo, A: [A[0], A[1], A[2]+v[0], A[3], A[4], A[5]+v[1]] }, mode, G); }
@@ -1976,12 +1993,12 @@ function makeMotion(eng, P) {
   // màu chảy: 'swing' lắc quanh màu gốc, 'cycle' chạy hết dải rồi quay lại (cả hai đều khép vòng)
   const flow = (t, amt, f = 0, dir = 1, n = 1) => P.flow === 'cycle' ? dir * 2 * Math.max(1, Math.round(n)) * t || 1e-6 : amt * (S(t, 1, f) - Math.sin(TAU * f)) || 0;
   const lo = id => L[id].s[0] === 2 && P.flow !== 'cycle' ? .35 : 1; // bảng kem–cam: vật cùng màu với nền, chảy ít để không chìm
-  const FG = {}; for (const [ids, n] of FLY) { const b = ids.map(i => L[i].bb), x0 = Math.min(...b.map(q => q[0])), y0 = Math.min(...b.map(q => q[1])), x1 = Math.max(...b.map(q => q[2])), y1 = Math.max(...b.map(q => q[3]));
+  const FG = {}; for (const [all, n] of FLY) { const ids = all.filter(i => L[i]); if (!ids.length) continue; const b = ids.map(i => L[i].bb), x0 = Math.min(...b.map(q => q[0])), y0 = Math.min(...b.map(q => q[1])), x1 = Math.max(...b.map(q => q[2])), y1 = Math.max(...b.map(q => q[3]));
     const g = { n, x: (x0+x1)/2, y: (y0+y1)/2, mx: (x1-x0)/2 + 190, my: (y1-y0)/2 + 190 }; ids.forEach(i => FG[i] = g); }
   // bay theo trục nghiêng 18°, coi artwork như hoa văn lặp vô tận: vật vừa ra mép trên thì bản kế tiếp vào từ mép dưới nên mật độ luôn như gốc.
   // trả về danh sách độ dời của các bản đang nằm trong khung
-  const offsets = (t, id) => { const g = P.fly && FG[id]; if (!g) return null; const d = fr(Math.round(P.fly)*g.n*t) * KH, K = .3249, out = [];
-    for (let j = -1; j <= 2; j++) for (let i = -1; i <= 2; i++) { const dx = K*d - j*K*KH + i*KW, dy = -d + j*KH, x = g.x+dx, y = g.y+dy; if (x > -g.mx && x < KW+g.mx && y > -g.my && y < KH+g.my) out.push([dx, dy]); }
+  const offsets = (t, id, ox = 0, oy = 0) => { const g = P.fly && FG[id]; /* ox, oy: bản thứ hai của cùng một vật */ if (!g) return null; const d = fr(Math.round(P.fly)*g.n*t) * KH, K = .3249, out = [];
+    for (let j = -1; j <= 2; j++) for (let i = -1; i <= 2; i++) { const dx = K*d - j*K*KH + i*KW + ox, dy = -d + j*KH + oy, x = g.x+dx, y = g.y+dy; if (x > -g.mx && x < KW+g.mx && y > -g.my && y < KH+g.my) out.push([dx, dy]); }
     return out; };
   local.offsets = offsets; local.groups = FG; return local;
   function local(t) { return (id) => {
@@ -2016,10 +2033,10 @@ function makeMotion(eng, P) {
     }
     return inner(id, t, P, L);
   }; }
-  function spin(t, f) { return .085 * P.coneSpin * S(t, 1, f); }
+  function spin(t, f) { return .085 * P.coneSpin * (S(t, 1, f) - (P.zero ? Math.sin(TAU * f) : 0)); } // zero: khung đầu trùng bản thiết kế
 }
 function stem(id, t, P) {
-  const k = P.stem, ph = P.stemFlow ? .28*P.stemFlow*S(t, 1, seed(id)) : 0;
+  const k = P.stem, ph = P.stemFlow ? .28*P.stemFlow*(S(t, 1, seed(id)) - (P.zero ? Math.sin(TAU*seed(id)) : 0)) : 0;
   if (id === '3353') return { wave: [58*k, 1.1, TAU*t, 1, 2], rectX: 120, ph };
   if (id === '3356') return { wave: [46*k, 1.2, TAU*t+2, 1, 2], ph };
   return { ex: 60, ph };
@@ -2204,6 +2221,275 @@ export const heroKv = () => {
       cv.addEventListener('webglcontextlost', e => { e.preventDefault(); hero.classList.remove('is-on'); hero.classList.add('is-nogl'); });
     } catch (e) { console.error(e); hero.classList.add('is-nogl'); heroReady(); setTimeout(heroDone, 1900); }
   })();
+};
+
+
+/**
+ * About artwork: the hero engine with its own data (skin/about/kv-about.json, laid out as in Figma 364:4564 and 366:8604).
+ * Same motion as the hero: colours flow, loose shapes drift up the 18° axis, fireworks ripple; the pointer moves shapes by
+ * depth and pulls the two wings of the W apart. Two canvases, because the text scrolls between artwork and W.
+ * The static images stay underneath: they show while loading, without WebGL2 and with reduced motion. At t = 0 the live
+ * picture equals them, so it can simply fade in.
+ */
+const aboutKv = async (page, harps) => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const art = page.querySelector(".about-page__art");
+  const artCanvas = page.querySelector(".about-page__art-canvas");
+  const logoCanvas = page.querySelector(".about-page__logo-canvas");
+  if (!artCanvas || !logoCanvas) return;
+
+  const { Engine, KW, KH, makeMotion, GROUPS, G_OF } = HERO_KV;
+  const U = 1220.65 / 481.744; // artwork units per Figma px
+  const TILE_W = KW / 4;
+  const TILE_H = KH / 2;
+  const TILE_CUT = 129 * U; // the top row shows the lower part of its tiles
+  // layers that belong to one tile and must not run over its edge
+  const PANELS = { 3353: 0, 3454: 3, 3415: 3, 3464: 4, h5: 4, 3744: 5, 3809: 6, 3714: 7, 3777: 7 };
+  // shapes that appear twice in the design: offset of the second one
+  const TREE = [2 * TILE_W + 240 * U, 255 * U];
+  const TWINS = { 3445: TREE, 3448: TREE, 3451: TREE, 3472: [-119 * U, -178.75 * U] };
+  // W: Figma box 500 × 450.5 px in artwork units, plus room around it for the wings to move
+  const W_UNIT = 746.9 / 207.918;
+  const W_BOX = [2311.7 - 218.24 * W_UNIT, 655.8 - 0.617 * W_UNIT];
+  const W_ROOM = 40; // px of the 500 px box on every side, same as in _about.scss
+  const WINGS = [["3371a", "wl", -0.6], ["3371b", "wr", 1]]; // id, layer prefix, how far it moves apart
+
+  // pointer (0 = middle), as in the hero; touch screens drift slowly on their own
+  const PAR = { amt: 0.44, amp: 21, bg: 0.07, w: 1.12, w2: 3 };
+  const DEPTH = { sun: 0.2, ball: 0.5, fire: 0.6, stem: 0.4, cone: 0.75, chain: 0.75, pill: 0.9, star: 1 };
+  const TIPS = ["4473", "3469", "3470"]; // stars at the tip of a firework move with it
+  const rnd = (id) => (parseInt(id) * 0.6180339) % 1 || 0;
+  const depth = (id) => {
+    if (TIPS.includes(id)) return DEPTH.fire;
+    if (id === "3471" || id === "3415") return 0; // tied to the edge of their tile
+    const group = G_OF[id];
+    return (DEPTH[group] || 0) * (group === "star" || group === "pill" ? 0.8 + 0.4 * rnd(id) : 1);
+  };
+  const par = { x: 0, y: 0, tx: 0, ty: 0, free: matchMedia("(hover: none)").matches };
+  addEventListener(
+    "pointermove",
+    (e) => {
+      par.free = false;
+      par.tx = (e.clientX / innerWidth) * 2 - 1;
+      par.ty = (e.clientY / innerHeight) * 2 - 1;
+    },
+    { passive: true }
+  );
+  document.addEventListener("pointerleave", () => (par.tx = par.ty = 0));
+  for (const type of ["pointerup", "pointercancel"])
+    addEventListener(type, (e) => e.pointerType !== "mouse" && (par.free = true));
+
+  let back, wing, motBack, motWing, P;
+  let tiles = [];
+  let dpr = 1;
+  let cap = 2;
+  let t = 0;
+  let scaleBack = 1; // canvas px per artwork unit
+  let bakeTimer = 0;
+
+  const layout = (first) => {
+    const box = art.getBoundingClientRect();
+    const logo = logoCanvas.offsetWidth;
+    if (!box.width || !logo) return;
+    dpr = Math.min(window.devicePixelRatio || 1, cap, Math.sqrt(4.2e6 / (box.width * box.height)));
+    const w = Math.round(box.width * dpr);
+    const h = Math.round(box.height * dpr);
+    tiles = [...art.querySelectorAll(".about-page__tile")].flatMap((tile, i) => {
+      const clip = tile.getBoundingClientRect();
+      if (!clip.width) return []; // hidden on mobile
+      const frame = tile.querySelector(".about-page__tile-art").getBoundingClientRect(); // 480 × 440 px of the design
+      const k = (frame.width / 480 / U) * dpr;
+      scaleBack = k;
+      const wx = (i % 4) * TILE_W;
+      const wy = (i >> 2) * TILE_H + (i < 4 ? TILE_CUT : 0);
+      const view = [wx - ((frame.left - box.left) * dpr) / k, wy - ((frame.top - box.top) * dpr) / k, w / k, h / k];
+      const x0 = Math.round((clip.left - box.left) * dpr);
+      const y0 = Math.round((clip.top - box.top) * dpr);
+      const x1 = Math.round((clip.right - box.left) * dpr);
+      const y1 = Math.round((clip.bottom - box.top) * dpr);
+      const harp = harps.find((q) => tile.contains(q.canvas));
+      const strings = harp && { harp, rect: [wx, wy, 480 * U, 440 * U] };
+      return {
+        view,
+        panel: i,
+        box: [x0, y0, x1 - x0, y1 - y0],
+        world: [view[0] + x0 / k, view[1] + y0 / k, view[0] + x1 / k, view[1] + y1 / k],
+        lit: () => null,
+        harp: strings,
+        // on every background layer except the blue slope, which lies in front of the strings
+        strings: (id) => (strings?.tex && G_OF[id] === "bg" && id !== "3366" ? strings : null)
+      };
+    });
+    // the W is small and in focus: it never drops below 1.5× even when the artwork does
+    const lw = Math.round(logo * Math.min(2, window.devicePixelRatio || 1, Math.max(1.5, cap)));
+    const lh = Math.round((lw * (450.5 + 2 * W_ROOM)) / (500 + 2 * W_ROOM));
+    const sharpBack = scaleBack * 1.05;
+    const sharpWing = (lw / (500 + 2 * W_ROOM) / W_UNIT) * 1.05;
+    const size = (sharp) => {
+      back.resize(w, h, [0, 0, KW, KH], sharp ? sharpBack : back.ts);
+      wing.resize(lw, lh, [0, 0, KW, KH], sharp ? sharpWing : wing.ts);
+    };
+    size(first);
+    clearTimeout(bakeTimer);
+    if (!first) bakeTimer = setTimeout(() => size(true), 180); // shapes are redrawn sharp once resizing has stopped
+  };
+
+  const takeStrings = () => {
+    const gl = back.gl;
+    for (const { harp: s } of tiles) {
+      if (!s || (s.tex && s.version === s.harp.version)) continue;
+      s.tex = s.harp.texture ??= gl.createTexture();
+      s.version = s.harp.version;
+      gl.activeTexture(gl.TEXTURE4);
+      gl.bindTexture(gl.TEXTURE_2D, s.tex);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, s.harp.canvas);
+      back.flt(gl.LINEAR);
+    }
+  };
+
+  const draw = () => {
+    takeStrings();
+    const look = {
+      grade: [P.con, P.sat, P.bri, P.dep],
+      grain: P.grain,
+      cell: Math.max(1, P.cell * dpr * 0.65),
+      seed: Math.floor(t * Math.round(P.T * P.gfps) + 1e-6),
+      sgn: -1,
+      hide: (id) => id === "logo"
+    };
+    const X = par.x * PAR.amt;
+    const Y = par.y * PAR.amt;
+    const base = motBack(t);
+    back.renderTiles(
+      {
+        ...look,
+        still: (id) => G_OF[id] === "bg",
+        panelOf: (id) => PANELS[id],
+        fly: true,
+        inst: (id) => {
+          const list = motBack.offsets(t, id);
+          return list && TWINS[id] ? [...list, ...motBack.offsets(t, id, ...TWINS[id])] : list;
+        },
+        motion: (id) => {
+          const m = base(id);
+          if (G_OF[id] === "bg") {
+            const k = PAR.bg * (0.5 + rnd(id));
+            return { ...m, gp: [X * k, Y * k] };
+          }
+          const d = depth(id);
+          if (!d) return m;
+          const A = [...(m?.A || [1, 0, 0, 0, 1, 0])];
+          A[2] -= X * PAR.amp * d;
+          if (G_OF[id] !== "stem") A[5] -= Y * PAR.amp * d;
+          return { ...m, A };
+        }
+      },
+      tiles,
+      [{ ids: new Set(), lit: [1, 1, 1], view: [0, 0, KW, KH] }]
+    );
+
+    // the W moves as many px as in the hero, although it is drawn smaller here
+    const W = logoCanvas.width;
+    const H = logoCanvas.height;
+    const k = W / (500 + 2 * W_ROOM) / W_UNIT;
+    const px = (-X * PAR.amp * scaleBack * (W / logoCanvas.offsetWidth)) / dpr / k;
+    const py = (-Y * PAR.amp * scaleBack * (W / logoCanvas.offsetWidth)) / dpr / k;
+    WINGS.forEach(([id, , apart], i) => {
+      const move = PAR.w + PAR.w2 * apart;
+      wing.view = [W_BOX[0] - W_ROOM * W_UNIT - px * move, W_BOX[1] - W_ROOM * W_UNIT - py * move, W / k, H / k];
+      wing.render({ ...look, keep: i > 0, pick: (q) => q === id, motion: motWing(t) });
+    });
+  };
+
+  // too slow on this device → fewer pixels, once or twice
+  let frames = 0;
+  let spent = 0;
+  const pace = (ms) => {
+    if (ms > 250) return;
+    spent += ms;
+    if (++frames < 60) return;
+    const slow = spent / frames > 24;
+    frames = spent = 0;
+    if (slow && cap > 0.75) {
+      cap = Math.max(0.75, Math.min(cap, dpr) * 0.7);
+      layout();
+    }
+  };
+
+  let raf = 0;
+  let last = 0;
+  let visible = true;
+  const frame = (now) => {
+    raf = requestAnimationFrame(frame);
+    const ms = Math.min(100, now - last);
+    pace(now - last);
+    last = now;
+    t = (t + ms / 1000 / P.T) % 1;
+    if (par.free) {
+      par.tx = 0.55 * Math.sin(now / 3400);
+      par.ty = 0.55 * Math.sin(now / 4700 + 1);
+    }
+    const f = 1 - Math.exp((-Math.min(60, ms) / 1000) * 3.2);
+    par.x += (par.tx - par.x) * f;
+    par.y += (par.ty - par.y) * f;
+    draw();
+  };
+  const sync = () => {
+    const run = visible && !document.hidden && page.classList.contains("is-live");
+    if (run && !raf) {
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    } else if (!run && raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  };
+
+  try {
+    const res = await fetch(`${page.dataset.kvSrc}?v=${window.WCA_VERSION || ""}`);
+    if (!res.ok) throw Error(`about-kv: ${res.status}`);
+    const { data, params } = await res.json();
+    P = { ...params };
+    const only = (keep) => ({ ...data, root: { ...data.root, c: data.root.c.filter((n) => keep(n.id === "3371")) } });
+    const blank = document.createElement("canvas");
+    back = new Engine(artCanvas, only((w) => !w), blank, false, { strings: true });
+    wing = new Engine(logoCanvas, only((w) => w), blank, false, { alpha: true });
+    // small bleeds close the hairlines between neighbouring shapes (as in the hero)
+    GROUPS.bg[1].forEach((id) => back.leaves[id] && (back.leaves[id].bleed = 2.5));
+    for (const o of back.ops)
+      if (o.k === "comp") o.list.forEach((q) => q.L.bb[3] > o.n.bb[3] - 8 && (q.L.bleed = 4));
+    wing.ops = wing.ops.flatMap((o) =>
+      WINGS.map(([id, prefix]) => ({
+        ...o,
+        n: { ...o.n, id },
+        cache: undefined,
+        list: o.list.filter((q) => q.L.id.startsWith(prefix))
+      }))
+    );
+    wing.ops.forEach((o) => o.list.forEach((q) => (q.L.bleed = 2)));
+    WINGS.forEach(([id]) => (G_OF[id] = "w"));
+    motBack = makeMotion(back, P);
+    motWing = makeMotion(wing, P);
+    layout(true);
+    draw();
+    page.classList.add("is-live");
+    sync();
+    new ResizeObserver(() => layout()).observe(art);
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      sync();
+    }).observe(art);
+    document.addEventListener("visibilitychange", sync);
+    for (const canvas of [artCanvas, logoCanvas])
+      canvas.addEventListener("webglcontextlost", (e) => {
+        e.preventDefault();
+        page.classList.remove("is-live"); // back to the static images
+        sync();
+      });
+  } catch (e) {
+    console.error(e);
+  }
 };
 
 

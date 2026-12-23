@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "452723c126";
+      window.WCA_VERSION = "c00b484018";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -49,8 +49,8 @@
       // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
       if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
     </script>
-    <link rel="stylesheet" href="css/main.css?v=452723c126" />
-    <script type="module" src="js/importHtml.js?v=452723c126"></script>
+    <link rel="stylesheet" href="css/main.css?v=c00b484018" />
+    <script type="module" src="js/importHtml.js?v=c00b484018"></script>
   </head>
 
   <body data-page="about">
@@ -60,7 +60,7 @@
       <div data-html-module="assets/html-modules/header.html"></div>
 
       <!-- 3 layers: artwork (stays put) · text (the only one that scrolls) · logo W (on top) -->
-      <section class="about-page" aria-label="Về WeChoice Awards 2026">
+      <section class="about-page" aria-label="Về WeChoice Awards 2026" data-kv-src="skin/about/kv-about.json">
         <div class="about-page__art" aria-hidden="true">
           <div class="about-page__tile about-page__tile--1"><div class="about-page__tile-art"><img src="skin/about/tile-1.webp" width="960" height="880" alt="" /></div></div>
           <div class="about-page__tile about-page__tile--2"><div class="about-page__tile-art"><img src="skin/about/tile-2.webp" width="960" height="880" alt="" /></div></div>
@@ -70,6 +70,8 @@
           <div class="about-page__tile about-page__tile--6"><div class="about-page__tile-art"><img src="skin/about/tile-6-back.webp" width="960" height="880" alt="" /><canvas class="about-page__strings" data-strings="6"></canvas><img src="skin/about/tile-6-front.webp" width="960" height="880" alt="" /></div></div>
           <div class="about-page__tile about-page__tile--7"><div class="about-page__tile-art"><img src="skin/about/tile-7.webp" width="960" height="880" alt="" /></div></div>
           <div class="about-page__tile about-page__tile--8"><div class="about-page__tile-art"><img src="skin/about/tile-8.webp" width="960" height="880" alt="" /></div></div>
+          <!-- live version of the tiles above (lib.js aboutKv) -->
+          <canvas class="about-page__art-canvas"></canvas>
         </div>
 
         <div class="about-page__text">
@@ -140,16 +142,19 @@
         </div>
 
         <div class="about-page__logo" aria-hidden="true">
-          <img class="about-page__logo-img" src="skin/about/logo-w.webp" width="500" height="451" alt="" />
+          <div class="about-page__logo-img">
+            <img src="skin/about/logo-w.webp" width="500" height="451" alt="" />
+            <canvas class="about-page__logo-canvas"></canvas>
+          </div>
         </div>
       </section>
 
       <div data-html-module="assets/html-modules/submit-popup.html"></div>
     </main>
 
-    <script src="js/jquery-4.0.0.slim.min.js?v=452723c126"></script>
-    <script src="js/swiper-bundle.min.js?v=452723c126"></script>
-    <script src="js/fancybox.umd.js?v=452723c126"></script>
-    <script type="module" src="js/init-dist.js?v=452723c126"></script>
+    <script src="js/jquery-4.0.0.slim.min.js?v=c00b484018"></script>
+    <script src="js/swiper-bundle.min.js?v=c00b484018"></script>
+    <script src="js/fancybox.umd.js?v=c00b484018"></script>
+    <script type="module" src="js/init-dist.js?v=c00b484018"></script>
   </body>
 </html>
