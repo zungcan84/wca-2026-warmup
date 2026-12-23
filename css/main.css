@@ -5085,24 +5085,36 @@ img {
     height: calc(100vh - var(--m) * 101 + 2px);
     height: calc(100dvh - var(--m) * 101 + 2px);
   }
+  .site-menu::after {
+    content: "";
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 0;
+    width: 100%;
+    height: 50vh;
+    background: #fff;
+    clip-path: inset(0 0 100%);
+  }
+  .is-menu-open .site-menu::after {
+    clip-path: inset(0);
+    transition: clip-path 0.15s linear calc(var(--drop) - 0.1s);
+  }
   .site-menu__panel {
-    justify-content: flex-start;
     width: 100%;
     border: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: none;
-  }
-  .site-menu__panel::-webkit-scrollbar {
-    display: none;
   }
   .site-menu__nav {
+    display: flex;
+    flex-direction: column;
+    padding: calc(var(--m) * 40) 0 calc(var(--m) * 20);
+  }
+  .site-menu__nav > :first-child {
+    margin-top: auto;
+  }
+  .site-menu__nav > * {
     flex: none;
-    padding: min(var(--m) * 148, 20vh) 0 calc(var(--m) * 20);
-    overflow: visible;
   }
   .site-menu__social {
-    margin-bottom: calc(var(--m) * 40);
     border-bottom: 1px solid var(--line);
   }
   .site-menu.is-expanded .site-menu__toggle {
