@@ -9,8 +9,8 @@
   top: 100%;
   left: 0;
   width: 100%;
-  height: calc(100vh - 10rem);
-  height: calc(100dvh - 10rem);
+  height: calc(100vh - 9.8rem); // 0.2 over the edge: the header's border shifts it by a hairline
+  height: calc(100dvh - 9.8rem);
   background: rgba(0, 0, 0, 0.4);
   opacity: 0;
   visibility: hidden;
