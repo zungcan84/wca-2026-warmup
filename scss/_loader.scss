@@ -1,4 +1,4 @@
-// ── Preloader (Figma 397:8403) + page transition ── see js/loader.js
+// ── Preloader (Figma 397:8403) ── see js/loader.js
 :root {
   --string: 0.6rem; // thickness of the string = the line from which the first screen opens (_home.scss, _about.scss)
 
@@ -70,16 +70,15 @@
     }
   }
 
-  // The black part ends in the swelling of the string, whose tip is where the loading is (--p = 0 … 1).
-  // At 1 the swelling has left the screen and a plain black line remains.
+  // The black part ends in the swelling of the string, whose tip is where the loading is.
+  // At 100% the swelling has left the screen and a plain black line remains.
   &__fill {
-    --p: 0;
     --tip: calc(var(--s) * 3.8);
 
     position: absolute;
     inset: 0;
     background: #000;
-    transform: translate3d(calc(var(--p) * (100% + var(--tip)) - 100% - var(--tip)), 0, 0);
+    transform: translate3d(calc(-100% - var(--tip)), 0, 0); // moved by loader.js
     will-change: transform;
 
     svg {
@@ -121,7 +120,7 @@
   }
 
   // ── full: logo, text and white go, the line stays until the first screen has opened under it ──
-  .is-loading:not(.is-arrive) &.is-full {
+  .is-loading &.is-full {
     background: transparent;
     pointer-events: none;
 
@@ -140,86 +139,6 @@
   &.is-full &__text {
     opacity: 0;
   }
-
-  // ── between two pages: black screen, the same loader inverted if it takes longer ──
-  .is-arrive & {
-    background: #000;
-
-    .page-loader__logo,
-    .page-loader__string,
-    .page-loader__text {
-      opacity: 0;
-      filter: invert(1);
-      transition: opacity 0.25s;
-      animation: none; // straight to the last step
-    }
-
-    .page-loader__string::before {
-      background: rgba(0, 0, 0, 0.2);
-      animation: none;
-    }
-
-    &.is-late:not(.is-full, .is-split) {
-      .page-loader__logo,
-      .page-loader__string,
-      .page-loader__text {
-        opacity: 1;
-      }
-    }
-
-    &.is-gone {
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
-  }
-
-  // arriving in the middle of a page: the black parts from the centre to the top and bottom
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    right: 0;
-    left: 0;
-    display: none;
-    height: 50.1%;
-    background: #000;
-  }
-
-  &::before {
-    top: 0;
-    transform-origin: top;
-  }
-
-  &::after {
-    bottom: 0;
-    transform-origin: bottom;
-  }
-
-  .is-land &.is-split {
-    background: transparent;
-    pointer-events: none;
-
-    &::before,
-    &::after {
-      display: block;
-      animation: loaderPart 0.8s cubic-bezier(0.65, 0, 0.35, 1) both;
-    }
-  }
-
-  // ── leaving: a black line across the middle, which opens to the top and bottom ──
-  &.is-leaving {
-    display: block;
-    background: #000;
-    animation: loaderCover 0.7s both;
-
-    > * {
-      visibility: hidden;
-    }
-  }
-}
-
-html.is-arrive.is-loading {
-  background: #000;
 }
 
 @keyframes loaderShow {
@@ -244,27 +163,5 @@ html.is-arrive.is-loading {
 @keyframes loaderString {
   from {
     transform: scaleX(0);
-  }
-}
-
-@keyframes loaderPart {
-  to {
-    transform: scaleY(0);
-  }
-}
-
-@keyframes loaderCover {
-  0% {
-    clip-path: inset(calc(50% - var(--string) / 2) 50%);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  32% {
-    clip-path: inset(calc(50% - var(--string) / 2) 0);
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  }
-
-  100% {
-    clip-path: inset(0 0);
   }
 }

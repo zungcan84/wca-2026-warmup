@@ -20,13 +20,13 @@
 }
 
 // The hero opens from the line that the preloader has drawn (js/loader.js: --open-in = its place in the hero)
-.is-intro:not(.is-arrive) .hero-news {
+.is-intro .hero-news {
   --in: var(--open-in, 50%);
 
   clip-path: inset(calc(var(--in) - var(--string) / 2) 0px calc(100% - var(--in) - var(--string) / 2) 0px);
 }
 
-.is-intro.is-hero-open:not(.is-arrive) .hero-news {
+.is-intro.is-hero-open .hero-news {
   animation: heroOpen 1.1s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
@@ -1135,7 +1135,7 @@
     padding-right: 2rem;
 
     // 2 columns: divider between the pair only, never after the last card of the list
-    .article-item:nth-child(odd):not(:last-child)::after {
+    .article-item:nth-child(odd):not(:last-child) .article-card__info::after {
       display: block;
     }
   }
@@ -1146,10 +1146,6 @@
     column-gap: calc(var(--m) * 8);
     padding: 0;
     background: #f8f8f8;
-
-    .article-item:nth-child(odd):not(:last-child)::after {
-      display: none;
-    }
   }
 }
 // ── Timeline ──
@@ -1776,7 +1772,7 @@
       flex-basis: calc((100% - 0.8rem) / 2);
     }
 
-    .article-item:nth-child(odd):not(:last-child)::after {
+    .article-item:nth-child(odd):not(:last-child) .article-card__info::after {
       display: block;
     }
   }
@@ -1798,10 +1794,6 @@
     .article-item {
       flex: 0 0 75.6%;
       scroll-snap-align: start;
-    }
-
-    .article-item:nth-child(odd):not(:last-child)::after {
-      display: none;
     }
   }
 }

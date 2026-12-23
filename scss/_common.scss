@@ -236,21 +236,21 @@ img {
   position: relative;
   min-width: 0;
 
-  // vertical divider between cards, aligned with the info area
+  // vertical divider between cards: drawn by the info block, so it always has its height and never runs up along the photo
   // (never after the last card of a list; rows with fewer cards just end)
-  &::after {
+  .article-card__info::after {
     content: "";
     position: absolute;
+    top: 0;
     right: -0.8rem;
     bottom: 0;
     display: none;
     width: 0.8rem;
-    height: var(--info-h, 18.1rem);
     background: var(--color-line);
     pointer-events: none;
   }
 
-  &:not(:nth-child(4n)):not(:last-child)::after {
+  &:not(:nth-child(4n)):not(:last-child) .article-card__info::after {
     display: block;
 
     @media (max-width: 1199px) {
@@ -259,19 +259,14 @@ img {
   }
 }
 
-// mobile: the divider between two columns is drawn inside the card, next to the info block only, so it
-// follows the real info height (no fixed --info-h needed)
+// mobile: two columns, 8 px of the 402 px design
 @media (max-width: 767px) {
   .article-list--nominee .article-item:nth-child(odd):not(:last-child) .article-card__info::after,
   .article-list--news .article-item:not(:last-child) .article-card__info::after {
-    content: "";
-    position: absolute;
-    top: 0;
+    display: block;
     right: calc(var(--m) * -8);
-    bottom: 0;
     width: calc(var(--m) * 8);
     background: #e8e8e8;
-    pointer-events: none;
   }
 }
 

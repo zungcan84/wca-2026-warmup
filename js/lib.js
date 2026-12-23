@@ -16,6 +16,9 @@ const FANCYBOX_OPTIONS = {
     )
 };
 
+// next frame, or soon when the tab is in the background and gets no frames
+const nextFrame = () => new Promise((resolve) => (document.hidden ? setTimeout(resolve, 16) : requestAnimationFrame(resolve)));
+
 // ── CTA button (.wca-btn): arrow flies out and back in on hover / keyboard focus ──
 const FLY_BTN = ".wca-btn, .about-page__choice";
 let isWcaBtnBound = false;
@@ -1016,6 +1019,15 @@ export const nominationCover = () => {
   const banner = document.querySelector(".nomination__cover");
   if (!banner || banner.dataset.ready === "true") return;
   banner.dataset.ready = "true";
+  // it lies below the first screen and is heavy (some 50 images): it must not disturb the preloader and the opening
+  if (!document.documentElement.classList.contains("is-intro")) return startCover(banner);
+  let started = false;
+  const start = () => !started && (started = true) && startCover(banner);
+  document.addEventListener(HERO_DONE, start, { once: true });
+  loader.full.then(() => setTimeout(start, 6000));
+};
+
+const startCover = (banner) => {
 
   const base = (banner.dataset.assetBase || "https://event.mediacdn.vn/wca/2026/warmup/skin/nomination").replace(/\/+$/, "");
   const cv = banner.querySelector(".nomination__cover-canvas");
@@ -1607,12 +1619,16 @@ export const nominationCover = () => {
           gl.texParameteri(gl.TEXTURE_2D, k, v);
         }
 
+        // images are decoded off the main thread and handed to the GPU one per frame, so nothing on the page stutters
+        let turn = Promise.resolve();
         const loaded = await Promise.all(
           list.map(
             (l, i) =>
               new Promise((resolve, reject) => {
                 const im = new Image();
-                im.onload = () => {
+                im.onload = async () => {
+                  const bitmap = await window.createImageBitmap?.(im, { premultiplyAlpha: 'premultiply' }).catch(() => null);
+                  await (turn = turn.then(nextFrame));
                   if (disposed) {
                     resolve(null);
                     return;
@@ -1622,7 +1638,8 @@ export const nominationCover = () => {
                   gl.activeTexture(gl.TEXTURE0);
                   gl.bindTexture(gl.TEXTURE_2D, tex);
                   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-                  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im);
+                  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, bitmap || im);
+                  bitmap?.close();
                   gl.generateMipmap(gl.TEXTURE_2D);
                   for (const [k, v] of [
                     [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR],
@@ -1897,13 +1914,28 @@ function softDraw(c, W, H, pad, sg, paint) {
 const STR_U = 'uniform sampler2D uStr; uniform vec4 uStrR; uniform bool uStrOn;';
 const STR_C = '  if(uStrOn) col=mix(col,min(col*2.,1.),texture(uStr,(vW-uStrR.xy)/uStrR.zw).a);';
 class Engine {
-  constructor(canvas, data, logoImg, keep = true, { alpha = false, strings = false } = {}) { this.alpha = alpha; // keep: giữ lại khung hình để chụp / xuất; bản web tắt cho nhẹ
+  // compiles the shaders in the background (the page keeps running) → pass the result to the constructor as `program`
+  static async prepare(canvas, { alpha = false, strings = false } = {}) {
+    const gl = canvas.getContext('webgl2', { antialias: false, alpha, preserveDrawingBuffer: false, powerPreference: 'high-performance' }); if (!gl) return null;
+    const ext = gl.getExtension('KHR_parallel_shader_compile'), p = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, strings ? FS.replace('/*STR_U*/', STR_U).replace('/*STR_C*/', STR_C) : FS]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); }
+    gl.linkProgram(p); gl.flush();
+    for (let i = 0; i < 300 && ext && !gl.isContextLost() && !gl.getProgramParameter(p, ext.COMPLETION_STATUS_KHR); i++) await nextFrame();
+    return p;
+  }
+  // draws all shapes at the given sharpness, a few milliseconds per frame; the next resize() then finds them ready
+  async warm(tsWant) {
+    const ts = Math.min(1.3, Math.max(.2, tsWant)); let t0 = performance.now();
+    for (const L of Object.values(this.leaves)) { this.bake(L, ts); if (performance.now() - t0 > 5) { await nextFrame(); t0 = performance.now(); } }
+    this.bakeLogo(ts); this.ts = ts; await nextFrame();
+  }
+  constructor(canvas, data, logoImg, keep = true, { alpha = false, strings = false, program = null } = {}) { this.alpha = alpha; // keep: giữ lại khung hình để chụp / xuất; bản web tắt cho nhẹ
     const gl = this.gl = canvas.getContext('webgl2', { antialias: false, alpha, preserveDrawingBuffer: keep, powerPreference: 'high-performance' });
     if (!gl) throw Error('Trình duyệt không hỗ trợ WebGL2');
     gl.getExtension('EXT_color_buffer_float'); gl.getExtension('EXT_color_buffer_half_float'); gl.getExtension('OES_texture_float_linear');
     this.cv = canvas; this.D = data; this.logoImg = logoImg;
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };
-    const p = this.pr = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, strings ? FS.replace('/*STR_U*/', STR_U).replace('/*STR_C*/', STR_C) : FS)); gl.linkProgram(p);
+    const p = this.pr = program || gl.createProgram(); if (!program) { gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, strings ? FS.replace('/*STR_U*/', STR_U).replace('/*STR_C*/', STR_C) : FS)); gl.linkProgram(p); }
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
     gl.useProgram(p); this.u = {};
     for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i), k = a.name.replace('[0]', ''); this.u[k] = gl.getUniformLocation(p, a.name); }
@@ -2329,11 +2361,13 @@ export const heroKv = () => {
       for (const [o, k] of [[IN, 'in'], [PAR, 'par']]) for (const key in web[k] || {}) if (key in o && key !== 'end') o[key] = web[k][key]; // thông số đã chốt từ bảng chỉnh
       if (P.pal) data.R = P.pal;
       // logo texture is unused (hidden), so a blank canvas stands in for the logo image
-      E = new Engine(cv, data, document.createElement("canvas"), false);
+      const program = await Engine.prepare(cv); await nextFrame();
+      E = new Engine(cv, data, document.createElement("canvas"), false, { program }); await nextFrame();
       splitW(E); GROUPS.bg[1].forEach(i => E.leaves[i].bleed = 2.5);
       for (const o of E.ops) if (o.k === 'comp' && (o.n.id === WL || o.n.id === WR)) o.list.forEach(q => q.L.bleed = 2); // vá khe hở giữa các mảnh chữ W
       for (const o of E.ops) if (o.k === 'comp' && G_OF[o.n.id] === 'hill') o.list.forEach(q => { if (q.L.bb[3] > o.n.bb[3] - 8) q.L.bleed = 4; }); // chân đồi phủ kín mép ô
       mot = makeMotion(E, P);
+      { const w = hero.clientWidth, h = hero.clientHeight, g = target(w, h); await E.warm(g.k*Math.min(devicePixelRatio || 1, cap, Math.sqrt(5.2e6 / (w*h)))*Math.max(1, g.s)*1.05); }
       layout(0, true); draw(0); setPlay(playing); hero.classList.add('is-on'); if (it >= IN.end) heroDone();
       await new Promise(x => setTimeout(x, 120)); loader.step('art'); await loader.full; // khung đầu tiên đen tuyền, khớp với vạch đen của preloader
       it = Math.max(it, .3); sync();
@@ -2470,9 +2504,10 @@ const aboutKv = async (page, harps) => {
       wing.resize(lw, lh, [0, 0, KW, KH], sharp ? sharpWing : wing.ts);
       stale = true;
     };
-    size(first);
+    if (first) return back.warm(sharpBack).then(() => wing.warm(sharpWing)).then(() => size(true));
+    size(false);
     clearTimeout(bakeTimer);
-    if (!first) bakeTimer = setTimeout(() => size(true), 180); // shapes are redrawn sharp once resizing has stopped
+    bakeTimer = setTimeout(() => size(true), 180); // shapes are redrawn sharp once resizing has stopped
   };
 
   const takeStrings = () => {
@@ -2609,8 +2644,12 @@ const aboutKv = async (page, harps) => {
     P = { ...params };
     logoLook = logo.look; // colour grade of the hero
     const blank = document.createElement("canvas");
-    back = new Engine(artCanvas, data, blank, false, { strings: true });
-    wing = new Engine(logoCanvas, logo, blank, false, { alpha: true });
+    const [backProgram, wingProgram] = [await Engine.prepare(artCanvas, { strings: true }), await Engine.prepare(logoCanvas, { alpha: true })];
+    await nextFrame();
+    back = new Engine(artCanvas, data, blank, false, { strings: true, program: backProgram });
+    await nextFrame();
+    wing = new Engine(logoCanvas, logo, blank, false, { alpha: true, program: wingProgram });
+    await nextFrame();
     // small bleeds close the hairlines between neighbouring shapes (as in the hero)
     GROUPS.bg[1].forEach((id) => back.leaves[id] && (back.leaves[id].bleed = 2.5));
     for (const o of back.ops)
@@ -2627,7 +2666,7 @@ const aboutKv = async (page, harps) => {
     WINGS.forEach(([id]) => (G_OF[id] = "w"));
     motBack = makeMotion(back, P);
     motWing = makeMotion(wing, P);
-    layout(true);
+    await layout(true);
     draw(true);
     page.classList.add("is-live");
     if (it < IN.end) {
@@ -2826,7 +2865,6 @@ export const scrollEffects = () => {
 // Preloader full (js/loader.js) → the hero frame opens from its line (.is-hero-open in _home.scss); half-way through,
 // nav and about follow. Scrolling stays locked until the hero animation has finished. Same on desktop and mobile.
 // html.is-intro (set inline in home.html and about.html) hides everything; heroKv / aboutKv fires HERO_DONE.
-// Coming from another page (html.is-arrive) the first screen is already open and black: nav and about follow at once.
 const NAV_SLIDE = 700; // ms, a little under the .site-header transition so about follows without a gap
 const HERO_HALF_OPEN = 550; // ms into the 1.1s heroOpen keyframes: the frame is at 50% height
 const INTRO_LIMIT = 5500; // ms after the opening has started: scrollable by then, whatever happens
@@ -2850,16 +2888,15 @@ export const pageIntro = () => {
   if (!root.classList.contains("is-intro")) return;
 
   const unlock = lockScroll();
-  const wait = root.classList.contains("is-arrive") ? 50 : HERO_HALF_OPEN;
   const open = () => {
     root.classList.add("is-hero-open");
-    setTimeout(() => root.classList.add("is-nav-in"), wait);
+    setTimeout(() => root.classList.add("is-nav-in"), HERO_HALF_OPEN);
     setTimeout(unlock, INTRO_LIMIT);
     setTimeout(() => {
       revealAbout();
-      root.classList.remove("is-intro", "is-arrive");
+      root.classList.remove("is-intro");
       setTimeout(() => root.classList.remove("is-nav-in"), 1000);
-    }, wait + NAV_SLIDE);
+    }, HERO_HALF_OPEN + NAV_SLIDE);
   };
 
   document.addEventListener(HERO_DONE, unlock, { once: true });
