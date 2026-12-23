@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "d8edf694de";
+      window.WCA_VERSION = "452723c126";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -49,8 +49,8 @@
       // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
       if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
     </script>
-    <link rel="stylesheet" href="css/main.css?v=d8edf694de" />
-    <script type="module" src="js/importHtml.js?v=d8edf694de"></script>
+    <link rel="stylesheet" href="css/main.css?v=452723c126" />
+    <script type="module" src="js/importHtml.js?v=452723c126"></script>
   </head>
 
   <body data-page="about">
@@ -98,35 +98,44 @@
               <span>làm điều trái tim hát</span>
             </h2>
             <div class="about-page__story-body">
-              <p class="about-page__lead">
-                <span>Năm 2026, WeChoice Awards</span>
-                <span>muốn kể những câu chuyện về những con người</span>
-                <span>đã chọn bắt đầu từ trái tim của chính mình</span>
-              </p>
+              <p class="about-page__lead">Năm 2026</p>
               <div class="about-page__copy">
                 <p>
-                  kể cả khi con đường phía trước còn nhiều hoài nghi và không phải ai cũng nhìn thấy giá trị của điều họ
-                  đang làm. Họ dám theo đuổi những ý tưởng tưởng chừng xa vời, dám bắt tay vào những việc chưa có tiền
-                  lệ, và quan trọng hơn, không dừng lại sau những lần thất bại hay khi thành quả vẫn chưa xuất hiện.
-                  Bằng sự bền bỉ qua từng lựa chọn và hành động cụ thể, họ từng bước biến điều mình tin thành những giá
-                  trị có thật, mang lại thay đổi tích cực cho bản thân và cộng đồng.
+                  WeChoice Awards muốn kể những câu chuyện về những con người đã chọn bắt đầu từ trái tim của chính
+                  mình, kể cả khi con đường phía trước còn nhiều hoài nghi và không phải ai cũng nhìn thấy giá trị của
+                  điều họ đang làm. Họ dám theo đuổi những ý tưởng tưởng chừng xa vời, dám bắt tay vào những việc chưa
+                  có tiền lệ, và quan trọng hơn, không dừng lại sau những lần thất bại hay khi thành quả vẫn chưa xuất
+                  hiện. Bằng sự bền bỉ qua từng lựa chọn và hành động cụ thể, họ từng bước biến điều mình tin thành
+                  những giá trị có thật, mang lại thay đổi tích cực cho bản thân và cộng đồng.
                 </p>
                 <p>
                   Bởi khi mỗi người dám bắt đầu từ điều trái tim mình mách bảo, rồi kiên trì biến nó thành hành động,
                   cuộc sống sẽ có thêm nhiều lý do để trở nên tốt đẹp hơn.
                 </p>
               </div>
-              <a
-                class="wca-btn wca-btn--block-mob"
-                data-fancybox
-                data-src="#submit-popup"
-                href="javascript:;"
-                title="Gửi đề cử"
-              >
-                <span class="wca-btn__icon"><img src="skin/cta-arrow-white.svg" width="24" height="24" alt="" /></span>
-                <span class="wca-btn__label">Gửi đề cử</span>
-              </a>
             </div>
+          </div>
+
+          <!-- two large buttons; hover turns the panel into frosted glass over the artwork -->
+          <div class="about-page__choices">
+            <a class="about-page__choice" href="home.html#de-cu" title="Xem thêm đề cử từ cộng đồng">
+              <span class="about-page__choice-icon"
+                ><img src="skin/cta-arrow-white.svg" width="24" height="24" alt=""
+              /></span>
+              <span class="about-page__choice-label">Xem thêm<br />đề cử từ cộng đồng</span>
+            </a>
+            <a
+              class="about-page__choice"
+              data-fancybox
+              data-src="#submit-popup"
+              href="javascript:;"
+              title="Gửi đề cử về WCA 2026"
+            >
+              <span class="about-page__choice-icon"
+                ><img src="skin/cta-arrow-white.svg" width="24" height="24" alt=""
+              /></span>
+              <span class="about-page__choice-label">Gửi đề cử<br />về WCA 2026</span>
+            </a>
           </div>
         </div>
 
@@ -138,9 +147,9 @@
       <div data-html-module="assets/html-modules/submit-popup.html"></div>
     </main>
 
-    <script src="js/jquery-4.0.0.slim.min.js?v=d8edf694de"></script>
-    <script src="js/swiper-bundle.min.js?v=d8edf694de"></script>
-    <script src="js/fancybox.umd.js?v=d8edf694de"></script>
-    <script type="module" src="js/init-dist.js?v=d8edf694de"></script>
+    <script src="js/jquery-4.0.0.slim.min.js?v=452723c126"></script>
+    <script src="js/swiper-bundle.min.js?v=452723c126"></script>
+    <script src="js/fancybox.umd.js?v=452723c126"></script>
+    <script type="module" src="js/init-dist.js?v=452723c126"></script>
   </body>
 </html>

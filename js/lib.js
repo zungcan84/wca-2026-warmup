@@ -17,6 +17,7 @@ const FANCYBOX_OPTIONS = {
 };
 
 // ── CTA button (.wca-btn): arrow flies out and back in on hover / keyboard focus ──
+const FLY_BTN = ".wca-btn, .about-page__choice";
 let isWcaBtnBound = false;
 
 /**
@@ -30,7 +31,7 @@ export const wcaButton = () => {
 
   const fly = (btn) => {
     if (btn.disabled) return;
-    const arrow = btn.querySelector(".wca-btn__icon img");
+    const arrow = btn.querySelector(".wca-btn__icon img, .about-page__choice-icon img");
     if (!arrow) return;
     arrow.classList.remove("fly");
     void arrow.offsetWidth;
@@ -39,7 +40,7 @@ export const wcaButton = () => {
 
   document.addEventListener("pointerover", (e) => {
     if (e.pointerType === "touch") return;
-    const btn = e.target.closest(".wca-btn");
+    const btn = e.target.closest(FLY_BTN);
     if (!btn || btn.contains(e.relatedTarget)) return;
     fly(btn);
   });
@@ -47,13 +48,13 @@ export const wcaButton = () => {
   // same as the card arrow: it flies on the way out too
   document.addEventListener("pointerout", (e) => {
     if (e.pointerType === "touch") return;
-    const btn = e.target.closest(".wca-btn");
+    const btn = e.target.closest(FLY_BTN);
     if (!btn || btn.contains(e.relatedTarget)) return;
     fly(btn);
   });
 
   document.addEventListener("focusin", (e) => {
-    const btn = e.target.closest(".wca-btn");
+    const btn = e.target.closest(FLY_BTN);
     if (btn && btn.matches(":focus-visible")) fly(btn);
   });
 };
@@ -456,7 +457,7 @@ export const aboutPage = () => {
   relayout();
 
   let from = null;
-  const covered = (target) => target.closest?.(".about-page__panel, .site-header, .fancybox__dialog");
+  const covered = (target) => target.closest?.(".about-page__panel, .about-page__choice, .site-header, .fancybox__dialog");
   addEventListener(
     "pointermove",
     (e) => {
@@ -482,60 +483,30 @@ export const aboutPage = () => {
   if (!calm) setTimeout(() => harps.forEach((h) => h.strum(7, 90)), 900);
 
   // ── logo ──
-  const stage = () => art.offsetHeight;
-  // desktop: how much of the second screen has come in · mobile: how far the artwork has docked
-  const progress = () => {
-    if (desktop.matches) return clamp01(pageScrollY() / Math.max(1, stage()));
-    const style = getComputedStyle(art);
+  // desktop: stays in the middle of the screen (CSS only).
+  // mobile: stays centred in the part of the artwork that is still visible while it docks under the nav
+  const headerHeight = () => page.getBoundingClientRect().top + pageScrollY();
+  const place = () => {
+    if (desktop.matches) {
+      logo.style.transform = "";
+      return;
+    }
     const intro = page.querySelector(".about-page__intro").offsetHeight;
     const head = parseFloat(getComputedStyle(page).paddingTop) || 0;
-    const cut = headerHeight() - parseFloat(style.top); // part of the artwork that ends up behind the nav
-    return cut < 1 ? 0 : clamp01((pageScrollY() - head - intro) / cut);
+    const cut = Math.max(0, headerHeight() - parseFloat(getComputedStyle(art).top)); // ends up behind the nav
+    const p = cut < 1 ? 0 : clamp01((pageScrollY() - head - intro) / cut);
+    logo.style.transform = `translate3d(0, ${((p * cut) / 2).toFixed(1)}px, 0) scale(${(1 - p * 0.14).toFixed(4)})`;
   };
-  const headerHeight = () => page.getBoundingClientRect().top + pageScrollY();
-
-  const place = (p) => {
-    if (desktop.matches) {
-      // moves a similar step with every wheel notch, soft at both ends, and settles in the middle of the right half
-      const t = (1 - Math.cos(Math.PI * p)) / 2;
-      const x = t * 0.2578 * page.clientWidth;
-      const swing = calm ? 0 : Math.sin(Math.PI * t);
-      logo.style.transform =
-        `translate3d(${x.toFixed(1)}px, ${(-swing * 0.035 * stage()).toFixed(1)}px, 0) ` +
-        `rotate(${(swing * 4).toFixed(2)}deg) scale(${(1 - swing * 0.07).toFixed(4)})`;
-    } else {
-      // stays centred in the part of the artwork that is still visible
-      const cut = Math.max(0, headerHeight() - parseFloat(getComputedStyle(art).top));
-      logo.style.transform = `translate3d(0, ${((p * cut) / 2).toFixed(1)}px, 0) scale(${(1 - p * 0.14).toFixed(4)})`;
-    }
-  };
-
-  let shown = progress();
   let raf = 0;
-  let then = 0;
-  const follow = (now) => {
-    const goal = progress();
-    // a light lag smooths out wheel notches; the page itself scrolls natively
-    const k = calm || !desktop.matches ? 1 : 1 - Math.exp(-Math.min(50, now - then) / 70);
-    then = now;
-    const before = shown;
-    shown = Math.abs(goal - shown) < 0.0005 ? goal : shown + (goal - shown) * k;
-    // on its way right the W brushes past the strings
-    if (desktop.matches && !calm && before < 0.45 && shown >= 0.45) harps[0].strum(9, 70);
-    place(shown);
-    raf = shown === goal ? 0 : requestAnimationFrame(follow);
-  };
   const wake = () => {
-    if (raf) return;
-    then = performance.now();
-    raf = requestAnimationFrame(follow);
+    raf ||= requestAnimationFrame(() => {
+      raf = 0;
+      place();
+    });
   };
   onPageScroll(wake);
-  addEventListener("resize", () => {
-    shown = progress();
-    place(shown);
-  });
-  place(shown);
+  addEventListener("resize", wake);
+  place();
 };
 
 // ── Fancybox ──
@@ -2443,6 +2414,29 @@ export const pageIntro = () => {
   document.addEventListener(HERO_DONE, unlock, { once: true });
   setTimeout(open, HERO_START_LIMIT);
   setTimeout(unlock, INTRO_LIMIT);
+};
+
+// ── Arriving from another page at a section (home.html#de-cu) ──
+// The inline script in home.html removes the hash (a reload starts at the top), keeps the id in WCA_LAND and skips the
+// opening sequence. The position is corrected while the page above still grows, until the visitor scrolls.
+export const landOnSection = () => {
+  const target = window.WCA_LAND && document.getElementById(window.WCA_LAND);
+  if (!target) return;
+  window.WCA_LAND = "";
+
+  const frame = document.documentElement.classList.contains("is-frame-scroll") && document.querySelector(".home-layout");
+  const land = () => {
+    const nav = document.querySelector(".site-header")?.offsetHeight || 0;
+    const top = target.getBoundingClientRect().top + pageScrollY() - nav;
+    (frame || window).scrollTo({ top, behavior: "instant" });
+  };
+  land();
+  const watch = new ResizeObserver(land);
+  watch.observe(document.body);
+  if (frame) [...frame.children].forEach((el) => watch.observe(el));
+  const stop = () => watch.disconnect();
+  ["wheel", "touchstart", "pointerdown", "keydown"].forEach((type) => addEventListener(type, stop, { once: true, passive: true }));
+  setTimeout(stop, 4000);
 };
 
 // ── Card arrow: flies out and back in when the pointer enters / leaves the CTA button itself ──

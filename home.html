@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "d8edf694de";
+      window.WCA_VERSION = "452723c126";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -12,7 +12,7 @@
             var q = new URLSearchParams(location.search);
             if (!d.v || d.v === window.WCA_VERSION || q.get("v") === d.v) return;
             q.set("v", d.v);
-            location.replace(location.pathname + "?" + q);
+            location.replace(location.pathname + "?" + q + (window.WCA_LINK || ""));
           })
           .catch(function () {});
       }
@@ -43,11 +43,16 @@
     <script>
       // reload / logo click always restarts from the top (no scroll or #hash restore)
       if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      // exception: a link from another page to #de-cu lands on that section (lib.js landOnSection)
+      if (location.hash === "#de-cu") {
+        window.WCA_LAND = "de-cu";
+        window.WCA_LINK = location.hash;
+      }
       if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     </script>
     <script>
       // opening sequence (lib.js pageIntro): nav + about stay hidden until the hero animation is done
-      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (!window.WCA_LAND && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         document.documentElement.classList.add("is-intro");
         setTimeout(function () { document.documentElement.classList.remove("is-intro"); }, 14000); // safety net
       }
@@ -56,8 +61,8 @@
       // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
       if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
     </script>
-    <link rel="stylesheet" href="css/main.css?v=d8edf694de" />
-    <script type="module" src="js/importHtml.js?v=d8edf694de"></script>
+    <link rel="stylesheet" href="css/main.css?v=452723c126" />
+    <script type="module" src="js/importHtml.js?v=452723c126"></script>
   </head>
 
   <body data-page="home">
@@ -489,9 +494,9 @@
       <div data-html-module="assets/html-modules/nominee-detail-popup.html"></div>
     </main>
 
-    <script src="js/jquery-4.0.0.slim.min.js?v=d8edf694de"></script>
-    <script src="js/swiper-bundle.min.js?v=d8edf694de"></script>
-    <script src="js/fancybox.umd.js?v=d8edf694de"></script>
-    <script type="module" src="js/init-dist.js?v=d8edf694de"></script>
+    <script src="js/jquery-4.0.0.slim.min.js?v=452723c126"></script>
+    <script src="js/swiper-bundle.min.js?v=452723c126"></script>
+    <script src="js/fancybox.umd.js?v=452723c126"></script>
+    <script type="module" src="js/init-dist.js?v=452723c126"></script>
   </body>
 </html>
