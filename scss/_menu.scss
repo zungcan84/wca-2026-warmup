@@ -1,0 +1,262 @@
+// ── Menu under the nav (Figma mobile 333:4883; desktop follows it on the left half, beneath the logo zone) ──
+// It lives inside .site-header, so it opens under the nav on every page. State: html.is-menu-open (lib.js siteMenu).
+.site-menu {
+  --item: 6.4rem;
+  --x: 2.4rem;
+  --ease: cubic-bezier(0.65, 0, 0.35, 1);
+
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: calc(100vh - 10rem);
+  height: calc(100dvh - 10rem);
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s ease,
+    visibility 0s 0.45s;
+
+  .is-menu-open & {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.3s ease;
+  }
+
+  // opens downwards like a blind
+  &__panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4rem;
+    box-sizing: border-box;
+    width: 50%;
+    height: 100%;
+    padding-top: 6rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    background: #000;
+    color: #fff;
+    clip-path: inset(0 0 100%);
+    transition: clip-path 0.45s var(--ease);
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .is-menu-open & {
+      clip-path: inset(0);
+    }
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 1.2rem var(--x);
+    border: 0;
+    background: none;
+    color: #fff;
+    font-family: var(--font-title);
+    font-size: var(--item);
+    font-weight: 400;
+    line-height: 0.98;
+    text-align: left;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: opacity 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible {
+      outline: 0.2rem solid #fff;
+      outline-offset: -0.4rem;
+    }
+  }
+
+  // pointing at one item dims the others
+  @media (hover: hover) {
+    &__nav:has(&__link:hover) &__link:not(:hover) {
+      opacity: 0.4;
+    }
+
+    &__sub-link:hover,
+    &__social-link:hover {
+      color: #fff;
+    }
+  }
+
+  &__plus {
+    position: relative;
+    flex: 0 0 auto;
+    width: 3.2rem;
+    height: 3.2rem;
+
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      top: calc(50% - 0.1rem);
+      left: 0;
+      width: 100%;
+      height: 0.2rem;
+      background: rgba(255, 255, 255, 0.4);
+      transition: transform 0.35s var(--ease);
+    }
+
+    &::after {
+      transform: rotate(90deg);
+    }
+  }
+
+  &.is-expanded &__plus::after {
+    transform: none;
+  }
+
+  &__sub {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.4s var(--ease),
+      visibility 0s 0.4s;
+  }
+
+  &.is-expanded &__sub {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition: grid-template-rows 0.4s var(--ease);
+  }
+
+  &:not(.is-expanded) &__sub {
+    visibility: hidden;
+  }
+
+  &__sub-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+    min-height: 0;
+    padding: 0 var(--x);
+    overflow: hidden;
+  }
+
+  &__sub-link {
+    display: block;
+    padding: 0.8rem 0;
+    color: rgba(255, 255, 255, 0.5);
+    font-family: var(--font-title);
+    font-size: 1.8rem;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+
+  &__social {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  &__social li + li {
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  &__social-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: rgba(246, 246, 246, 0.2);
+    color: rgba(255, 255, 255, 0.5);
+    font-family: var(--font-title);
+    font-size: 1.4rem;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+
+  // tablet widths: the logo zone is wider than half
+  @media (max-width: 1199px) {
+    &__panel {
+      width: 70%;
+    }
+  }
+
+  @media (max-width: 767px) {
+    --item: calc(var(--m) * 40.145);
+    --x: calc(var(--m) * 20);
+
+    height: calc(100vh - var(--m) * 101);
+    height: calc(100dvh - var(--m) * 101);
+
+    &__panel {
+      justify-content: flex-start;
+      gap: calc(var(--m) * 40);
+      width: 100%;
+      padding-top: min(var(--m) * 148, 20vh);
+      padding-bottom: calc(var(--m) * 40);
+      transition:
+        clip-path 0.45s var(--ease),
+        padding-top 0.4s var(--ease);
+    }
+
+    // the category list needs the room
+    &.is-expanded &__panel {
+      padding-top: calc(var(--m) * 24);
+    }
+
+    &__link {
+      padding: calc(var(--m) * 10) var(--x);
+    }
+
+    &__plus {
+      width: calc(var(--m) * 20);
+      height: calc(var(--m) * 20);
+
+      &::before,
+      &::after {
+        top: calc(50% - var(--m));
+        height: calc(var(--m) * 2);
+      }
+    }
+
+    &__sub-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__sub-link {
+      padding: calc(var(--m) * 9) 0;
+      font-size: calc(var(--m) * 16);
+    }
+
+    &__social-link {
+      padding: calc(var(--m) * 20) 0;
+      font-size: calc(var(--m) * 14);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__panel,
+    &__sub,
+    &__plus::after {
+      transition: none;
+    }
+  }
+}
+
+.is-menu-open {
+  overflow: hidden;
+  scrollbar-gutter: stable; // no sideways jump on desktop
+
+  &.is-frame-scroll .home-layout {
+    overflow: hidden;
+  }
+}

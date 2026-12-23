@@ -68,6 +68,74 @@ const pageScrollY = () =>
 // element scroll events do not bubble: capture catches both the window and the frame
 const onPageScroll = (fn) => document.addEventListener("scroll", fn, { passive: true, capture: true });
 
+// ── Header menu ──
+const scrollToTop = (top, behavior) =>
+  (document.documentElement.classList.contains("is-frame-scroll") ? document.querySelector(".home-layout") : window).scrollTo({
+    top,
+    behavior
+  });
+// where the page has to scroll so that a section starts right under the nav
+const sectionTop = (section) =>
+  section.getBoundingClientRect().top + pageScrollY() - (document.querySelector(".site-header")?.offsetHeight || 0);
+
+const CATEGORY_KEY = "wca-category"; // category picked in the menu of another page
+const pickCategory = (name) =>
+  [...document.querySelectorAll(".nomination-filter__link")].find((link) => link.title === name)?.click();
+
+export const siteMenu = () => {
+  const header = document.querySelector(".site-header");
+  const menu = header?.querySelector(".site-menu");
+  if (!menu || menu.dataset.ready === "true") return;
+  menu.dataset.ready = "true";
+
+  const root = document.documentElement;
+  const button = header.querySelector(".site-header__menu-btn");
+  const toggle = menu.querySelector(".site-menu__toggle");
+  const isOpen = () => root.classList.contains("is-menu-open");
+
+  const expand = (on) => {
+    menu.classList.toggle("is-expanded", on);
+    toggle.setAttribute("aria-expanded", on);
+  };
+  const open = (on) => {
+    if (on) window.Fancybox?.close(); // the mobile detail popup lies over the page, under the nav
+    root.classList.toggle("is-menu-open", on);
+    button.setAttribute("aria-expanded", on);
+    button.setAttribute("aria-label", on ? "Đóng menu" : "Mở menu");
+    if (!on) expand(false);
+  };
+
+  button.addEventListener("click", () => open(!isOpen()));
+  toggle.addEventListener("click", () => expand(!menu.classList.contains("is-expanded")));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !isOpen()) return;
+    open(false);
+    button.focus();
+  });
+  header.querySelector(".site-header__submit")?.addEventListener("click", () => open(false));
+  addEventListener("pageshow", (e) => e.persisted && open(false));
+
+  menu.addEventListener("click", (e) => {
+    if (e.target === menu) open(false); // the dimmed part next to the panel (desktop)
+    const link = e.target.closest("a[href^='home.html'], a[href^='about.html']");
+    if (!link) return;
+    const [file, id] = link.getAttribute("href").split("#");
+    const category = link.classList.contains("site-menu__sub-link") && link.textContent.trim();
+    if (file !== `${document.body.dataset.page}.html`) {
+      try {
+        if (category) sessionStorage.setItem(CATEGORY_KEY, category);
+      } catch {}
+      return; // another page: normal navigation
+    }
+    // already on that page: just go there
+    e.preventDefault();
+    open(false);
+    if (category) pickCategory(category);
+    const section = id && document.getElementById(id);
+    scrollToTop(section ? sectionTop(section) : 0, "smooth");
+  });
+};
+
 // ── Header countdown ──
 // Counts down to data-deadline on .site-header__timer and stays at 00 once it has passed.
 export const countdown = () => {
@@ -241,7 +309,7 @@ const STRING_SETS = {
     bottom: 440,
     phone: { top: -129, bottom: 440 },
     strings: [
-      [90, [94.5]], [177, [-43.5, 114.9]], [264, [35.9]], [351, [70]], [438, [360.7]]
+      [84.36, [94.5]], [144.7, [-43.5]], [205.03, [114.9]], [263.51, [35.9]], [321.99, []]
     ]
   },
   6: {
@@ -2748,12 +2816,15 @@ export const landOnSection = () => {
   if (!target) return;
   window.WCA_LAND = "";
 
+  try {
+    const category = sessionStorage.getItem(CATEGORY_KEY);
+    sessionStorage.removeItem(CATEGORY_KEY);
+    // after nominationFilter has set its default tab (next frame)
+    if (category) requestAnimationFrame(() => requestAnimationFrame(() => pickCategory(category)));
+  } catch {}
+
   const frame = document.documentElement.classList.contains("is-frame-scroll") && document.querySelector(".home-layout");
-  const land = () => {
-    const nav = document.querySelector(".site-header")?.offsetHeight || 0;
-    const top = target.getBoundingClientRect().top + pageScrollY() - nav;
-    (frame || window).scrollTo({ top, behavior: "instant" });
-  };
+  const land = () => scrollToTop(sectionTop(target), "instant");
   land();
   const watch = new ResizeObserver(land);
   watch.observe(document.body);

@@ -1,21 +1,32 @@
 <!-- Fixed Header -->
 <header class="site-header">
-  <a class="site-header__logo" href="home.html" title="WeChoice Awards 2026">
-    <img
-      class="site-header__logo-img site-header__logo-img--desk"
-      src="skin/header-logo-desk.svg"
-      width="402"
-      height="40"
-      alt="WeChoice Awards 2026"
-    />
-    <img
-      class="site-header__logo-img site-header__logo-img--mob"
-      src="skin/header-logo-mob-wca26.svg"
-      width="184"
-      height="30"
-      alt="WeChoice Awards 2026"
-    />
-  </a>
+  <div class="site-header__start">
+    <button
+      class="site-header__menu-btn"
+      type="button"
+      aria-label="Mở menu"
+      aria-expanded="false"
+      aria-controls="site-menu"
+    >
+      <span class="site-header__menu-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+    <a class="site-header__logo" href="home.html" title="WeChoice Awards 2026">
+      <img
+        class="site-header__logo-img site-header__logo-img--desk"
+        src="skin/header-logo-desk.svg"
+        width="402"
+        height="40"
+        alt="WeChoice Awards 2026"
+      />
+      <img
+        class="site-header__logo-img site-header__logo-img--mob"
+        src="skin/header-logo-mob-wca26.svg"
+        width="184"
+        height="30"
+        alt="WeChoice Awards 2026"
+      />
+    </a>
+  </div>
 
   <div class="site-header__right">
     <div
@@ -63,9 +74,6 @@
           ><span class="site-header__submit-text">Gửi đề cử</span></a
         >
       </div>
-      <button class="site-header__menu-btn" type="button" aria-label="Mở menu">
-        <img src="skin/header-menu-icon.svg" width="20" height="20" alt="" />
-      </button>
     </div>
   </div>
 
@@ -76,6 +84,71 @@
       <span>Số lượt đề cử gửi về WCA 2026</span>
     </p>
     <p class="site-header__stats-value"><b class="site-header__stats-num">111</b> <span>Lượt</span></p>
+  </div>
+
+  <!-- Menu (Figma 333:4883), opened by the hamburger; behaviour in lib.js siteMenu -->
+  <div class="site-menu" id="site-menu">
+    <div class="site-menu__panel">
+      <nav class="site-menu__nav" aria-label="Menu chính">
+        <a class="site-menu__link" href="home.html">Trang chủ</a>
+        <a class="site-menu__link" href="about.html">Chủ đề WCA 26</a>
+        <button class="site-menu__link site-menu__toggle" type="button" aria-expanded="false" aria-controls="site-menu-sub">
+          <span>Hạng mục</span><i class="site-menu__plus" aria-hidden="true"></i>
+        </button>
+        <div class="site-menu__sub" id="site-menu-sub">
+          <ul class="site-menu__sub-list">
+            <li><a class="site-menu__sub-link" href="home.html#de-cu">Tất cả hạng mục</a></li>
+            <li><a class="site-menu__sub-link" href="home.html#de-cu">Nhân vật truyền cảm hứng</a></li>
+            <li><a class="site-menu__sub-link" href="home.html#de-cu">Ca sĩ/ Rapper được yêu thích nhất</a></li>
+            <li><a class="site-menu__sub-link" href="home.html#de-cu">Phim điện ảnh của năm</a></li>
+            <li><a class="site-menu__sub-link" href="home.html#de-cu">Sự kiện âm nhạc/ Concert của năm</a></li>
+            <li><a class="site-menu__sub-link" href="home.html#de-cu">Album/ EP của năm</a></li>
+            <li><a class="site-menu__sub-link" href="home.html#de-cu">Nghệ sĩ có hoạt động nổi bật của năm</a></li>
+            <li><a class="site-menu__sub-link" href="home.html#de-cu">Sự kiện văn hóa du lịch của năm</a></li>
+            <li><a class="site-menu__sub-link" href="home.html#de-cu">Sứ giả lan tỏa văn hóa</a></li>
+            <li><a class="site-menu__sub-link" href="home.html#de-cu">Cùng Việt Nam rực rỡ</a></li>
+            <li><a class="site-menu__sub-link" href="home.html#de-cu">Rising Artist</a></li>
+            <li><a class="site-menu__sub-link" href="home.html#de-cu">Young Face</a></li>
+            <li><a class="site-menu__sub-link" href="home.html#de-cu">Young Space</a></li>
+            <li><a class="site-menu__sub-link" href="home.html#de-cu">Dự án CSR Truyền Cảm Hứng</a></li>
+            <li><a class="site-menu__sub-link" href="home.html#de-cu">Vươn mình ra biển lớn</a></li>
+          </ul>
+        </div>
+        <a class="site-menu__link" href="home.html#tin-tuc">Tin tức</a>
+      </nav>
+      <ul class="site-menu__social">
+      <li>
+        <a
+          class="site-menu__social-link"
+          href="#"
+          target="_blank"
+          rel="nofollow noopener noreferrer"
+          title="Facebook WeChoice Awards"
+          >Facebook</a
+        >
+      </li>
+      <li>
+        <a
+          class="site-menu__social-link"
+          href="#"
+          target="_blank"
+          rel="nofollow noopener noreferrer"
+          title="Instagram WeChoice Awards"
+          >Instagram</a
+        >
+      </li>
+      <li>
+        <a
+          class="site-menu__social-link"
+          href="#"
+          target="_blank"
+          rel="nofollow noopener noreferrer"
+          title="Youtube WeChoice Awards"
+          >Youtube</a
+        >
+      </li>
+      </ul>
+    </div>
   </div>
 </header>
 <!-- <template></body></template> -->

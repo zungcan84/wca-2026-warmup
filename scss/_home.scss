@@ -75,14 +75,21 @@
   // 99.6%, not solid: a fully opaque bar over the WebGL banner makes Chrome mis-clip the canvas (black band at its bottom)
   background: rgba(255, 255, 255, 0.996);
 
-  // Zone 1 — white, logo
-  &__logo {
+  // Zone 1 — white, hamburger + logo
+  &__start {
     display: flex;
     flex: 0 0 50%;
     align-items: center;
+    gap: 2rem;
     box-sizing: border-box;
     min-width: 0;
     padding: 2rem 2.4rem;
+  }
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    min-width: 0;
   }
 
   &__logo-img {
@@ -96,7 +103,7 @@
     }
   }
 
-  // Zone 2 — grey, countdown + nomination pill + menu (always equal width to zone 1)
+  // Zone 2 — grey, countdown + nomination pill (always equal width to zone 1)
   &__right {
     display: flex;
     flex: 0 0 50%;
@@ -278,30 +285,73 @@
     }
   }
 
-  // TẠM ẨN (desktop + mobile) vì chưa có trang khác — bật lại: đổi `display: none` thành `display: flex`
+  // Hamburger (Figma 385:6723 / 340:7229): three bars that turn into an X while the menu is open
   &__menu-btn {
-    display: none;
-    flex: 0 0 6rem;
-    align-items: center;
-    justify-content: center;
-    width: 6rem;
-    height: 6rem;
+    --bar: 0.25rem;
+    --pitch: 0.625rem;
+
+    position: relative;
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 5rem;
     padding: 0;
     border: 0;
-    border-radius: 50%;
-    background: #000;
+    background: none;
+    color: #000;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
 
-    img {
-      display: block;
-      width: 2rem;
-      height: 2rem;
+    // larger target than the icon
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 -1.2rem;
+    }
+
+    &:focus-visible {
+      outline: 0.2rem solid var(--color-wca-black);
+      outline-offset: 0.6rem;
+      border-radius: 0.4rem;
+    }
+  }
+
+  &__menu-icon i {
+    position: absolute;
+    top: calc(50% - var(--bar) / 2);
+    left: 0;
+    width: 100%;
+    height: var(--bar);
+    background: currentColor;
+    transition:
+      transform 0.35s cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 0.2s ease;
+
+    &:nth-child(1) {
+      transform: translateY(calc(-1 * var(--pitch)));
+    }
+
+    &:nth-child(3) {
+      transform: translateY(var(--pitch));
+    }
+  }
+
+  .is-menu-open &__menu-icon i {
+    &:nth-child(1) {
+      transform: rotate(45deg);
+    }
+
+    &:nth-child(2) {
+      opacity: 0;
+    }
+
+    &:nth-child(3) {
+      transform: rotate(-45deg);
     }
   }
 
   // Tablet: not enough room for the countdown → drop it, zone 2 hugs its content
   @media (max-width: 1199px) {
-    &__logo {
+    &__start {
       flex: 1 1 auto;
     }
 
@@ -326,8 +376,9 @@
     height: calc(var(--m) * 101);
     border-bottom: 0;
 
-    &__logo {
-      flex: 0 0 auto;
+    &__start {
+      flex: 1 1 auto;
+      gap: calc(var(--m) * 20);
       height: calc(var(--m) * 70);
       padding: 0 0 0 calc(var(--m) * 20);
     }
@@ -339,31 +390,26 @@
 
       &--mob {
         display: block;
-        width: calc(var(--m) * 183.907);
-        height: calc(var(--m) * 30);
+        width: calc(var(--m) * 159.386);
+        height: calc(var(--m) * 26);
         max-width: none;
       }
     }
 
     &__right {
-      flex: 1 1 0;
+      flex: 0 0 auto;
       height: calc(var(--m) * 70);
       background: none;
     }
 
     &__action {
-      flex: 1 1 auto;
-      gap: calc(var(--m) * 6.691);
       align-self: stretch;
-      min-width: 0;
-      padding: calc(var(--m) * 10) calc(var(--m) * 20) calc(var(--m) * 10) calc(var(--m) * 16);
+      padding: calc(var(--m) * 10) calc(var(--m) * 20) calc(var(--m) * 10) 0;
     }
 
     // the counter moves to the bar below, so the pill is just the CTA
     &__pill {
-      flex: 1 1 0;
       width: auto;
-      min-width: 0;
       height: 100%;
       padding: 0;
       border-radius: calc(var(--m) * 39.537);
@@ -376,7 +422,7 @@
     }
 
     &__submit {
-      padding: 0;
+      padding: 0 calc(var(--m) * 24);
       border-radius: calc(var(--m) * 39.537);
       font-size: calc(var(--m) * 16);
     }
@@ -386,13 +432,14 @@
     }
 
     &__menu-btn {
-      flex-basis: calc(var(--m) * 50);
-      width: calc(var(--m) * 50);
+      --bar: calc(var(--m) * 2.15);
+      --pitch: calc(var(--m) * 5.35);
+
+      width: calc(var(--m) * 20);
       height: calc(var(--m) * 50);
 
-      img {
-        width: calc(var(--m) * 18);
-        height: calc(var(--m) * 18);
+      &::before {
+        inset: 0 calc(var(--m) * -14);
       }
     }
 
