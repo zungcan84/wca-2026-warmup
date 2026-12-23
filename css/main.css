@@ -2962,19 +2962,24 @@ img {
 }
 .page-loader__text {
   position: absolute;
-  bottom: 3.4rem;
+  bottom: calc(var(--text-y) - 0.55em);
   left: 50%;
   display: flex;
   gap: 0.5em;
   color: rgba(0, 0, 0, 0.6);
   font-family: var(--font-title);
-  font-size: 3.2rem;
+  font-size: 24px;
   line-height: 1.1;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   white-space: nowrap;
   transform: translateX(-50%);
   animation: loaderShow 0.3s backwards, loaderText 0.85s var(--hold) cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+@media (max-width: 1439px) {
+  .page-loader__text {
+    font-size: 20px;
+  }
 }
 @media (max-width: 767px) {
   .page-loader__text {
