@@ -99,7 +99,7 @@
     gap: 0.5em;
     color: rgba(0, 0, 0, 0.6);
     font-family: var(--font-title);
-    font-size: 24px; // fixed on desktop, does not scale with the window
+    font-size: 20px; // fixed on desktop, does not scale with the window
     line-height: 1.1;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -110,12 +110,12 @@
       loaderText 0.85s var(--hold) cubic-bezier(0.65, 0, 0.35, 1) backwards;
 
     @media (max-width: 1439px) {
-      font-size: 20px;
+      font-size: 18px;
     }
 
     @media (max-width: 767px) {
       bottom: calc(var(--m) * 40 + env(safe-area-inset-bottom, 0px));
-      font-size: calc(var(--m) * 20);
+      font-size: calc(var(--m) * 18);
     }
   }
 

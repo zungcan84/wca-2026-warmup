@@ -2968,7 +2968,7 @@ img {
   gap: 0.5em;
   color: rgba(0, 0, 0, 0.6);
   font-family: var(--font-title);
-  font-size: 24px;
+  font-size: 20px;
   line-height: 1.1;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -2978,13 +2978,13 @@ img {
 }
 @media (max-width: 1439px) {
   .page-loader__text {
-    font-size: 20px;
+    font-size: 18px;
   }
 }
 @media (max-width: 767px) {
   .page-loader__text {
     bottom: calc(var(--m) * 40 + env(safe-area-inset-bottom, 0px));
-    font-size: calc(var(--m) * 20);
+    font-size: calc(var(--m) * 18);
   }
 }
 .page-loader__number {
