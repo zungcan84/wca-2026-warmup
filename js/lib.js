@@ -2190,9 +2190,11 @@ const LIT_RANK = { h5: .36, m3744: .36 }; for (const [g, [, list]] of Object.ent
  * Data attributes on `.hero-news`: data-kv-src (default "https://event.mediacdn.vn/wca/2026/warmup/skin/hero-kv/kv.json").
  * Idempotent: safe to call more than once.
  */
-const HERO_READY = "heroIntroReady"; // first frame drawn, its own intro starts now
 const HERO_DONE = "heroIntroDone";
-const heroReady = () => document.dispatchEvent(new CustomEvent(HERO_READY));
+// preloader (js/loader.js): reports what has been loaded; `full` resolves when the first screen starts to open
+const loader = window.WCA_LOADER || { step() {}, full: Promise.resolve() };
+const INTRO_RUSH = 1.95; // s: up to here the artwork lights up faster, so that the frame does not open on plain black
+const introStep = (it, sec) => sec * (it < INTRO_RUSH ? 2.2 : 1);
 const heroDone = () => document.dispatchEvent(new CustomEvent(HERO_DONE));
 
 export const heroKv = () => {
@@ -2308,7 +2310,7 @@ export const heroKv = () => {
     if (playing) { t = (t + Math.min(100, ms)/1000/P.T) % 1; pace(ms); }
     parStep(Math.min(60, ms)/1000);
     { const ds = par.ts - par.s; if (Math.abs(ds) > 1e-3) { par.s += ds*(1 - Math.exp(-Math.min(60, ms)/1000*14)); need = true; } }
-    if (it < IN.end) { it += Math.min(34, ms)/1000; need = true; if (it >= IN.end) heroDone(); } // máy khựng thì chậm lại chứ không nhảy cóc
+    if (it < IN.end) { it += introStep(it, Math.min(34, ms)/1000); need = true; if (it >= IN.end) heroDone(); } // máy khựng thì chậm lại chứ không nhảy cóc
     if (playing || from || need) { need = false; draw(now); }
   };
   // hero ra khỏi viewport (hoặc tab bị ẩn) → huỷ vòng rAF; quay lại thì chạy tiếp từ đúng nhịp cũ
@@ -2322,7 +2324,7 @@ export const heroKv = () => {
     try {
       const res = await fetch(hero.dataset.kvSrc || "https://event.mediacdn.vn/wca/2026/warmup/skin/hero-kv/kv.json");
       if (!res.ok) throw Error(`hero-kv: ${res.status}`);
-      const { data, params = {} } = await res.json(), { web = {}, ...tuned } = params;
+      const { data, params = {} } = await res.json(), { web = {}, ...tuned } = params; loader.step('data');
       Object.assign(P, tuned);
       for (const [o, k] of [[IN, 'in'], [PAR, 'par']]) for (const key in web[k] || {}) if (key in o && key !== 'end') o[key] = web[k][key]; // thông số đã chốt từ bảng chỉnh
       if (P.pal) data.R = P.pal;
@@ -2333,14 +2335,14 @@ export const heroKv = () => {
       for (const o of E.ops) if (o.k === 'comp' && G_OF[o.n.id] === 'hill') o.list.forEach(q => { if (q.L.bb[3] > o.n.bb[3] - 8) q.L.bleed = 4; }); // chân đồi phủ kín mép ô
       mot = makeMotion(E, P);
       layout(0, true); draw(0); setPlay(playing); hero.classList.add('is-on'); if (it >= IN.end) heroDone();
-      it = Math.max(it, .6); // khung còn đang mở từ một điểm nên cho sáng sớm hơn, tránh mở ra một mảng đen
-      await new Promise(x => setTimeout(x, 120)); heroReady(); sync();
+      await new Promise(x => setTimeout(x, 120)); loader.step('art'); await loader.full; // khung đầu tiên đen tuyền, khớp với vạch đen của preloader
+      it = Math.max(it, .3); sync();
       new ResizeObserver(() => layout()).observe(hero);
       new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }).observe(hero);
       document.addEventListener("visibilitychange", sync);
       still.onchange = () => setPlay(!still.matches);
       cv.addEventListener('webglcontextlost', e => { e.preventDefault(); hero.classList.remove('is-on'); hero.classList.add('is-nogl'); });
-    } catch (e) { console.error(e); hero.classList.add('is-nogl'); heroReady(); setTimeout(heroDone, 1900); }
+    } catch (e) { console.error(e); hero.classList.add('is-nogl'); loader.step('data'); loader.step('art'); await loader.full; setTimeout(heroDone, 1900); }
   })();
 };
 
@@ -2573,7 +2575,7 @@ const aboutKv = async (page, harps) => {
       par.ty = 0.55 * Math.sin(now / 4700 + 1);
     }
     if (it < IN.end) {
-      it += Math.min(34, ms) / 1000;
+      it += introStep(it, Math.min(34, ms) / 1000);
       if (it >= IN.end) heroDone();
     }
     const f = 1 - Math.exp((-Math.min(60, ms) / 1000) * 3.2);
@@ -2603,6 +2605,7 @@ const aboutKv = async (page, harps) => {
     const res = await fetch(`${page.dataset.kvSrc}?v=${window.WCA_VERSION || ""}`);
     if (!res.ok) throw Error(`about-kv: ${res.status}`);
     const { data, logo, params } = await res.json();
+    loader.step("data");
     P = { ...params };
     logoLook = logo.look; // colour grade of the hero
     const blank = document.createElement("canvas");
@@ -2628,9 +2631,10 @@ const aboutKv = async (page, harps) => {
     draw(true);
     page.classList.add("is-live");
     if (it < IN.end) {
-      it = 0.6; // already glowing when the frame starts to open
       await new Promise((resolve) => setTimeout(resolve, 120));
-      heroReady();
+      loader.step("art");
+      await loader.full;
+      it = 0.2;
     }
     sync();
     new ResizeObserver(() => layout()).observe(art);
@@ -2648,7 +2652,9 @@ const aboutKv = async (page, harps) => {
       });
   } catch (e) {
     console.error(e);
-    heroReady(); // the opening goes on with the static images
+    loader.step("data"); // the opening goes on with the static images
+    loader.step("art");
+    await loader.full;
     setTimeout(heroDone, 1900);
   }
 };
@@ -2817,13 +2823,13 @@ export const scrollEffects = () => {
 };
 
 // ── Opening sequence ──
-// White page → the hero frame opens (point → line → full size, .is-hero-open in _home.scss); half-way through,
+// Preloader full (js/loader.js) → the hero frame opens from its line (.is-hero-open in _home.scss); half-way through,
 // nav and about follow. Scrolling stays locked until the hero animation has finished. Same on desktop and mobile.
-// html.is-intro (set inline in home.html and about.html) hides everything; heroKv / aboutKv fires HERO_READY / HERO_DONE.
+// html.is-intro (set inline in home.html and about.html) hides everything; heroKv / aboutKv fires HERO_DONE.
+// Coming from another page (html.is-arrive) the first screen is already open and black: nav and about follow at once.
 const NAV_SLIDE = 700; // ms, a little under the .site-header transition so about follows without a gap
-const HERO_HALF_OPEN = 1350; // ms into the 1.9s heroOpen keyframes: the frame is at 50% height
-const HERO_START_LIMIT = 5000; // hero data never arrives → carry on without it
-const INTRO_LIMIT = 9000; // whatever happens, everything is shown and scrollable by then
+const HERO_HALF_OPEN = 550; // ms into the 1.1s heroOpen keyframes: the frame is at 50% height
+const INTRO_LIMIT = 5500; // ms after the opening has started: scrollable by then, whatever happens
 
 const lockScroll = () => {
   const block = (e) => e.cancelable && e.preventDefault();
@@ -2844,23 +2850,20 @@ export const pageIntro = () => {
   if (!root.classList.contains("is-intro")) return;
 
   const unlock = lockScroll();
-  let opened = false;
+  const wait = root.classList.contains("is-arrive") ? 50 : HERO_HALF_OPEN;
   const open = () => {
-    if (opened) return;
-    opened = true;
     root.classList.add("is-hero-open");
-    setTimeout(() => root.classList.add("is-nav-in"), HERO_HALF_OPEN);
+    setTimeout(() => root.classList.add("is-nav-in"), wait);
+    setTimeout(unlock, INTRO_LIMIT);
     setTimeout(() => {
       revealAbout();
-      root.classList.remove("is-intro");
+      root.classList.remove("is-intro", "is-arrive");
       setTimeout(() => root.classList.remove("is-nav-in"), 1000);
-    }, HERO_HALF_OPEN + NAV_SLIDE);
+    }, wait + NAV_SLIDE);
   };
 
-  document.addEventListener(HERO_READY, open, { once: true });
   document.addEventListener(HERO_DONE, unlock, { once: true });
-  setTimeout(open, HERO_START_LIMIT);
-  setTimeout(unlock, INTRO_LIMIT);
+  loader.full.then(open);
 };
 
 // ── Arriving from another page at a section (home.html#de-cu) ──

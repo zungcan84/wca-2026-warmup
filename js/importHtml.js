@@ -563,6 +563,7 @@ export const importHtmlModules = async () => {
   ]);
 
   // Notify downstream scripts
+  window.WCA_PAGE_READY = true;
   document.dispatchEvent(new CustomEvent('htmlModulesLoaded'));
 };
 

@@ -574,14 +574,15 @@
 }
 
 // ── Opening, same as the hero on the home page (_home.scss, lib.js pageIntro) ──
-// White page → the first screen opens from its centre: point → line → full height. Half-way, nav and text come in.
-// The section is taller than the screen, so the clip is measured from its first --stage.
+// The first screen opens from the line of the preloader to full height. Half-way, nav and text come in.
+// The section is taller than the screen, so the clip ends at its first --stage.
+.is-intro:not(.is-arrive) .about-page {
+  --in: var(--open-in, calc(var(--stage) / 2));
+
+  clip-path: inset(calc(var(--in) - var(--string) / 2) 0px calc(100% - var(--in) - var(--string) / 2) 0px);
+}
+
 .is-intro .about-page {
-  --mid: calc(var(--stage) / 2);
-  --rest: calc(100% - var(--mid));
-
-  clip-path: inset(var(--mid) 50% var(--rest));
-
   // the live artwork is black at first: no cross-fade with the static images
   &__art-canvas,
   &__logo-canvas,
@@ -590,28 +591,13 @@
   }
 }
 
-.is-intro.is-hero-open .about-page {
-  animation: aboutOpen 1.9s both;
+.is-intro.is-hero-open:not(.is-arrive) .about-page {
+  animation: aboutOpen 1.1s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
 @keyframes aboutOpen {
-  0% {
-    clip-path: inset(var(--mid) 50% var(--rest) 50%);
-    animation-timing-function: ease-out;
-  }
-
-  10% {
-    clip-path: inset(calc(var(--mid) - 2px) calc(50% - 2px) calc(var(--rest) - 2px) calc(50% - 2px));
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  }
-
-  42% {
-    clip-path: inset(calc(var(--mid) - 2px) 0 calc(var(--rest) - 2px) 0);
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  }
-
-  100% {
-    clip-path: inset(0 0 calc(100% - var(--stage)) 0);
+  to {
+    clip-path: inset(0px 0px calc(100% - var(--stage)) 0px);
   }
 }
 

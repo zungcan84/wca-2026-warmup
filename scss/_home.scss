@@ -19,32 +19,19 @@
   }
 }
 
-// The hero frame opens from a point into a line, then to full height (white page around it)
-.is-intro .hero-news {
-  clip-path: inset(50%);
+// The hero opens from the line that the preloader has drawn (js/loader.js: --open-in = its place in the hero)
+.is-intro:not(.is-arrive) .hero-news {
+  --in: var(--open-in, 50%);
+
+  clip-path: inset(calc(var(--in) - var(--string) / 2) 0px calc(100% - var(--in) - var(--string) / 2) 0px);
 }
 
-.is-hero-open .hero-news {
-  animation: heroOpen 1.9s both;
+.is-intro.is-hero-open:not(.is-arrive) .hero-news {
+  animation: heroOpen 1.1s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
 @keyframes heroOpen {
-  0% {
-    clip-path: inset(50% 50% 50% 50%);
-    animation-timing-function: ease-out;
-  }
-
-  10% {
-    clip-path: inset(calc(50% - 2px) calc(50% - 2px) calc(50% - 2px) calc(50% - 2px));
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  }
-
-  42% {
-    clip-path: inset(calc(50% - 2px) 0px calc(50% - 2px) 0px);
-    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
-  }
-
-  100% {
+  to {
     clip-path: inset(0px 0px 0px 0px);
   }
 }

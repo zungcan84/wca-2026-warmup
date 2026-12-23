@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "7c159aff1a";
+      window.WCA_VERSION = "d5f364b123";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -51,22 +51,45 @@
       if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     </script>
     <script>
-      // opening sequence (lib.js pageIntro): nav + about stay hidden until the hero animation is done
-      if (!window.WCA_LAND && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        document.documentElement.classList.add("is-intro");
-        setTimeout(function () { document.documentElement.classList.remove("is-intro"); }, 14000); // safety net
-      }
+      // preloader + opening sequence (js/loader.js, lib.js pageIntro). is-loading: string fills up · is-intro: the first screen
+      // opens afterwards, then nav and text · is-arrive: coming from another page, starts black · is-land: in the middle of the page
+      (function () {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var root = document.documentElement, names = [], arrive = false;
+        try {
+          arrive = Date.now() - sessionStorage.getItem("wca-arrive") < 20000;
+          sessionStorage.removeItem("wca-arrive");
+        } catch (e) {}
+        if (!window.WCA_LAND) names.push("is-intro", "is-loading");
+        else if (arrive) names.push("is-land", "is-loading");
+        if (arrive) names.push("is-arrive");
+        if (!names.length) return;
+        if (arrive) root.style.background = "#000";
+        root.classList.add.apply(root.classList, names);
+        setTimeout(function () { root.classList.remove.apply(root.classList, names); root.style.background = ""; }, 20000); // safety net
+      })();
     </script>
     <script>
       // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
       if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
     </script>
-    <link rel="stylesheet" href="css/main.css?v=7c159aff1a" />
-    <script type="module" src="js/importHtml.js?v=7c159aff1a"></script>
+    <link rel="stylesheet" href="css/main.css?v=d5f364b123" />
+    <script type="module" src="js/importHtml.js?v=d5f364b123"></script>
   </head>
 
   <body data-page="home">
     <!-- PAGE TYPE: HOME PAGE -->
+
+    <!-- Preloader: Figma 397:8403 (js/loader.js, scss/_loader.scss) -->
+    <div class="page-loader" aria-hidden="true">
+      <img class="page-loader__logo" src="skin/header-logo-mob-wca26.svg" width="245" height="40" alt="" />
+      <div class="page-loader__string">
+        <div class="page-loader__fill">
+          <svg viewBox="366 0 38 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M398.421 5.75204L390.012 2.14805C386.793 0.768544 383.168 0.672818 379.88 1.88049L378 2.57143L375.49 3.80055C372.536 5.24767 369.29 6 366 6V12C369.299 12 372.564 12.6701 375.596 13.9697L379.597 15.6846C383.047 17.1632 386.952 17.1633 390.402 15.6848L398.421 12.248C398.803 12.0844 399.214 12 399.629 12H401C402.657 12 404 10.6569 404 9C404 7.34315 402.657 6 401 6H399.629C399.214 6 398.803 5.91564 398.421 5.75204Z" fill="#000"/></svg>
+        </div>
+      </div>
+      <p class="page-loader__text"><span>Loading</span><span class="page-loader__number">0%</span></p>
+    </div>
 
     <main class="home-layout wca2026-main">
       <div data-html-module="assets/html-modules/header.html"></div>
@@ -126,7 +149,7 @@
       </section>
 
       <!-- Nomination -->
-      <section class="category-block nomination" id="de-cu">
+      <section class="category-block nomination">
         <div
           class="nomination__cover"
           data-asset-base="https://event.mediacdn.vn/wca/2026/warmup/skin/nomination"
@@ -162,7 +185,7 @@
           <span class="nomination__cover-error" hidden>Trình duyệt không có WebGL2</span>
         </div>
 
-        <div class="nomination__list">
+        <div class="nomination__list" id="de-cu">
           <nav class="nomination-filter" aria-label="Hạng mục đề cử">
             <h3 class="nomination-filter__heading">
               <span class="nomination-filter__heading-pre">Tất cả </span>Đề cử<br />từ cộng đồng
@@ -498,9 +521,10 @@
       <div data-html-module="assets/html-modules/nominee-detail-popup.html"></div>
     </main>
 
-    <script src="js/jquery-4.0.0.slim.min.js?v=7c159aff1a"></script>
-    <script src="js/swiper-bundle.min.js?v=7c159aff1a"></script>
-    <script src="js/fancybox.umd.js?v=7c159aff1a"></script>
-    <script type="module" src="js/init-dist.js?v=7c159aff1a"></script>
+    <script src="js/loader.js?v=d5f364b123"></script>
+    <script src="js/jquery-4.0.0.slim.min.js?v=d5f364b123"></script>
+    <script src="js/swiper-bundle.min.js?v=d5f364b123"></script>
+    <script src="js/fancybox.umd.js?v=d5f364b123"></script>
+    <script type="module" src="js/init-dist.js?v=d5f364b123"></script>
   </body>
 </html>

@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 
 const PAGES = ["home.html", "about.html"];
 const MODULES = "assets/html-modules";
-const files = ["css/main.css", "js/importHtml.js", "js/init-dist.js", "skin/about/kv-about.json", ...readdirSync(MODULES).sort().map((f) => `${MODULES}/${f}`)];
+const files = ["css/main.css", "js/importHtml.js", "js/loader.js", "js/init-dist.js", "skin/about/kv-about.json", ...readdirSync(MODULES).sort().map((f) => `${MODULES}/${f}`)];
 const read = (f) => readFileSync(f, "utf8");
 const strip = (s) => s.replace(/\?v=[\w-]+/g, "").replace(/WCA_VERSION = "[^"]*"/, 'WCA_VERSION = ""');
 

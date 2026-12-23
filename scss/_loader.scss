@@ -1,0 +1,270 @@
+// ── Preloader (Figma 397:8403) + page transition ── see js/loader.js
+:root {
+  --string: 0.6rem; // thickness of the string = the line from which the first screen opens (_home.scss, _about.scss)
+
+  @media (max-width: 767px) {
+    --string: calc(var(--m) * 4);
+  }
+}
+
+.page-loader {
+  --s: 1rem; // 10 px of the design
+  // Order: 1. logo + "loading 0%" together in the middle → 2. they part to the top and bottom while the grey string is
+  // drawn from the left → 3. the black part starts to run (loader.js waits for RUN_AT)
+  --hold: 0.45s;
+  --half: 50vh;
+  --half: 50dvh;
+  --logo-y: 6rem; // centre of the logo from the top, of the text from the bottom, once they have parted
+  --text-y: 5.2rem;
+
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+
+  @media (max-width: 767px) {
+    --s: calc(var(--m) * 6.667);
+    --logo-y: calc(var(--m) * 50.5);
+    --text-y: calc(var(--m) * 51);
+  }
+
+  .is-loading & {
+    display: block;
+  }
+
+  &__logo {
+    position: absolute;
+    top: 4rem;
+    left: 50%;
+    width: auto;
+    height: 4rem;
+    transform: translateX(-50%);
+    animation:
+      loaderShow 0.3s backwards,
+      loaderLogo 0.85s var(--hold) cubic-bezier(0.65, 0, 0.35, 1) backwards;
+
+    @media (max-width: 767px) {
+      top: calc(var(--m) * 35.5);
+      height: calc(var(--m) * 30);
+    }
+  }
+
+  &__string {
+    position: absolute;
+    top: var(--open-y, 50%);
+    left: 0;
+    width: 100%;
+    height: var(--string);
+    transform: translateY(-50%);
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.06);
+      transform-origin: left;
+      animation: loaderString 1s var(--hold) cubic-bezier(0.5, 0, 0.3, 1) backwards;
+    }
+  }
+
+  // The black part ends in the swelling of the string, whose tip is where the loading is (--p = 0 … 1).
+  // At 1 the swelling has left the screen and a plain black line remains.
+  &__fill {
+    --p: 0;
+    --tip: calc(var(--s) * 3.8);
+
+    position: absolute;
+    inset: 0;
+    background: #000;
+    transform: translate3d(calc(var(--p) * (100% + var(--tip)) - 100% - var(--tip)), 0, 0);
+    will-change: transform;
+
+    svg {
+      position: absolute;
+      top: 50%;
+      left: calc(100% - 1px);
+      width: var(--tip);
+      height: calc(var(--s) * 1.8);
+      transform: translateY(-50%);
+    }
+  }
+
+  &__text {
+    position: absolute;
+    bottom: 3.4rem;
+    left: 50%;
+    display: flex;
+    gap: 0.5em;
+    color: rgba(0, 0, 0, 0.6);
+    font-family: var(--font-title);
+    font-size: 3.2rem;
+    line-height: 1.1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: translateX(-50%);
+    animation:
+      loaderShow 0.3s backwards,
+      loaderText 0.85s var(--hold) cubic-bezier(0.65, 0, 0.35, 1) backwards;
+
+    @media (max-width: 767px) {
+      bottom: calc(var(--m) * 40 + env(safe-area-inset-bottom, 0px));
+      font-size: calc(var(--m) * 20);
+    }
+  }
+
+  &__number {
+    font-variant-numeric: tabular-nums;
+  }
+
+  // ── full: logo, text and white go, the line stays until the first screen has opened under it ──
+  .is-loading:not(.is-arrive) &.is-full {
+    background: transparent;
+    pointer-events: none;
+
+    .page-loader__string {
+      opacity: 0;
+      transition: opacity 0.2s 0.1s;
+    }
+  }
+
+  &__logo,
+  &__text {
+    transition: opacity 0.25s;
+  }
+
+  &.is-full &__logo,
+  &.is-full &__text {
+    opacity: 0;
+  }
+
+  // ── between two pages: black screen, the same loader inverted if it takes longer ──
+  .is-arrive & {
+    background: #000;
+
+    .page-loader__logo,
+    .page-loader__string,
+    .page-loader__text {
+      opacity: 0;
+      filter: invert(1);
+      transition: opacity 0.25s;
+      animation: none; // straight to the last step
+    }
+
+    .page-loader__string::before {
+      background: rgba(0, 0, 0, 0.2);
+      animation: none;
+    }
+
+    &.is-late:not(.is-full, .is-split) {
+      .page-loader__logo,
+      .page-loader__string,
+      .page-loader__text {
+        opacity: 1;
+      }
+    }
+
+    &.is-gone {
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+  }
+
+  // arriving in the middle of a page: the black parts from the centre to the top and bottom
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    left: 0;
+    display: none;
+    height: 50.1%;
+    background: #000;
+  }
+
+  &::before {
+    top: 0;
+    transform-origin: top;
+  }
+
+  &::after {
+    bottom: 0;
+    transform-origin: bottom;
+  }
+
+  .is-land &.is-split {
+    background: transparent;
+    pointer-events: none;
+
+    &::before,
+    &::after {
+      display: block;
+      animation: loaderPart 0.8s cubic-bezier(0.65, 0, 0.35, 1) both;
+    }
+  }
+
+  // ── leaving: a black line across the middle, which opens to the top and bottom ──
+  &.is-leaving {
+    display: block;
+    background: #000;
+    animation: loaderCover 0.7s both;
+
+    > * {
+      visibility: hidden;
+    }
+  }
+}
+
+html.is-arrive.is-loading {
+  background: #000;
+}
+
+@keyframes loaderShow {
+  from {
+    opacity: 0;
+  }
+}
+
+// from the pair in the middle: logo centre 3 above, text centre 4 below the middle of the screen (design, 10 px units)
+@keyframes loaderLogo {
+  from {
+    transform: translate(-50%, calc(var(--half) - var(--logo-y) - var(--s) * 3));
+  }
+}
+
+@keyframes loaderText {
+  from {
+    transform: translate(-50%, calc(var(--text-y) + var(--s) * 4 - var(--half)));
+  }
+}
+
+@keyframes loaderString {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes loaderPart {
+  to {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes loaderCover {
+  0% {
+    clip-path: inset(calc(50% - var(--string) / 2) 50%);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  32% {
+    clip-path: inset(calc(50% - var(--string) / 2) 0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  100% {
+    clip-path: inset(0 0);
+  }
+}
