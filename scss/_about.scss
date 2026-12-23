@@ -248,6 +248,11 @@
       backdrop-filter 0s 0.4s,
       -webkit-backdrop-filter 0s 0.4s;
     -webkit-tap-highlight-color: transparent;
+    // holding the button shows its hover state (lib.js holdButtons), not the link preview / text selection
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    -webkit-user-select: none;
+    user-select: none;
 
     & + &::before {
       content: "";
@@ -258,9 +263,14 @@
       pointer-events: none;
     }
 
-    &:focus-visible {
-      outline: 0.3rem solid #f95377;
-      outline-offset: -0.3rem;
+    outline: none;
+
+    // keyboard only: closing the popup gives the focus back to the button, which must not leave a frame on phones
+    @media (hover: hover) {
+      &:focus-visible {
+        outline: 0.3rem solid #f95377;
+        outline-offset: -0.3rem;
+      }
     }
   }
 
@@ -322,13 +332,14 @@
     transition-delay: 0s;
   }
 
-  &__choice:active,
-  &__choice:focus-visible {
+  &__choice.is-held {
     @include choice-glass;
   }
 
   @media (hover: hover) {
-    &__choice:hover {
+    &__choice:hover,
+    &__choice:active,
+    &__choice:focus-visible {
       @include choice-glass;
     }
   }
@@ -547,7 +558,7 @@
     }
 
     &__logo-img {
-      width: calc(var(--m) * 120);
+      width: calc(var(--m) * 160);
     }
   }
 

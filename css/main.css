@@ -4588,6 +4588,10 @@ img {
   text-decoration: none;
   transition: background-color 0.4s ease, color 0.3s ease, backdrop-filter 0s 0.4s, -webkit-backdrop-filter 0s 0.4s;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .about-page__choice + .about-page__choice::before {
   content: "";
@@ -4597,9 +4601,14 @@ img {
   background: rgba(0, 0, 0, 0.1);
   pointer-events: none;
 }
-.about-page__choice:focus-visible {
-  outline: 0.3rem solid #f95377;
-  outline-offset: -0.3rem;
+.about-page__choice {
+  outline: none;
+}
+@media (hover: hover) {
+  .about-page__choice:focus-visible {
+    outline: 0.3rem solid #f95377;
+    outline-offset: -0.3rem;
+  }
 }
 .about-page__choice-icon {
   display: grid;
@@ -4633,32 +4642,32 @@ img {
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
 }
-.about-page__choice:active, .about-page__choice:focus-visible {
+.about-page__choice.is-held {
   color: #fff;
 }
-.about-page__choice:active .about-page__choice-icon, .about-page__choice:focus-visible .about-page__choice-icon {
+.about-page__choice.is-held .about-page__choice-icon {
   background: #fff;
 }
-.about-page__choice:active .about-page__choice-icon img, .about-page__choice:focus-visible .about-page__choice-icon img {
+.about-page__choice.is-held .about-page__choice-icon img {
   filter: invert(1);
 }
-.about-page__choice:active, .about-page__choice:focus-visible {
+.about-page__choice.is-held {
   background: rgba(0, 0, 0, 0.1);
   -webkit-backdrop-filter: blur(calc(var(--u) * 30));
   backdrop-filter: blur(calc(var(--u) * 30));
   transition-delay: 0s;
 }
 @media (hover: hover) {
-  .about-page__choice:hover {
+  .about-page__choice:hover, .about-page__choice:active, .about-page__choice:focus-visible {
     color: #fff;
   }
-  .about-page__choice:hover .about-page__choice-icon {
+  .about-page__choice:hover .about-page__choice-icon, .about-page__choice:active .about-page__choice-icon, .about-page__choice:focus-visible .about-page__choice-icon {
     background: #fff;
   }
-  .about-page__choice:hover .about-page__choice-icon img {
+  .about-page__choice:hover .about-page__choice-icon img, .about-page__choice:active .about-page__choice-icon img, .about-page__choice:focus-visible .about-page__choice-icon img {
     filter: invert(1);
   }
-  .about-page__choice:hover {
+  .about-page__choice:hover, .about-page__choice:active, .about-page__choice:focus-visible {
     background: rgba(0, 0, 0, 0.1);
     -webkit-backdrop-filter: blur(calc(var(--u) * 30));
     backdrop-filter: blur(calc(var(--u) * 30));
@@ -4832,7 +4841,7 @@ img {
     top: auto;
   }
   .about-page__logo-img {
-    width: calc(var(--m) * 120);
+    width: calc(var(--m) * 160);
   }
 }
 @media (min-width: 1024px) {

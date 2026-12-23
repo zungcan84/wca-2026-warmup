@@ -455,6 +455,45 @@ const createStrings = (canvas) => {
   };
 };
 
+// Touch: the button looks hovered while the finger is on it, however long, and opens its target on release.
+// Browsers drop the click after a long press, so it is sent from here. Scrolling or sliding off the button cancels it.
+const holdButtons = (buttons) =>
+  buttons.forEach((btn) => {
+    let start = null;
+    const cancel = () => {
+      start = null;
+      btn.classList.remove("is-held");
+    };
+    btn.draggable = false;
+    btn.addEventListener(
+      "touchstart",
+      (e) => {
+        if (e.touches.length > 1) return cancel();
+        start = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        btn.classList.add("is-held");
+      },
+      { passive: true }
+    );
+    btn.addEventListener(
+      "touchmove",
+      (e) => {
+        const { clientX: x, clientY: y } = e.touches[0];
+        if (start && Math.hypot(x - start.x, y - start.y) > 14) cancel();
+      },
+      { passive: true }
+    );
+    btn.addEventListener("touchcancel", cancel);
+    btn.addEventListener("touchend", (e) => {
+      if (!start) return;
+      e.preventDefault(); // no second click from the browser
+      start = null;
+      btn.click();
+      setTimeout(cancel, 350); // stays on while the popup or the next page comes in
+    });
+    btn.addEventListener("contextmenu", (e) => start && e.preventDefault());
+    addEventListener("pageshow", cancel); // coming back with the browser's back button
+  });
+
 export const aboutPage = () => {
   const page = document.querySelector(".about-page");
   if (!page || page.dataset.ready === "true") return;
@@ -494,6 +533,8 @@ export const aboutPage = () => {
   });
   // a first, soft strum shows that they can be played
   if (!calm) setTimeout(() => harps.forEach((h) => h.strum(7, 90)), 900);
+
+  holdButtons(page.querySelectorAll(".about-page__choice"));
 
   // ── live artwork + W (same engine and motion as the home hero) ──
   aboutKv(page, harps);
@@ -2270,6 +2311,7 @@ const aboutKv = async (page, harps) => {
   let scaleBack = 1; // canvas px per artwork unit
   let bakeTimer = 0;
   let logoVisible = true;
+  let stale = false; // the canvases were resized and have not been drawn yet
 
   const layout = (first) => {
     const box = art.getBoundingClientRect();
@@ -2312,6 +2354,7 @@ const aboutKv = async (page, harps) => {
     const size = (sharp) => {
       back.resize(w, h, [0, 0, KW, KH], sharp ? sharpBack : back.ts);
       wing.resize(lw, lh, [0, 0, KW, KH], sharp ? sharpWing : wing.ts);
+      stale = true;
     };
     size(first);
     clearTimeout(bakeTimer);
@@ -2332,7 +2375,7 @@ const aboutKv = async (page, harps) => {
     }
   };
 
-  const draw = () => {
+  const draw = (resized) => {
     takeStrings();
     const look = {
       grade: [P.con, P.sat, P.bri, P.dep],
@@ -2374,7 +2417,7 @@ const aboutKv = async (page, harps) => {
     );
 
     // the W moves as many px as in the hero, although it is drawn smaller here (less on phones, where it is tiny)
-    if (!logoVisible) return;
+    if (!logoVisible && !resized) return;
     const W = logoCanvas.width;
     const H = logoCanvas.height;
     const k = W / (500 + 2 * W_ROOM) / W_UNIT;
@@ -2409,7 +2452,7 @@ const aboutKv = async (page, harps) => {
   const frame = (now) => {
     raf = requestAnimationFrame(frame);
     const ms = Math.min(100, now - last);
-    pace(now - last);
+    const gap = now - last;
     last = now;
     t = (t + ms / 1000 / P.T) % 1;
     if (par.free) {
@@ -2419,9 +2462,14 @@ const aboutKv = async (page, harps) => {
     const f = 1 - Math.exp((-Math.min(60, ms) / 1000) * 3.2);
     par.x += (par.tx - par.x) * f;
     par.y += (par.ty - par.y) * f;
-    // on phones the story covers the artwork completely once the first screen has gone
-    if (phone.matches && pageScrollY() > art.offsetHeight + 40) return;
-    draw();
+    // on phones the story covers the artwork completely once the first screen has gone; it only shows again through a
+    // held button. A resized canvas is empty, so it is always drawn once.
+    const hidden = phone.matches && pageScrollY() > art.offsetHeight + 40 && !page.querySelector(".is-held");
+    if (hidden && !stale) return;
+    if (!hidden) pace(gap);
+    const resized = stale;
+    stale = false;
+    draw(resized);
   };
   const sync = () => {
     const run = visible && !document.hidden && page.classList.contains("is-live");
@@ -2460,7 +2508,7 @@ const aboutKv = async (page, harps) => {
     motBack = makeMotion(back, P);
     motWing = makeMotion(wing, P);
     layout(true);
-    draw();
+    draw(true);
     page.classList.add("is-live");
     sync();
     new ResizeObserver(() => layout()).observe(art);
