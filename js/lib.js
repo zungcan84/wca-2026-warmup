@@ -241,7 +241,7 @@ const STRING_SETS = {
     bottom: 440,
     phone: { top: -129, bottom: 440 },
     strings: [
-      [84.36, [94.5]], [144.7, [-43.5]], [205.03, [114.9]], [263.51, [35.9]], [321.99, []], [380.47, [52.6]], [438.95, [360.7]]
+      [90, [94.5]], [177, [-43.5, 114.9]], [264, [35.9]], [351, [70]], [438, [360.7]]
     ]
   },
   6: {
@@ -2247,7 +2247,7 @@ export const heroKv = () => {
 
 
 /**
- * About artwork: the hero engine with its own data (skin/about/kv-about.json, laid out as in Figma 364:4564 and 366:8604).
+ * About artwork: the hero engine with its own data (skin/about/kv-about.json, laid out as in Figma 364:4564; the W is the hero's own).
  * Same motion as the hero: colours flow, loose shapes drift up the 18° axis, fireworks ripple; the pointer moves shapes by
  * depth and pulls the two wings of the W apart. Two canvases, because the text scrolls between artwork and W.
  * The static images stay underneath: they show while loading, without WebGL2 and with reduced motion. At t = 0 the live
@@ -2272,11 +2272,12 @@ const aboutKv = async (page, harps) => {
   // shapes that appear twice in the design: offset of the second one
   const TREE = [2 * TILE_W + 240 * U, 255 * U];
   const TWINS = { 3445: TREE, 3448: TREE, 3451: TREE, 3472: [-119 * U, -178.75 * U] };
-  // W: Figma box 500 × 450.5 px in artwork units, plus room around it for the wings to move
+  // W: the one of the home hero, in the 500 × 450.5 px box of Figma 366:8604, centred, with room for the wings to move
   const W_UNIT = 746.9 / 207.918;
-  const W_BOX = [2311.7 - 218.24 * W_UNIT, 655.8 - 0.617 * W_UNIT];
+  const W_BOX = [2441.1 - 250 * W_UNIT, 1463.4 - 225.25 * W_UNIT];
   const W_ROOM = 40; // px of the 500 px box on every side, same as in _about.scss
-  const WINGS = [["3371a", "wl", -0.6], ["3371b", "wr", 1]]; // id, layer prefix, how far it moves apart
+  const LEFT = ["3373", "3376", "3377", "3378"]; // layers of the left wing
+  const WINGS = [["3371a", true, -0.6], ["3371b", false, 1]]; // id, left wing?, how far it moves apart
 
   // pointer (0 = middle), as in the hero; touch screens drift slowly on their own
   const PAR = { amt: 0.44, amp: 21, bg: 0.07, w: 1.12, w2: 3 };
@@ -2303,7 +2304,7 @@ const aboutKv = async (page, harps) => {
   for (const type of ["pointerup", "pointercancel"])
     addEventListener(type, (e) => e.pointerType !== "mouse" && (par.free = true));
 
-  let back, wing, motBack, motWing, P;
+  let back, wing, motBack, motWing, P, logoLook;
   let tiles = [];
   let dpr = 1;
   let cap = 2;
@@ -2427,7 +2428,7 @@ const aboutKv = async (page, harps) => {
     WINGS.forEach(([id, , apart], i) => {
       const move = PAR.w + PAR.w2 * apart;
       wing.view = [W_BOX[0] - W_ROOM * W_UNIT - px * move, W_BOX[1] - W_ROOM * W_UNIT - py * move, W / k, H / k];
-      wing.render({ ...look, keep: i > 0, pick: (q) => q === id, motion: motWing(t) });
+      wing.render({ ...look, grade: logoLook, keep: i > 0, pick: (q) => q === id, motion: motWing(t) });
     });
   };
 
@@ -2485,22 +2486,22 @@ const aboutKv = async (page, harps) => {
   try {
     const res = await fetch(`${page.dataset.kvSrc}?v=${window.WCA_VERSION || ""}`);
     if (!res.ok) throw Error(`about-kv: ${res.status}`);
-    const { data, params } = await res.json();
+    const { data, logo, params } = await res.json();
     P = { ...params };
-    const only = (keep) => ({ ...data, root: { ...data.root, c: data.root.c.filter((n) => keep(n.id === "3371")) } });
+    logoLook = logo.look; // colour grade of the hero
     const blank = document.createElement("canvas");
-    back = new Engine(artCanvas, only((w) => !w), blank, false, { strings: true });
-    wing = new Engine(logoCanvas, only((w) => w), blank, false, { alpha: true });
+    back = new Engine(artCanvas, data, blank, false, { strings: true });
+    wing = new Engine(logoCanvas, logo, blank, false, { alpha: true });
     // small bleeds close the hairlines between neighbouring shapes (as in the hero)
     GROUPS.bg[1].forEach((id) => back.leaves[id] && (back.leaves[id].bleed = 2.5));
     for (const o of back.ops)
       if (o.k === "comp") o.list.forEach((q) => q.L.bb[3] > o.n.bb[3] - 8 && (q.L.bleed = 4));
     wing.ops = wing.ops.flatMap((o) =>
-      WINGS.map(([id, prefix]) => ({
+      WINGS.map(([id, left]) => ({
         ...o,
         n: { ...o.n, id },
         cache: undefined,
-        list: o.list.filter((q) => q.L.id.startsWith(prefix))
+        list: o.list.filter((q) => LEFT.includes(q.L.id) === left)
       }))
     );
     wing.ops.forEach((o) => o.list.forEach((q) => (q.L.bleed = 2)));
