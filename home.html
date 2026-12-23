@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "4de5c54350";
+      window.WCA_VERSION = "a710f8bd9b";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -61,8 +61,8 @@
       // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
       if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
     </script>
-    <link rel="stylesheet" href="css/main.css?v=4de5c54350" />
-    <script type="module" src="js/importHtml.js?v=4de5c54350"></script>
+    <link rel="stylesheet" href="css/main.css?v=a710f8bd9b" />
+    <script type="module" src="js/importHtml.js?v=a710f8bd9b"></script>
   </head>
 
   <body data-page="home">
@@ -314,9 +314,13 @@
             <ul class="article-list article-list--nominee">
               <div
                 data-html-module="assets/html-modules/warmup-nominee-item.html"
-                data-item-count="12"
+                data-item-count="24"
               ></div>
             </ul>
+            <!-- shows 12 more cards per click (lib.js nominationMore) -->
+            <div class="nomination-feed__more">
+              <button class="nomination-feed__more-btn" type="button">Xem thêm đề cử</button>
+            </div>
           </div>
         </div>
       </section>
@@ -494,9 +498,9 @@
       <div data-html-module="assets/html-modules/nominee-detail-popup.html"></div>
     </main>
 
-    <script src="js/jquery-4.0.0.slim.min.js?v=4de5c54350"></script>
-    <script src="js/swiper-bundle.min.js?v=4de5c54350"></script>
-    <script src="js/fancybox.umd.js?v=4de5c54350"></script>
-    <script type="module" src="js/init-dist.js?v=4de5c54350"></script>
+    <script src="js/jquery-4.0.0.slim.min.js?v=a710f8bd9b"></script>
+    <script src="js/swiper-bundle.min.js?v=a710f8bd9b"></script>
+    <script src="js/fancybox.umd.js?v=a710f8bd9b"></script>
+    <script type="module" src="js/init-dist.js?v=a710f8bd9b"></script>
   </body>
 </html>

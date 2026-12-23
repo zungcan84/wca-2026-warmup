@@ -676,6 +676,26 @@ export const nominationFilter = () => {
   if (current) requestAnimationFrame(() => activate(current));
 };
 
+// ── "Xem thêm đề cử": the next 12 cards per click; the button goes once all are shown ──
+export const nominationMore = () => {
+  const feed = document.querySelector(".nomination-feed");
+  const list = feed?.querySelector(".article-list--nominee");
+  const cards = list ? [...list.querySelectorAll(":scope > .article-item")] : [];
+  if (!cards.length || list.dataset.ready) return;
+  list.dataset.ready = "true";
+
+  const STEP = 12;
+  const more = feed.querySelector(".nomination-feed__more");
+  let shown = 0;
+  const show = () => {
+    shown += STEP;
+    cards.forEach((card, i) => card.classList.toggle("is-waiting", i >= shown));
+    more.hidden = shown >= cards.length;
+  };
+  more.querySelector("button").addEventListener("click", show);
+  show();
+};
+
 // ── Nomination cover (WebGL2 hero banner) ──
 // Mobile artboard, in the coordinates of the supplied portrait reference.
 // Each placement maps a landmark in the desktop artwork to its mobile position.

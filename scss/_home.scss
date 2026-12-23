@@ -870,7 +870,7 @@
   max-height: calc(100vh - 10rem);
   max-height: calc(100dvh - 10rem);
   box-sizing: border-box;
-  padding: 6rem 0 8.0291rem;
+  padding: calc(var(--f) * 6) 0 calc(var(--f) * 2.4);
   overflow-y: auto;
   overscroll-behavior: contain;
   background: #f8f8f8;
@@ -901,24 +901,26 @@
     scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
   }
 
+  // Figma 397:8152. --f is the design px × 10, shrunk on low screens so that all categories fit under the nav at once
+  // (84.5 = height of the whole list incl. the open description, in --f)
+  --f: min(1rem, (100vh - 10rem) / 84.5);
+  --f: min(1rem, (100dvh - 10rem) / 84.5);
+
   &__heading {
-    margin-bottom: 3.2rem;
-    padding: 0 5.0182rem 2.0073rem;
+    padding: 0 5.0182rem calc(var(--f) * 3.2);
     font-family: var(--font-title);
-    font-size: 4rem;
+    font-size: calc(var(--f) * 5);
     font-weight: 400;
-    line-height: 1;
+    line-height: 1.1;
     text-transform: uppercase;
+    white-space: nowrap;
   }
 
-  // Figma: each row is 50.18px tall; the active row is inverted and followed by its description
   &__link {
-    display: flex;
-    align-items: center;
-    min-height: 5.0182rem;
-    padding: 0 5.0182rem;
+    display: block;
+    padding: calc(var(--f) * 0.6) 5.0182rem;
     font-family: var(--font-title);
-    font-size: 1.8rem;
+    font-size: calc(var(--f) * 1.6);
     line-height: 1.32;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -931,7 +933,13 @@
     }
   }
 
+  // the active row is inverted and followed by its description
+  &__item.is-active {
+    padding: calc(var(--f) * 1) 0;
+  }
+
   &__item.is-active &__link {
+    padding-block: calc(var(--f) * 1);
     background: var(--color-wca-black);
     color: #fff;
   }
@@ -939,9 +947,9 @@
   // every item has a description, only the active one is shown
   &__desc {
     display: none;
-    padding: 1rem 5.0182rem 3rem;
+    padding: calc(var(--f) * 1) 5.0182rem;
     color: var(--color-ink-60);
-    font-size: 1.4rem;
+    font-size: calc(var(--f) * 1.4);
     line-height: 1.32;
     letter-spacing: -0.01em;
   }
@@ -952,20 +960,25 @@
 
   // Tablet: same 25 / 75 split, rem stays 10px so the panel gets tighter padding
   @media (max-width: 1199px) {
-    padding: 4rem 0;
+    // narrow column: names and descriptions wrap, so the list is taller in relation to its text
+    --f: min(1rem, (100vh - 10rem) / 80);
+    --f: min(1rem, (100dvh - 10rem) / 80);
+
+    padding: calc(var(--f) * 4) 0 calc(var(--f) * 2);
 
     &__heading {
-      padding: 0 2rem 2rem;
-      margin-bottom: 2rem;
-      font-size: 3.2rem;
+      padding: 0 2rem calc(var(--f) * 2);
+      font-size: min(var(--f) * 2.8, 2.5vw);
     }
 
     &__link {
-      padding: 0 2rem;
+      padding-inline: 2rem;
+      font-size: calc(var(--f) * 1.3);
     }
 
     &__desc {
-      padding: 1rem 2rem 2rem;
+      padding-inline: 2rem;
+      font-size: calc(var(--f) * 1.3);
     }
   }
 
@@ -985,6 +998,7 @@
       font-size: calc(var(--m) * 32);
       line-height: 1.1;
       letter-spacing: 0.01em;
+      white-space: normal;
     }
 
     &__heading-pre {
@@ -1012,7 +1026,14 @@
       flex: 0 0 auto;
     }
 
-    &__link {
+    &__item.is-active {
+      padding: 0;
+    }
+
+    &__link,
+    &__item.is-active &__link {
+      display: flex;
+      align-items: center;
       min-height: calc(var(--m) * 50.182);
       padding: 0 calc(var(--m) * 20.073);
       font-family: var(--font-body);
@@ -1045,6 +1066,71 @@
   @media (max-width: 767px) {
     padding: 0;
   }
+
+  // "Xem thêm đề cử" (Figma 397:8280)
+  &__more {
+    padding: 2.4rem 2.4rem 0 0;
+
+    &[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 1199px) {
+      padding-right: 2rem;
+    }
+
+    @media (max-width: 767px) {
+      padding: calc(var(--m) * 20);
+    }
+  }
+
+  &__more-btn {
+    display: block;
+    width: 100%;
+    height: 6rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: #e4e4e4;
+    color: #000;
+    font-family: var(--font-title);
+    font-size: 1.6rem;
+    line-height: 1.41;
+    text-align: center;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+    -webkit-tap-highlight-color: transparent;
+
+    @media (hover: hover) {
+      &:hover {
+        background: var(--color-wca-black);
+        color: #fff;
+      }
+    }
+
+    &:active {
+      background: var(--color-wca-black);
+      color: #fff;
+    }
+
+    &:focus-visible {
+      outline: 0.2rem solid var(--color-wca-black);
+      outline-offset: 0.3rem;
+    }
+
+    @media (max-width: 767px) {
+      height: calc(var(--m) * 60);
+      font-size: calc(var(--m) * 16);
+    }
+  }
+}
+// cards that wait for "Xem thêm đề cử"; before the script has run it is everything after the first 12
+.article-list--nominee > .is-waiting,
+.article-list--nominee:not([data-ready]) > .article-item:nth-child(n + 13) {
+  display: none;
 }
 // 4 cards per row (Figma 343.48px each, 8px dividers, 24px right gutter)
 .article-list--nominee {
