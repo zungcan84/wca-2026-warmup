@@ -865,8 +865,8 @@
 .nomination-filter {
   position: sticky;
   top: 10rem; // keeps content clear of the fixed .site-header (10rem)
-  flex: 0 0 25%;
-  width: 25%;
+  flex: 0 0 47.4rem;
+  width: 47.4rem;
   max-height: calc(100vh - 10rem);
   max-height: calc(100dvh - 10rem);
   box-sizing: border-box;
@@ -964,6 +964,8 @@
     --f: min(1rem, (100vh - 10rem) / 80);
     --f: min(1rem, (100dvh - 10rem) / 80);
 
+    flex-basis: 25%;
+    width: 25%;
     padding: calc(var(--f) * 4) 0 calc(var(--f) * 2);
 
     &__heading {
@@ -1055,11 +1057,15 @@
 .nomination-feed {
   flex: 1;
   min-width: 0;
-  // 18px white gap between the category zone (480px) and the grid, as in Figma (1920 − 480 − 1422)
-  padding: 6rem 0 0 1.8rem;
+  // Figma: 474px category zone, 24px white gap, 1422px grid; the gap above "Xem thêm đề cử" is the same 24px
+  --gap: 2.4rem;
+
+  padding: 6rem 0 0 var(--gap);
   background: #fff;
 
   @media (max-width: 1199px) {
+    --gap: 2rem;
+
     padding-top: 4rem;
   }
 
@@ -1069,14 +1075,10 @@
 
   // "Xem thêm đề cử" (Figma 397:8280)
   &__more {
-    padding: 2.4rem 2.4rem 0 0;
+    padding: var(--gap) var(--gap) 0 0;
 
     &[hidden] {
       display: none;
-    }
-
-    @media (max-width: 1199px) {
-      padding-right: 2rem;
     }
 
     @media (max-width: 767px) {
