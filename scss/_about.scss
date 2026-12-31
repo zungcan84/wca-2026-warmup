@@ -3,7 +3,7 @@
 // centred on desktop: every text block leaves the middle of the page free).
 // Desktop: two and a half screens = five rows of half a screen. Below 1024px: one column, the artwork docks under the nav and the text scrolls beneath it.
 .about-page {
-  --head: 10rem;
+  --head: var(--nav-h);
   --stage: calc(100vh - var(--head));
   --stage: calc(100dvh - var(--head));
   // 1 Figma px: follows the smaller of width (1920) and height (880), so nothing overflows on short or narrow screens
@@ -566,10 +566,6 @@
     @media (min-width: 1024px) {
       display: none;
     }
-  }
-
-  @media (max-width: 767px) {
-    --head: calc(var(--m) * 101);
   }
 }
 

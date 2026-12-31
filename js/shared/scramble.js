@@ -60,13 +60,15 @@ export const scramble = (list, { hold = 160, settle = 440, step = 45, done } = {
 };
 
 // ── on hover ──
-// what is hovered → its text (default: the element itself). In the menu only the social links have it, on purpose.
+// what is hovered → its text (default: the element itself). In the menu only the categories and the social links have it, on purpose.
 const HOVER = {
   ".wca-btn": ".wca-btn__label",
   ".about-page__choice": ".about-page__choice-label",
   ".hero-vote__more": "span",
   ".vote-grid__more": "",
   ".nomination-filter__link": "",
+  ".hero-vote__rank-link": "",
+  ".site-menu__sub-link": "",
   ".nomination-feed__more-btn": "",
   ".site-nominee__vote": "span",
   ".site-header__submit": ".site-header__submit-text",

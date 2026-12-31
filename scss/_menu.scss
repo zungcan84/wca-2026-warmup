@@ -1,3 +1,5 @@
+@use "mixins" as *;
+
 // ── Menu under the nav (Figma desktop 385:7148 · mobile 385:7848) ──
 // It lives inside .site-header, so it opens under the nav on every page. State: html.is-menu-open (js/shared/menu.js siteMenu).
 // Desktop: a white column of 3/12 of the page, socials at its foot. Phones: the whole screen under the nav.
@@ -196,7 +198,13 @@
     letter-spacing: 0.01em;
     text-transform: uppercase;
     text-decoration: none;
-    transition: color 0.25s ease;
+    transition: color 0.2s, background-color 0.2s;
+
+    // as every list of categories (.nomination-filter__link, .hero-vote__rank-link), with the text of js/shared/scramble.js
+    @include hover {
+      background: #e4e4e4;
+      color: #000;
+    }
   }
 
   &__social {
@@ -231,7 +239,6 @@
       opacity: 0.4;
     }
 
-    &__sub-link:hover,
     &__social-link:hover {
       color: #000;
     }
@@ -242,7 +249,6 @@
     opacity: 0.4;
   }
 
-  &__sub-link.is-held,
   &__social-link.is-held {
     color: #000;
   }

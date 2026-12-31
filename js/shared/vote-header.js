@@ -15,7 +15,7 @@ export const voteHeader = () => {
   timer.setAttribute("aria-label", "Thời gian còn lại của giai đoạn bình chọn");
   timer.querySelector(".site-header__countdown-label").innerHTML = "Giai đoạn bình chọn<br />sẽ đóng lại sau";
   timer.querySelector(".site-header__timer").dataset.deadline = VOTE_DEADLINE;
-  // not signed in: dark icon on grey (Figma 503:3920 / 503:3954)
+  // not signed in: dark icon (Figma 503:3920 / 503:3954)
   const user = `<button class="site-header__avatar" type="button" aria-label="Tài khoản"><img class="site-header__avatar-icon" src="skin/icon-user-dark.svg" width="20" height="20" alt="" /></button>`;
   const action = header.querySelector(".site-header__action");
   action.innerHTML = user;

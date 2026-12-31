@@ -11,8 +11,9 @@ $narrow: "(max-width: 767px), (max-width: 1199px) and (orientation: portrait)";
   @return max(calc(var(--u) * #{$px}), #{$min});
 }
 
-// ── nav of the voting stage on home and detail page: Figma 503:3920 (82 px) · phones 503:3954 (no countdown) ──
-:is([data-page="home"], [data-page="detail"])[data-stage="vote"] {
+// ── nav of the voting stage, on every page: Figma 503:3920 (82 px) · phones 503:3954 (no countdown) ──
+// The nominee page changes it further: _detail-nav.scss
+body[data-stage="vote"] {
   --nav-h: 8.2rem;
 
   @media (max-width: 767px) {
@@ -42,7 +43,8 @@ $narrow: "(max-width: 767px), (max-width: 1199px) and (orientation: portrait)";
   }
 }
 
-[data-page="home"][data-stage="vote"] {
+// body: the header has a data-stage of its own (js/shared/vote-header.js)
+body[data-stage="vote"]:not([data-page="detail"]) {
   // Figma 503:3920
   .site-header__countdown-label {
     color: rgba(0, 0, 0, 0.8);
@@ -596,8 +598,9 @@ $narrow: "(max-width: 767px), (max-width: 1199px) and (orientation: portrait)";
     white-space: nowrap;
     transition: color 0.2s, background-color 0.2s;
 
+    // as the list of categories further down the page (.nomination-filter__link)
     @include hover {
-      background: #f8f8f8;
+      background: #e4e4e4;
       color: #000;
     }
 
