@@ -141,6 +141,7 @@ export const heroVote = () => {
   let at = 0;
   let goal = 0;
   let runIn = 0;
+  let arrived = null; // called once the cards of a new list stand in their places
   let bend = 0;
   let bendSpeed = 0;
   let raf = 0;
@@ -214,6 +215,7 @@ export const heroVote = () => {
     let hovering = false;
     if (painter) cards.forEach((card) => (hovering = stepHover(card.hover, calm && card === hovered, sec) || hovering));
     draw();
+    if (arrived && runIn < 0.02) arrived = arrived();
     const busy = at !== goal || runIn || bend || now < moving || hovering;
     raf = busy && visible && !document.hidden ? requestAnimationFrame(frame) : 0;
   };
@@ -713,8 +715,8 @@ export const heroVote = () => {
       })
       .filter(({ seen, k }) => seen || (k >= i && k < i + 5 && places[k]))
       .reverse();
-    setTimeout(() => slider.release(), 600); // the banner has closed
     await fly(flights);
+    slider.release();
     ghosts.remove();
     finish();
     openViews();
@@ -815,7 +817,7 @@ export const heroVote = () => {
   runIn = opening && !still ? RUN_IN : 0;
   onScroll();
   draw();
-  if (opening) slider.hold(); // the texts slide in together with the cards
+  if (opening) slider.hold(); // the texts slide in after the cards
   loader.step("data");
   Promise.all(loadPhotos().slice(0, 5)).then(async () => {
     loader.step("art");
@@ -826,8 +828,8 @@ export const heroVote = () => {
       await loader.full;
       await new Promise((resolve) => setTimeout(resolve, 350));
       raf = 0;
+      arrived = () => void slider.release();
       wake();
-      slider.release();
       setTimeout(heroDone, 1300);
     } else heroDone();
   });
