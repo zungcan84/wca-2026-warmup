@@ -141,7 +141,8 @@ export const heroVote = () => {
   let at = 0;
   let goal = 0;
   let runIn = 0;
-  let arrived = null; // called once the cards of a new list stand in their places
+  let nearly = null; // called when the cards of a new list are about to reach their places …
+  let arrived = null; // … and once they stand there
   let bend = 0;
   let bendSpeed = 0;
   let raf = 0;
@@ -215,7 +216,8 @@ export const heroVote = () => {
     let hovering = false;
     if (painter) cards.forEach((card) => (hovering = stepHover(card.hover, calm && card === hovered, sec) || hovering));
     draw();
-    if (arrived && runIn < 0.035) arrived = arrived();
+    if (nearly && runIn < 0.25) nearly = nearly();
+    if (arrived && runIn < 0.02) arrived = arrived();
     const busy = at !== goal || runIn || bend || now < moving || hovering;
     raf = busy && visible && !document.hidden ? requestAnimationFrame(frame) : 0;
   };
@@ -715,8 +717,8 @@ export const heroVote = () => {
       })
       .filter(({ seen, k }) => seen || (k >= i && k < i + 5 && places[k]))
       .reverse();
+    setTimeout(() => slider.release(), FLY.time + Math.max(0, ...flights.map(({ order }) => order)) * FLY.gap - 300); // just before they land
     await fly(flights);
-    slider.release();
     ghosts.remove();
     finish();
     openViews();
@@ -817,7 +819,7 @@ export const heroVote = () => {
   runIn = opening && !still ? RUN_IN : 0;
   onScroll();
   draw();
-  if (opening) slider.hold(); // the texts slide in after the cards
+  if (opening) slider.hold(); // the texts come in with the last bit of the cards' way
   loader.step("data");
   Promise.all(loadPhotos().slice(0, 5)).then(async () => {
     loader.step("art");
@@ -828,10 +830,8 @@ export const heroVote = () => {
       await loader.full;
       await new Promise((resolve) => setTimeout(resolve, 350));
       raf = 0;
-      arrived = () => {
-        slider.release();
-        heroDone(); // the page can be scrolled from now on
-      };
+      nearly = () => void slider.release();
+      arrived = () => void heroDone(); // the page can be scrolled from now on
       wake();
     } else heroDone();
   });
