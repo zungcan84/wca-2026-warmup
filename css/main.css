@@ -5491,9 +5491,6 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
   align-items: center;
   gap: calc(var(--u) * 10);
 }
-.hero-vote .hero-vote__to-grid {
-  display: none;
-}
 .hero-vote .line,
 .hero-vote .line__in {
   display: block;
@@ -5732,12 +5729,6 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
   }
   .hero-vote__cta {
     margin-top: auto;
-  }
-  .hero-vote .hero-vote__detail {
-    display: none;
-  }
-  .hero-vote .hero-vote__to-grid {
-    display: inline-flex;
   }
 }
 

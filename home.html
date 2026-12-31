@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "55d4ea1ff4";
+      window.WCA_VERSION = "1552318160";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -61,8 +61,8 @@
       // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
       if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
     </script>
-    <link rel="stylesheet" href="css/main.css?v=55d4ea1ff4" />
-    <script type="module" src="js/importHtml.js?v=55d4ea1ff4"></script>
+    <link rel="stylesheet" href="css/main.css?v=1552318160" />
+    <script type="module" src="js/importHtml.js?v=1552318160"></script>
   </head>
 
   <body data-page="home" data-stage="vote">
@@ -152,11 +152,6 @@
                 <a class="wca-btn hero-vote__detail" href="detail.html">
                   <span class="wca-btn__icon"><img src="skin/cta-arrow-white.svg" width="24" height="24" alt="" /></span>
                   <span class="wca-btn__label">Xem chi tiết</span>
-                </a>
-                <!-- phones: instead of the one above; the photo opens the nominee -->
-                <a class="wca-btn hero-vote__to-grid" href="#tat-ca-de-cu" data-leave>
-                  <span class="wca-btn__icon"><img src="skin/cta-arrow-white.svg" width="24" height="24" alt="" /></span>
-                  <span class="wca-btn__label">Xem thêm đề cử</span>
                 </a>
                 <p class="hero-vote__vote-count">
                   <img src="skin/hero-vote/heart.svg" width="24" height="24" alt="Lượt bình chọn" /><span class="hero-vote__votes"></span>
@@ -595,10 +590,10 @@
       <div data-html-module="assets/html-modules/nominee-detail-popup.html"></div>
     </main>
 
-    <script src="js/loader.js?v=55d4ea1ff4"></script>
-    <script src="js/jquery-4.0.0.slim.min.js?v=55d4ea1ff4"></script>
-    <script src="js/swiper-bundle.min.js?v=55d4ea1ff4"></script>
-    <script src="js/fancybox.umd.js?v=55d4ea1ff4"></script>
-    <script type="module" src="js/init-dist.js?v=55d4ea1ff4"></script>
+    <script src="js/loader.js?v=1552318160"></script>
+    <script src="js/jquery-4.0.0.slim.min.js?v=1552318160"></script>
+    <script src="js/swiper-bundle.min.js?v=1552318160"></script>
+    <script src="js/fancybox.umd.js?v=1552318160"></script>
+    <script type="module" src="js/init-dist.js?v=1552318160"></script>
   </body>
 </html>

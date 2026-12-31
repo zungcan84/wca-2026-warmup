@@ -987,10 +987,6 @@ body[data-stage="vote"]:not([data-page="detail"]) {
     gap: calc(var(--u) * 10);
   }
 
-  .hero-vote__to-grid {
-    display: none;
-  }
-
   // windows of the sliding lines (js/home/hero-text.js); the extra room is for Vietnamese accents
   .line,
   .line__in {
@@ -1295,13 +1291,6 @@ body[data-stage="vote"]:not([data-page="detail"]) {
       margin-top: auto;
     }
 
-    .hero-vote__detail {
-      display: none;
-    }
-
-    .hero-vote__to-grid {
-      display: inline-flex;
-    }
   }
 }
 
