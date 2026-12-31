@@ -1,7 +1,7 @@
 /**
- * hero-text.js — Zone 3 of the voting hero: texts change line by line, sliding down (as on a24.raviklaassens.com),
- * and settle out of random characters on their way in (js/shared/scramble.js). The first time they are seen (opening of the page,
- * back from the grid) they rise from below instead, slower and fading in.
+ * hero-text.js — Zone 3 of the voting hero: name, description, button and votes come in line by line. They rise from below, fade in and
+ * settle out of random characters on the way (js/shared/scramble.js); the old ones leave upwards. The first time they are seen
+ * (opening of the page, back from the grid) all of it is slower.
  */
 import { scramble } from "../shared/scramble.js";
 
@@ -44,9 +44,12 @@ export const splitLines = (el, parts) => {
  */
 export const lineSlider = (root, numbers, render) => {
   const OUT = { duration: 200, gap: 18, easing: "cubic-bezier(0.55, 0, 0.8, 0.4)" };
-  const IN = { duration: 520, gap: 40, easing: "cubic-bezier(0.19, 1, 0.22, 1)" };
-  const RISE = { duration: 1100, gap: 110, easing: "cubic-bezier(0.2, 0.7, 0.2, 1)" };
+  const EASE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
+  const NEXT = { duration: 700, gap: 55, easing: EASE, text: { hold: 180, settle: 460, step: 40 } };
+  const FIRST = { duration: 1100, gap: 110, easing: EASE, text: { hold: 320, settle: 780, step: 45 } };
+  const HIDDEN = { transform: "translateY(102%)", opacity: 0 };
   let running = [];
+  let kind = null; // NEXT or FIRST while lines come in
   let leaving = false;
   let held = false;
 
@@ -59,57 +62,58 @@ export const lineSlider = (root, numbers, render) => {
     const mine = running;
     return Promise.all(mine.map((animation) => animation.finished)).then(() => mine === running, () => false);
   };
-
-  const settle = (gap, timing, also = []) => {
-    const texts = [...root.querySelectorAll(".line > .line__in")].filter((el) => !el.children.length);
-    scramble([...texts, ...also, numbers].map((el, i) => ({ el, to: el.textContent, delay: i * gap })), timing);
-  };
-  // the lines have arrived: they are plain text again
-  const end = async (done) => {
-    if (!(await done)) return;
+  const stop = () => {
     running.forEach((animation) => animation.cancel());
     running = [];
+    kind = null;
     root.classList.remove("is-sliding");
   };
 
-  const enter = () => {
-    render();
-    if (still()) return;
-    const done = slide(() => [{ transform: "translateY(-102%)" }, { transform: "none" }], IN);
+  // from = ms that have passed already: new line breaks in the middle of it do not start it again
+  const enter = async (how, from = 0) => {
+    const done = slide(() => [HIDDEN, { opacity: 1, offset: 0.6 }, { transform: "none", opacity: 1 }], how);
+    kind = how;
     if (held) running.forEach((animation) => animation.pause());
-    else settle(IN.gap, { hold: 130, settle: 330, step: 35 });
-    end(done);
+    else {
+      if (from) running.forEach((animation) => (animation.currentTime = from));
+      const texts = [...root.querySelectorAll(".line > .line__in")].filter((el) => !el.children.length);
+      const labels = how === FIRST ? [...root.querySelectorAll(".wca-btn__label")].filter((el) => el.offsetWidth) : [];
+      labels.forEach((el) => (el.dataset.text ||= el.textContent));
+      scramble([...texts, ...labels, numbers].map((el, i) => ({ el, to: el.dataset.text || el.textContent, delay: i * how.gap - from })), how.text);
+    }
+    if (await done) stop();
   };
 
   return {
     // hidden until release()
     hold() {
       held = true;
-      enter();
+      render();
+      if (!still()) enter(FIRST);
     },
     release() {
       if (!held) return;
       held = false;
-      if (still()) return;
-      end(slide(() => [{ transform: "translateY(102%)", opacity: 0 }, { opacity: 1, offset: 0.6 }, { transform: "none", opacity: 1 }], RISE));
-      settle(RISE.gap, { hold: 320, settle: 780, step: 45 }, [...root.querySelectorAll(".wca-btn__label")].filter((el) => el.offsetWidth));
+      if (!still()) enter(FIRST);
     },
     async change() {
-      if (still() || held) return enter();
-      if (leaving) return;
-      leaving = true;
-      await slide((line) => [{ transform: getComputedStyle(line).transform }, { transform: "translateY(102%)" }], OUT);
-      leaving = false;
-      enter();
+      if (!still() && !held) {
+        if (leaving) return;
+        leaving = true;
+        await slide((line) => [{ transform: getComputedStyle(line).transform, opacity: getComputedStyle(line).opacity }, { transform: "translateY(-102%)", opacity: 0 }], OUT);
+        leaving = false;
+      }
+      render();
+      if (!still()) enter(held ? FIRST : NEXT);
     },
-    // new width: lines have to be split again
+    // new width or fonts: lines have to be split again
     refresh() {
       if (leaving) return;
-      if (held) return enter();
-      running.forEach((animation) => animation.cancel());
-      running = [];
-      root.classList.remove("is-sliding");
+      const how = kind;
+      const from = how && !held ? running[0]?.currentTime || 0 : 0;
+      if (!how) stop();
       render();
+      if (how) enter(how, from);
     }
   };
 };

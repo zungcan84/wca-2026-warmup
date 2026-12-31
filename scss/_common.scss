@@ -17,6 +17,9 @@ body {
 }
 
 html {
+  // vw, and with it every size on the page, leaves out the room for the scrollbar. While the opening locks the scrolling it has to
+  // stay the same, otherwise everything jumps by 1% when the scrollbar comes back.
+  scrollbar-gutter: stable;
   font-size: calc(100vw / 192);
   -webkit-text-size-adjust: 100%;
 

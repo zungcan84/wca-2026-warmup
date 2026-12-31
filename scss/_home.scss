@@ -40,7 +40,6 @@
 
 .is-scroll-locked {
   overflow: hidden;
-  scrollbar-gutter: stable; // no sideways jump when the desktop scrollbar comes back
   overscroll-behavior: none;
 }
 

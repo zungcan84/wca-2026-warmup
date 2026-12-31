@@ -2473,6 +2473,7 @@ body {
 }
 
 html {
+  scrollbar-gutter: stable;
   font-size: 0.5208333333vw;
   -webkit-text-size-adjust: 100%;
 }
@@ -3118,7 +3119,6 @@ html:not(.is-frame-scroll) .home-layout {
 }
 .is-scroll-locked {
   overflow: hidden;
-  scrollbar-gutter: stable;
   overscroll-behavior: none;
 }
 
@@ -6645,10 +6645,6 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
 }
 .is-nav-in .about-page__theme > h2 {
   transition-delay: 0.3s !important;
-}
-
-html:has(.detail-page) {
-  scrollbar-gutter: stable;
 }
 
 .detail-page {

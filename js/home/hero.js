@@ -828,9 +828,11 @@ export const heroVote = () => {
       await loader.full;
       await new Promise((resolve) => setTimeout(resolve, 350));
       raf = 0;
-      arrived = () => void slider.release();
+      arrived = () => {
+        slider.release();
+        heroDone(); // the page can be scrolled from now on
+      };
       wake();
-      setTimeout(heroDone, 1300);
     } else heroDone();
   });
 };

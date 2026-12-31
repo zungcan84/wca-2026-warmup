@@ -2,11 +2,6 @@
 
 // ── Nominee detail page (detail.html) ── motion: js/detail/detail.js detailPage
 // --u = 1 px of the 1920 × 1010 design; it shrinks on low windows so that a scene always fits on one screen
-// vw must not change when the scrollbar comes back after the opening, otherwise all text jumps by 1%
-html:has(.detail-page) {
-  scrollbar-gutter: stable;
-}
-
 .detail-page {
   --u: min(100vw / 1920, 100vh / 930);
   --screen: 100vh;
