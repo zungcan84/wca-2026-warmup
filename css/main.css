@@ -5059,12 +5059,9 @@ html:not(.is-frame-scroll) .home-layout {
   height: calc(var(--u) * 20);
   overflow: visible;
   fill: none;
-  stroke: #323232;
+  stroke: #636363;
   stroke-width: 1.6;
   transition: opacity 0.25s;
-}
-.hero-vote__icon-fold {
-  stroke: #636363;
 }
 .hero-vote__unfold {
   display: none;

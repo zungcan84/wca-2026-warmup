@@ -476,13 +476,9 @@ $narrow: "(max-width: 767px), (max-width: 1199px) and (orientation: portrait)";
     height: calc(var(--u) * 20);
     overflow: visible;
     fill: none;
-    stroke: #323232;
+    stroke: #636363;
     stroke-width: 1.6;
     transition: opacity 0.25s;
-  }
-
-  &__icon-fold {
-    stroke: #636363;
   }
 
   // the whole strip that is left of a folded zone 1
@@ -499,7 +495,7 @@ $narrow: "(max-width: 767px), (max-width: 1199px) and (orientation: portrait)";
   }
 
   // Folding: everything in zone 1 slides out to the left together with its edge, and comes back the same way.
-  // Only the icon stops in the middle of the strip that is left, redrawn on the way as the one that opens zone 1 again.
+  // Only the icon stops in the middle of the strip that is left, turned round on the way.
   &__rank-inner {
     transition: transform var(--fold) var(--ease);
 
