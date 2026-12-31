@@ -45,8 +45,8 @@ export const splitLines = (el, parts) => {
 export const lineSlider = (root, numbers, render) => {
   const OUT = { duration: 200, gap: 18, easing: "cubic-bezier(0.55, 0, 0.8, 0.4)" };
   const EASE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
-  const NEXT = { duration: 700, gap: 55, easing: EASE, text: { hold: 180, settle: 460, step: 40 } };
-  const FIRST = { duration: 1100, gap: 110, easing: EASE, text: { hold: 320, settle: 780, step: 45 } };
+  const NEXT = { duration: 600, gap: 45, easing: EASE, text: { hold: 140, settle: 380, step: 40 } };
+  const FIRST = { duration: 800, gap: 70, easing: EASE, text: { hold: 220, settle: 540, step: 45 } };
   const HIDDEN = { transform: "translateY(102%)", opacity: 0 };
   let running = [];
   let kind = null; // NEXT or FIRST while lines come in

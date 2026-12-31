@@ -215,7 +215,7 @@ export const heroVote = () => {
     let hovering = false;
     if (painter) cards.forEach((card) => (hovering = stepHover(card.hover, calm && card === hovered, sec) || hovering));
     draw();
-    if (arrived && runIn < 0.02) arrived = arrived();
+    if (arrived && runIn < 0.035) arrived = arrived();
     const busy = at !== goal || runIn || bend || now < moving || hovering;
     raf = busy && visible && !document.hidden ? requestAnimationFrame(frame) : 0;
   };
