@@ -4,7 +4,7 @@
  * The bar above the list always names the category that the list has reached; this one shows its top 5, the ones below it only
  * their name. The list moves in steps: a turn of the wheel or a swipe brings the next category right under the bar and opens it, so
  * its nominees are always there from the first one on. Only a category that is longer than the view ("Xem thêm") scrolls freely.
- * Categories that have been passed stay open above the view.
+ * Categories that have been passed stay open above the view, but back at their top 5: "Xem thêm" lasts as long as one is in view.
  */
 import { scramble } from "../shared/scramble.js";
 
@@ -49,6 +49,7 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
     link.addEventListener("click", () => pick(category));
     title.append(link);
 
+    let shut = () => {}; // back to the top 5 at once
     const nominees = nomineesOf(category);
     const body = make("div", "hero-vote__rank-rows");
     body.append(makeRows(nominees.slice(0, TOP), 0, "hero-vote__top-rows"));
@@ -77,10 +78,17 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
         if (!on && list.scrollTop > el.offsetTop) list.scrollTo({ top: el.offsetTop, behavior: still.matches ? "auto" : "smooth" });
       });
       showAll(false);
+      shut = () => {
+        if (!rest.classList.contains("is-open")) return;
+        rest.style.transition = "none";
+        showAll(false);
+        rest.getBoundingClientRect(); // takes effect before the transition is back
+        rest.style.transition = "";
+      };
       body.append(rest, more);
     }
     el.append(title, body);
-    return { category, el, title, body };
+    return { category, el, title, body, shut };
   });
   const end = make("div", "hero-vote__rank-end"); // so that the last name can reach the bar as well
   list.replaceChildren(...sections.map(({ el }) => el), end);
@@ -104,6 +112,8 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
     const before = first || still.matches ? null : sections.map(({ el }) => el.getBoundingClientRect().top);
     const opened = i > now;
     const changed = i !== now;
+    const offset = list.scrollTop - sections[i].el.offsetTop;
+    if (changed) sections[now]?.shut();
     now = i;
     sections.forEach(({ el, title, body }, k) => {
       el.classList.toggle("is-open", k <= i);
@@ -111,7 +121,8 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
       body.inert = k > i;
     });
     fit();
-    if (jump) list.scrollTop = sections[i].el.offsetTop;
+    const place = sections[i].el.offsetTop + (jump ? 0 : offset); // the one above may have become shorter
+    if (Math.abs(list.scrollTop - place) > 1) list.scrollTop = place;
     if (before && list.offsetHeight) {
       const { top, bottom } = list.getBoundingClientRect();
       sections.forEach(({ el }, k) => {
