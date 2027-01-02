@@ -4897,7 +4897,19 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
     position: static;
     display: contents;
   }
-  .hero-vote__label, .hero-vote__more, .hero-vote__theme {
+  .hero-vote__label, .hero-vote__theme {
+    display: none;
+  }
+  .hero-vote__more {
+    right: calc(var(--u) * 8);
+    bottom: calc(var(--bar) + var(--u) * 8);
+    height: calc(var(--u) * 56);
+    padding: 0 calc(var(--u) * 12);
+    font-family: var(--font-title);
+    font-size: max(var(--u) * 14, 12px);
+    letter-spacing: 0.01em;
+  }
+  .hero-vote__more img {
     display: none;
   }
   .hero-vote__views {
