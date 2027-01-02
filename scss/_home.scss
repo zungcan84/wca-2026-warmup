@@ -605,12 +605,18 @@
     display: flex;
     flex: 1;
     gap: 1.6058rem;
-    min-height: 36.213rem;
+    min-height: 35.3rem;
     // the last lines are trimmed there so that the visible gaps are equal
     padding: 2.0073rem 5.0182rem 5rem;
     background: #fff;
     border: solid var(--color-line);
     border-width: 0 var(--bw-r) 0 var(--bw-l);
+  }
+
+  @media (min-width: 1200px) {
+    &__body {
+      background: #f8f8f8;
+    }
   }
 
   &__info {
@@ -644,7 +650,7 @@
     width: 1.6rem;
     height: 1.6rem;
     border-radius: 50%;
-    background: var(--color-line);
+    background: #9f9f9f;
   }
 
   &:not(.timeline-item--active) &__status {
@@ -822,20 +828,21 @@
 }
 
 // ── News ──
-// Figma: title column = 3/13 of the content width, 24px gap, then up to 4 cards right-aligned
+// Figma 1507:10418: title, then 4 cards that start where the timeline title and the voting grid do
 .news {
+  --u: min(100vw / 1920, 100vh / 860); // see .timeline__head
+
   display: flex;
-  gap: 2.4rem;
-  padding: 6rem 5.0182rem 5.0182rem;
+  padding: 18rem 5.0182rem 0;
   content-visibility: auto;
   contain-intrinsic-size: auto 50rem;
 
   &__title {
-    flex: 0 0 calc(100% * 3 / 13);
+    flex: 0 0 calc(var(--u) * 364 - 5.0182rem);
     font-family: var(--font-title);
-    font-size: 6rem;
+    font-size: 5rem;
     font-weight: 400;
-    line-height: 1;
+    line-height: 1.1;
     letter-spacing: 0.01em;
     text-transform: uppercase;
     text-box: trim-both cap alphabetic;
@@ -849,6 +856,7 @@
     &__title {
       flex-basis: auto;
       font-size: 4rem;
+      line-height: 1;
     }
   }
 
@@ -940,6 +948,12 @@
     line-height: 1;
     letter-spacing: 0.1563rem;
     white-space: nowrap;
+
+    @media (min-width: 1200px) {
+      [data-page="home"] & {
+        text-box: trim-both cap alphabetic;
+      }
+    }
   }
 
   &__bottom {

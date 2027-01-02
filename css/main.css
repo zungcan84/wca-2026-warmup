@@ -2846,6 +2846,7 @@ html:not(.is-frame-scroll) .home-layout {
     --text-h: 0px;
     --cat-size: 1.6058rem;
     --cat-ls: -0.01em;
+    --cat-color: var(--color-ink-60);
     --title-size: 2rem;
     --title-lh: 1.4;
     --title-ls: 0.03em;
@@ -3581,11 +3582,16 @@ html:not(.is-frame-scroll) .home-layout {
   display: flex;
   flex: 1;
   gap: 1.6058rem;
-  min-height: 36.213rem;
+  min-height: 35.3rem;
   padding: 2.0073rem 5.0182rem 5rem;
   background: #fff;
   border: solid var(--color-line);
   border-width: 0 var(--bw-r) 0 var(--bw-l);
+}
+@media (min-width: 1200px) {
+  .timeline-item__body {
+    background: #f8f8f8;
+  }
 }
 .timeline-item__info {
   display: flex;
@@ -3614,7 +3620,7 @@ html:not(.is-frame-scroll) .home-layout {
   width: 1.6rem;
   height: 1.6rem;
   border-radius: 50%;
-  background: var(--color-line);
+  background: #9f9f9f;
 }
 .timeline-item:not(.timeline-item--active) .timeline-item__status {
   color: var(--color-ink-60);
@@ -3761,18 +3767,18 @@ html:not(.is-frame-scroll) .home-layout {
   }
 }
 .news {
+  --u: min(100vw / 1920, 100vh / 860);
   display: flex;
-  gap: 2.4rem;
-  padding: 6rem 5.0182rem 5.0182rem;
+  padding: 18rem 5.0182rem 0;
   content-visibility: auto;
   contain-intrinsic-size: auto 50rem;
 }
 .news__title {
-  flex: 0 0 23.0769230769%;
+  flex: 0 0 calc(var(--u) * 364 - 5.0182rem);
   font-family: var(--font-title);
-  font-size: 6rem;
+  font-size: 5rem;
   font-weight: 400;
-  line-height: 1;
+  line-height: 1.1;
   letter-spacing: 0.01em;
   text-transform: uppercase;
   text-box: trim-both cap alphabetic;
@@ -3786,6 +3792,7 @@ html:not(.is-frame-scroll) .home-layout {
   .news__title {
     flex-basis: auto;
     font-size: 4rem;
+    line-height: 1;
   }
 }
 @media (max-width: 767px) {
@@ -3868,6 +3875,11 @@ html:not(.is-frame-scroll) .home-layout {
   line-height: 1;
   letter-spacing: 0.1563rem;
   white-space: nowrap;
+}
+@media (min-width: 1200px) {
+  [data-page=home] .site-footer__brand {
+    text-box: trim-both cap alphabetic;
+  }
 }
 .site-footer__bottom {
   display: flex;
