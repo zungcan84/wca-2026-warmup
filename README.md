@@ -105,7 +105,7 @@ Xem ở máy thì phải chạy qua một web server (ví dụ `npx serve`), m�
 - Bài viết: khung nền màu (`detail-article__hold`) phủ 70% màn hình thì chữ bắt đầu hiện, lúc trôi đi nội dung chạy nhanh hơn nền (`--ahead` trong scss); ảnh toàn màn hình (`detail-article__pop`) lớn dần từ nhỏ, cần ảnh ngang rộng ít nhất 2400px; khối ngay sau ảnh thêm class `detail-article__row--over`.
 - Nav ([Figma](https://www.figma.com/design/ldkeTgIeWGqC0IsuNbPup6/?node-id=1109-3536)): `scss/_detail-nav.scss`, tên đề cử, hạng mục, số bình chọn khai báo ở `data-nominee`, `data-category`, `data-votes` trên `<body>`. Chữ và logo lấy màu ngược của nền nhưng chỉ ra tông xám (`navInk` trong `js/detail/detail.js`), hai nút giữ màu đen.
 - Video là bản tạm (`assets/videos/detail-demo.mp4`), bản thật khổ 16:9.
-- Avatar trên nav là mẫu.
+- Mục "Báo chí viết về đề cử" là tin mẫu, chưa có link. Avatar trên nav cũng là mẫu.
 - Dùng cho đề cử khác: thay `hero.webp`, `hero-mob.webp` và chỉnh `--focus-x`, `--focus-y` (vị trí khuôn mặt) trong `detail.html`. Màu khối nền, trang mở đầu và các câu trích: `--accent` trên thẻ `<main>`.
 - "Đề cử khác cùng hạng mục": 4 thẻ lấy từ `js/shared/nominees.js` (`otherNominees` trong `js/detail/detail.js`, `scss/_detail-others.scss`), hạng mục và đề cử đang xem khai báo ở `data-category`, `data-nominee`.
 - Ảnh đầu tiên của bài viết (`field-wide.webp`) mở full màn hình rồi dồn sang trái nên cần ảnh ngang, tối thiểu 2400×1600.
