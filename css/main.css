@@ -5618,7 +5618,6 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
   background: #f8f8f8;
   color: #000;
   text-decoration: none;
-  transition: background-color 0.4s ease, color 0.3s ease, backdrop-filter 0s 0.4s, -webkit-backdrop-filter 0s 0.4s;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   -webkit-user-drag: none;
@@ -5641,13 +5640,11 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
   border-radius: 50%;
   background: #000;
   overflow: hidden;
-  transition: background-color 0.3s ease;
 }
 .about-page__choice-icon img {
   display: block;
   width: calc(var(--u) * 23.983);
   height: calc(var(--u) * 23.983);
-  transition: filter 0.3s ease;
 }
 .about-page__choice-icon img.fly {
   --fly: calc(var(--u) * 40);
@@ -5753,38 +5750,6 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
   bottom: var(--at);
   left: var(--at);
   border-width: 0 0 1px 1px;
-}
-.about-page__choice.is-held {
-  color: #fff;
-}
-.about-page__choice.is-held .about-page__choice-icon {
-  background: #fff;
-}
-.about-page__choice.is-held .about-page__choice-icon img {
-  filter: invert(1);
-}
-.about-page__choice.is-held {
-  background: rgba(0, 0, 0, 0.1);
-  -webkit-backdrop-filter: blur(calc(var(--u) * 30));
-  backdrop-filter: blur(calc(var(--u) * 30));
-  transition-delay: 0s;
-}
-@media (hover: hover) {
-  .about-page__choice:hover, .about-page__choice:active, .about-page__choice:focus-visible {
-    color: #fff;
-  }
-  .about-page__choice:hover .about-page__choice-icon, .about-page__choice:active .about-page__choice-icon, .about-page__choice:focus-visible .about-page__choice-icon {
-    background: #fff;
-  }
-  .about-page__choice:hover .about-page__choice-icon img, .about-page__choice:active .about-page__choice-icon img, .about-page__choice:focus-visible .about-page__choice-icon img {
-    filter: invert(1);
-  }
-  .about-page__choice:hover, .about-page__choice:active, .about-page__choice:focus-visible {
-    background: rgba(0, 0, 0, 0.1);
-    -webkit-backdrop-filter: blur(calc(var(--u) * 30));
-    backdrop-filter: blur(calc(var(--u) * 30));
-    transition-delay: 0s;
-  }
 }
 .about-page__logo {
   position: sticky;

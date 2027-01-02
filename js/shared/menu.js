@@ -11,8 +11,10 @@ export const scrollToTop = (top, behavior) =>
     behavior
   });
 // where the page has to scroll so that a section starts right under the nav
-export const sectionTop = (section) =>
-  section.getBoundingClientRect().top + pageScrollY() - (document.querySelector(".site-header")?.offsetHeight || 0);
+// (the header is loaded after the page; until it is there, the room that the page keeps for it says how high it will be)
+const navHeight = () =>
+  document.querySelector(".site-header")?.offsetHeight ?? (parseFloat(getComputedStyle(document.querySelector(".home-layout")).paddingTop) || 0);
+export const sectionTop = (section) => section.getBoundingClientRect().top + pageScrollY() - navHeight();
 
 export const LEAVE_HERO = "wca:leave-hero"; // the pinned hero of the home page (js/home/hero.js) lets go at once
 

@@ -245,14 +245,8 @@
     background: #f8f8f8;
     color: #000;
     text-decoration: none;
-    // the blur stays on until the panel is opaque again, so leaving never flashes the sharp artwork
-    transition:
-      background-color 0.4s ease,
-      color 0.3s ease,
-      backdrop-filter 0s 0.4s,
-      -webkit-backdrop-filter 0s 0.4s;
     -webkit-tap-highlight-color: transparent;
-    // holding the button shows its hover state (js/shared/hold.js), not the link preview / text selection
+    // holding the button plays its hover (arrow: js/shared/button.js, text: js/shared/scramble.js), not the link preview / text selection
     -webkit-touch-callout: none;
     -webkit-user-drag: none;
     -webkit-user-select: none;
@@ -278,13 +272,11 @@
     border-radius: 50%;
     background: #000;
     overflow: hidden;
-    transition: background-color 0.3s ease;
 
     img {
       display: block;
       width: calc(var(--u) * 23.983);
       height: calc(var(--u) * 23.983);
-      transition: filter 0.3s ease;
 
       &.fly {
         --fly: calc(var(--u) * 40);
@@ -405,39 +397,6 @@
       bottom: var(--at);
       left: var(--at);
       border-width: 0 0 1px 1px;
-    }
-  }
-
-  @mixin choice-on {
-    color: #fff;
-
-    .about-page__choice-icon {
-      background: #fff;
-
-      img {
-        filter: invert(1);
-      }
-    }
-  }
-
-  @mixin choice-glass {
-    @include choice-on;
-
-    background: rgba(0, 0, 0, 0.1);
-    -webkit-backdrop-filter: blur(calc(var(--u) * 30));
-    backdrop-filter: blur(calc(var(--u) * 30));
-    transition-delay: 0s;
-  }
-
-  &__choice.is-held {
-    @include choice-glass;
-  }
-
-  @media (hover: hover) {
-    &__choice:hover,
-    &__choice:active,
-    &__choice:focus-visible {
-      @include choice-glass;
     }
   }
 
