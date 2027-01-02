@@ -94,6 +94,12 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
     const done = Math.min(1, (now + within) / (sections.length - 1));
     thumb.style.transform = `translateY(${(done * (thumb.parentElement.offsetHeight - thumb.offsetHeight)).toFixed(1)}px)`;
   };
+  // empty room under the last name or nominee, for the way out of the section (--rest in _hero-vote.scss)
+  const drawRest = () => {
+    const { offsetTop, offsetHeight } = sections.at(-1).el;
+    const rest = Math.max(0, list.clientHeight - (offsetTop + offsetHeight - list.scrollTop));
+    area.parentElement.style.setProperty("--rest", `${rest}px`);
+  };
   const fit = () => {
     const { offsetHeight } = sections.at(-1).el;
     end.style.height = `${Math.max(0, list.clientHeight - offsetHeight)}px`;
@@ -132,6 +138,7 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
       else scramble([{ el: name, to }], { hold: 80, settle: 260, step: 35 });
     }
     drawThumb();
+    drawRest();
   };
 
   const look = () => {
@@ -142,6 +149,7 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
     while (reached() > now) open(now + 1);
     open(reached());
     drawThumb();
+    drawRest();
   };
   // Free scrolling has come to rest with the first nominees of a category cut off: back to its beginning
   let rest = 0;
@@ -219,10 +227,12 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
   }, { passive: false });
   ["touchend", "touchcancel"].forEach((type) => list.addEventListener(type, () => ((touching = false), (from = null), settle()), { passive: true }));
 
-  new ResizeObserver(() => {
+  const sizes = new ResizeObserver(() => {
     fit();
     drawThumb();
-  }).observe(list);
+    drawRest();
+  });
+  [list, ...sections.map(({ el }) => el)].forEach((el) => sizes.observe(el));
   open(0);
 
   return {

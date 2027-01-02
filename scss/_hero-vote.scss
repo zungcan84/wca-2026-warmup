@@ -227,6 +227,7 @@ body[data-stage="vote"]:not([data-page="detail"]) {
     position: absolute;
     inset: 0 auto 0 0;
     z-index: 6;
+    overflow: clip; // see margin-bottom below
     pointer-events: none;
   }
 
@@ -234,6 +235,13 @@ body[data-stage="vote"]:not([data-page="detail"]) {
     position: sticky;
     top: var(--nav-h);
     height: var(--screen);
+    // What the list leaves empty at the bottom may hang out of the section: so zone 1 only scrolls away once the end of the grid
+    // has come up to the last name or nominee in it. --rest: js/home/ranking.js
+    margin-bottom: calc(var(--rest, 0px) * -1);
+
+    .is-folded & {
+      margin-bottom: calc(var(--rank-row) - var(--screen));
+    }
 
     > * {
       pointer-events: auto;
@@ -1077,12 +1085,14 @@ body[data-stage="vote"]:not([data-page="detail"]) {
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
+      overflow: visible;
     }
 
     &__side-in {
       top: auto;
       bottom: 0;
       height: auto;
+      margin-bottom: 0;
       opacity: 0.999; // not quite solid: Chrome cuts the canvas below it off at the bottom by as much as solid bars cover at the top
     }
 
