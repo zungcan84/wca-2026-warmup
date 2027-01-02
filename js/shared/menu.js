@@ -36,7 +36,6 @@ export const siteMenu = () => {
     toggle.setAttribute("aria-expanded", on);
   };
   const open = (on) => {
-    if (on) window.Fancybox?.close(); // the mobile detail popup lies over the page, under the nav
     root.classList.toggle("is-menu-open", on);
     button.setAttribute("aria-expanded", on);
     button.setAttribute("aria-label", on ? "Đóng menu" : "Mở menu");
@@ -50,7 +49,6 @@ export const siteMenu = () => {
     open(false);
     button.focus();
   });
-  header.querySelector(".site-header__submit")?.addEventListener("click", () => open(false));
   addEventListener("pageshow", (e) => e.persisted && open(false));
 
   menu.addEventListener("click", (e) => {

@@ -32,11 +32,11 @@
     <div
       class="site-header__countdown"
       role="timer"
-      aria-label="Thời gian còn lại của giai đoạn nhận đề cử"
+      aria-label="Thời gian còn lại của giai đoạn bình chọn"
     >
-      <p class="site-header__countdown-label">Giai đoạn nhận đề cử<br />sẽ đóng lại sau</p>
-      <!-- data-deadline: when the nomination stage closes (Vietnam time) -->
-      <div class="site-header__timer" data-deadline="2027-01-04T23:59:59+07:00">
+      <p class="site-header__countdown-label">Giai đoạn bình chọn<br />sẽ đóng lại sau</p>
+      <!-- data-deadline: end of the voting stage in the timeline (Vietnam time), js/shared/countdown.js -->
+      <div class="site-header__timer" data-deadline="2027-01-22T23:59:59+07:00">
         <p class="site-header__timer-item">
           <b class="site-header__timer-num" data-countdown="days">01</b
           ><span class="site-header__timer-unit">Ngày</span>
@@ -56,34 +56,10 @@
       </div>
     </div>
 
+    <!-- not signed in: dark icon (Figma 503:3920 / 503:3954) -->
     <div class="site-header__action">
-      <div class="site-header__pill">
-        <div class="site-header__count">
-          <p class="site-header__count-num">10</p>
-          <p class="site-header__count-label">
-            <i class="site-header__count-dot" aria-hidden="true"></i>
-            <span>Lượt đề cử</span>
-          </p>
-        </div>
-        <a
-          class="site-header__submit"
-          data-fancybox
-          data-src="#submit-popup"
-          href="javascript:;"
-          title="Gửi đề cử"
-          ><span class="site-header__submit-text">Gửi đề cử</span></a
-        >
-      </div>
+      <button class="site-header__avatar" type="button" aria-label="Tài khoản"><img class="site-header__avatar-icon" src="skin/icon-user-dark.svg" width="20" height="20" alt="" /></button>
     </div>
-  </div>
-
-  <!-- Mobile only: nomination counter bar under the nav -->
-  <div class="site-header__stats">
-    <p class="site-header__stats-label">
-      <i class="site-header__count-dot" aria-hidden="true"></i>
-      <span>Số lượt đề cử gửi về WCA 2026</span>
-    </p>
-    <p class="site-header__stats-value"><b class="site-header__stats-num">111</b> <span>Lượt</span></p>
   </div>
 
   <!-- Menu (Figma 385:7148 desktop / 385:7848 mobile), opened by the hamburger; behaviour in js/shared/menu.js siteMenu -->
@@ -150,4 +126,3 @@
     </div>
   </div>
 </header>
-<!-- <template></body></template> -->

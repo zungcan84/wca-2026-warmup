@@ -755,16 +755,15 @@
 
 // phones: nav "device=mob, round=bình chọn" (Figma 503:3954) without its countdown row (left out on request)
 @media (max-width: 767px) {
-  [data-page="detail"][data-stage="vote"] .site-header {
+  body[data-page="detail"] .site-header {
     height: var(--nav-h);
 
-    &__countdown,
-    &__stats {
+    &__countdown {
       display: none;
     }
   }
 
-  [data-page="detail"][data-stage="vote"] .site-menu {
+  body[data-page="detail"] .site-menu {
     height: calc(100vh - var(--nav-h) + 2px);
     height: calc(100dvh - var(--nav-h) + 2px);
   }

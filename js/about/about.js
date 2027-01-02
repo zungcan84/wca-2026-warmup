@@ -3,7 +3,8 @@
  */
 
 import { HERO_DONE, heroDone, introStep, loader } from "../shared/intro-state.js";
-import { HERO_KV, LIT_RANK } from "../shared/kv-engine.js";
+import { KV_DATA } from "./kv-data.js";
+import { HERO_KV, LIT_RANK } from "./kv-engine.js";
 import { nextFrame, pageScrollY } from "../shared/util.js";
 
 // ── About page ──
@@ -253,7 +254,7 @@ export const aboutPage = () => {
   relayout();
 
   let from = null;
-  const covered = (target) => target.closest?.(".about-page__panel, .about-page__choice, .about-page__end, .site-header, .fancybox__dialog");
+  const covered = (target) => target.closest?.(".about-page__panel, .about-page__choice, .about-page__end, .site-header");
   addEventListener(
     "pointermove",
     (e) => {
@@ -285,7 +286,7 @@ export const aboutPage = () => {
 };
 
 /**
- * About artwork: the hero engine with its own data (skin/about/kv-about.json, laid out as in Figma 364:4564; the W is the hero's own).
+ * About artwork: the hero engine with its own data (kv-data.js, laid out as in Figma 364:4564; the W is the hero's own).
  * Same motion as the hero: colours flow, loose shapes drift up the 18° axis, fireworks ripple; the pointer moves shapes by
  * depth and pulls the two wings of the W apart. Two canvases, because the text scrolls between artwork and W.
  * The static images stay underneath: they show while loading, without WebGL2 and with reduced motion. At t = 0 the live
@@ -540,9 +541,7 @@ const aboutKv = async (page, harps) => {
   };
 
   try {
-    const res = await fetch(`${page.dataset.kvSrc}?v=${window.WCA_VERSION || ""}`);
-    if (!res.ok) throw Error(`about-kv: ${res.status}`);
-    const { data, logo, params } = await res.json();
+    const { data, logo, params } = KV_DATA;
     loader.step("data");
     P = { ...params };
     logoLook = logo.look; // colour grade of the hero

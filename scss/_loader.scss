@@ -1,6 +1,6 @@
 // ── Preloader (Figma 397:8403) ── see js/loader.js
 :root {
-  --string: 0.6rem; // thickness of the string = the line from which the first screen opens (_home.scss, _about.scss)
+  --string: 0.6rem; // thickness of the string = the line from which the first screen opens (_opening.scss, _about.scss)
 
   @media (max-width: 767px) {
     --string: calc(var(--m) * 4);

@@ -1,0 +1,86 @@
+@use "mixins" as *;
+
+// ── buttons of the home page ── Figma 1294:20736: black circle, plain text next to it (white on dark grounds, --light).
+// --solid: text in a pill, on the two banners (_promo.scss)
+:is(body[data-page="home"], body[data-page="list"]) .wca-btn:not(.wca-btn--solid) {
+  --u: min(100vw / 1920, 100vh / 860);
+  --btn-h: max(var(--u) * 32, 26px);
+  --btn-gap: 0px;
+  --btn-bg: #191919;
+  --btn-fg: #000;
+
+  font-size: text(14, 12px);
+  letter-spacing: 0.01em;
+
+  @media #{$narrow} {
+    --u: min(100vw / 402, 100svh / 720);
+    --btn-h: calc(var(--u) * 32);
+  }
+
+  .wca-btn__icon img {
+    width: calc(var(--btn-h) * 0.625);
+    height: calc(var(--btn-h) * 0.625);
+  }
+
+  .wca-btn__label {
+    flex: none;
+    padding: 0 calc(var(--u) * 10);
+    border-radius: 0;
+    background: none;
+  }
+
+  &.wca-btn--light {
+    --btn-bg: #fff;
+    --btn-fg: #fff;
+  }
+}
+
+// "Bình chọn" on the nominee page: round icon inside a grey pill
+.wca-btn--pill {
+  --u: min(100vw / 1920, 100vh / 860);
+  --btn-h: calc(var(--u) * 40);
+
+  border-radius: 99px;
+  background: #f8f8f8;
+  font-size: text(16, 12px);
+  letter-spacing: 0.02em;
+
+  @media #{$narrow} {
+    --u: min(100vw / 402, 100svh / 720);
+    --btn-h: calc(var(--u) * 44);
+  }
+
+  .wca-btn__icon {
+    top: 10%;
+    left: calc(var(--btn-h) * 0.1);
+    width: 80%;
+    width: calc(var(--btn-h) * 0.8);
+    height: 80%;
+    background: var(--color-wca-black);
+
+    img {
+      width: calc(var(--btn-h) * 0.5);
+      height: calc(var(--btn-h) * 0.5);
+    }
+  }
+
+  .wca-btn__label {
+    margin-left: calc(var(--btn-h) * 1.145);
+    padding: 0 calc(var(--u) * 20) 0 0;
+    background: none;
+    color: #000;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-vote *,
+  .hero-vote *::before {
+    animation: none !important;
+    transition-duration: 0.01s !important;
+  }
+
+  // changes at once: the script measures right after it
+  .hero-vote__track {
+    transition: none !important;
+  }
+}

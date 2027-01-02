@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <script>
-      // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "4cd959e6cc";
+      // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run build`)
+      window.WCA_VERSION = "df06202191";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -61,11 +61,11 @@
       // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
       if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
     </script>
-    <link rel="stylesheet" href="css/main.css?v=4cd959e6cc" />
-    <script type="module" src="js/importHtml.js?v=4cd959e6cc"></script>
+    <link rel="stylesheet" href="css/main.css?v=df06202191" />
+    <script type="module" src="js/importHtml.js?v=df06202191"></script>
   </head>
 
-  <body data-page="list" data-stage="vote">
+  <body data-page="list">
     <!-- PAGE TYPE: LIST OF ALL NOMINEES -->
 
     <!-- Preloader: Figma 397:8403 (js/loader.js, scss/_loader.scss) -->
@@ -82,7 +82,7 @@
     <main class="home-layout wca2026-main">
       <div data-html-module="assets/html-modules/header.html"></div>
       <!-- INSERT HTML HERE -->
-      <!-- All categories with all nominees: Figma 1518:11394 (js/list/list.js, grid and ranking from js/home/, scss/_hero-vote.scss) -->
+      <!-- All categories with all nominees: Figma 1518:11394 (js/list/list.js, grid and ranking from js/shared/, scss/_hero-vote.scss, _vote-grid.scss) -->
       <section class="hero-vote" aria-label="Danh sách đề cử WeChoice Awards 2026">
         <h1 class="sr-only">Tất cả hạng mục và đề cử WeChoice Awards 2026</h1>
         <!-- stays on the left (phones: at the bottom) next to the grid -->
@@ -97,7 +97,7 @@
                 <div class="hero-vote__rank-head">
                   <button class="hero-vote__rank-now" type="button"></button>
                   <button class="hero-vote__icon-btn hero-vote__fold-btn" type="button" aria-expanded="true" aria-controls="hero-rank">
-                    <!-- drawn by js/home/fold-icon.js -->
+                    <!-- drawn by js/shared/ranking.js -->
                     <svg class="hero-vote__fold-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"></svg>
                   </button>
                 </div>
@@ -115,13 +115,9 @@
       </section>
 
       <div data-html-module="assets/html-modules/footer.html"></div>
-      <div data-html-module="assets/html-modules/submit-popup.html"></div>
     </main>
 
-    <script src="js/loader.js?v=4cd959e6cc"></script>
-    <script src="js/jquery-4.0.0.slim.min.js?v=4cd959e6cc"></script>
-    <script src="js/swiper-bundle.min.js?v=4cd959e6cc"></script>
-    <script src="js/fancybox.umd.js?v=4cd959e6cc"></script>
-    <script type="module" src="js/init-dist.js?v=4cd959e6cc"></script>
+    <script src="js/loader.js?v=df06202191"></script>
+    <script type="module" src="js/init-dist.js?v=df06202191"></script>
   </body>
 </html>

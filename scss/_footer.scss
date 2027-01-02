@@ -1,0 +1,127 @@
+@use "mixins" as *;
+
+// ── Footer ──
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 12rem 5rem 2rem;
+  content-visibility: auto;
+
+  // as far below the news as the news are below the timeline
+  @media (min-width: 1200px) {
+    [data-page="home"] &, [data-page="list"] & {
+      padding-top: 18rem;
+    }
+  }
+
+  contain-intrinsic-size: auto 28.6rem;
+
+  &__brand {
+    font-family: var(--font-title);
+    font-size: 15.63rem;
+    line-height: 1;
+    letter-spacing: 0.1563rem;
+    white-space: nowrap;
+
+    @media (min-width: 1200px) {
+      [data-page="home"] &, [data-page="list"] & {
+        text-box: trim-both cap alphabetic;
+      }
+    }
+  }
+
+  &__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--color-ink-50);
+    font-size: 1.4rem;
+    line-height: 1.2;
+    letter-spacing: -0.084rem;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  &__social {
+    display: flex;
+    align-items: center;
+    gap: 4.6rem;
+  }
+
+  &__social-list {
+    display: flex;
+    gap: 2rem;
+    font-family: var(--font-title);
+    letter-spacing: 0.056rem;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 1199px) {
+    padding: 6rem 2rem 2rem;
+
+    &__brand {
+      font-size: 8.4vw;
+    }
+
+    &__bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1.2rem;
+      white-space: normal;
+    }
+
+    &__social {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+  }
+
+  // Figma mobile (303:5979, 402px): 2-line brand, then social row, copyright, privacy link (all scaled by --m)
+  @media (max-width: 767px) {
+    gap: calc(var(--m) * 20);
+    padding: calc(var(--m) * 100) calc(var(--m) * 20) calc(var(--m) * 20);
+    contain-intrinsic-size: auto 40.6rem;
+
+    &__brand {
+      font-size: calc(var(--m) * 57);
+      line-height: 0.9;
+      letter-spacing: -0.01em;
+      white-space: normal;
+      text-box: trim-both cap alphabetic;
+    }
+
+    &__bottom {
+      gap: calc(var(--m) * 20);
+      width: 100%;
+      font-size: calc(var(--m) * 12);
+      line-height: 1.35;
+      letter-spacing: -0.08em;
+    }
+
+    // order: social row → copyright → privacy link (DOM order is copyright, link, social)
+    &__social {
+      order: -1;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0;
+      width: 100%;
+    }
+
+    &__social-list {
+      gap: calc(var(--m) * 10);
+      letter-spacing: 0.04em;
+    }
+
+    &__copy .u-br-mob {
+      display: none;
+    }
+
+    // copyright + privacy link sit 6px apart
+    &__link {
+      margin-top: calc(var(--m) * -14);
+    }
+  }
+}

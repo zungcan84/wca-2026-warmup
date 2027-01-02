@@ -1,0 +1,377 @@
+@use "mixins" as *;
+
+// ── Header ──
+// Figma desk 1920 × 100 (two equal zones) · mob 402 × 101
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  height: var(--nav-h);
+  border-bottom: 0.1rem solid rgba(0, 0, 0, 0.1);
+  // 99.6%, not solid: a fully opaque bar over the WebGL banner makes Chrome mis-clip the canvas (black band at its bottom)
+  background: rgba(255, 255, 255, 0.996);
+
+  // Zone 1 — white, hamburger + logo
+  &__start {
+    display: flex;
+    flex: 0 0 50%;
+    align-items: center;
+    gap: 2rem;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 2rem 2.4rem;
+  }
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  &__logo-img {
+    display: block;
+    height: 4rem;
+    width: auto;
+    max-width: 100%;
+
+    &--mob {
+      display: none;
+    }
+  }
+
+  // Zone 2 — grey, countdown + nomination pill (always equal width to zone 1)
+  &__right {
+    display: flex;
+    flex: 0 0 50%;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    min-width: 0;
+    background: #f8f8f8;
+  }
+
+  &__countdown {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 4rem;
+    min-width: 0;
+    height: 100%;
+    padding: 2rem 2.4rem;
+  }
+
+  &__countdown-label {
+    font-family: var(--font-title);
+    font-size: 1.4rem;
+    line-height: 1.3;
+    color: rgba(0, 0, 0, 0.6);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  &__timer {
+    display: flex;
+    align-items: center;
+    min-width: 19rem;
+    height: 100%;
+  }
+
+  &__timer-item {
+    display: flex;
+    flex: 0 0 5.7rem;
+    flex-direction: column;
+    gap: 0.45rem;
+    justify-content: center;
+    height: 100%;
+    padding: 0 1rem;
+    line-height: 1;
+  }
+
+  &__timer-num {
+    font-family: var(--font-title);
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    color: var(--color-wca-black);
+  }
+
+  &__timer-unit {
+    font-size: 1.4rem;
+    letter-spacing: -0.02em;
+    color: rgba(25, 25, 25, 0.4);
+    text-transform: uppercase;
+  }
+
+  &__action {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 2rem 2.4rem;
+  }
+
+  // Hamburger (Figma 385:6723 / 340:7229): three bars that turn into an X while the menu is open
+  &__menu-btn {
+    --bar: 0.25rem;
+    --pitch: 0.625rem;
+
+    position: relative;
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #000;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    // larger target than the icon
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 -1.2rem;
+    }
+
+    &:focus-visible {
+      outline: 0.2rem solid var(--color-wca-black);
+      outline-offset: 0.6rem;
+      border-radius: 0.4rem;
+    }
+  }
+
+  &__menu-icon i {
+    position: absolute;
+    top: calc(50% - var(--bar) / 2);
+    left: 0;
+    width: 100%;
+    height: var(--bar);
+    background: currentColor;
+    transition:
+      transform 0.35s cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 0.2s ease;
+
+    &:nth-child(1) {
+      transform: translateY(calc(-1 * var(--pitch)));
+    }
+
+    &:nth-child(3) {
+      transform: translateY(var(--pitch));
+    }
+  }
+
+  .is-menu-open &__menu-icon i {
+    &:nth-child(1) {
+      transform: rotate(45deg);
+    }
+
+    &:nth-child(2) {
+      opacity: 0;
+    }
+
+    &:nth-child(3) {
+      transform: rotate(-45deg);
+    }
+  }
+
+  // Tablet: not enough room for the countdown → drop it, zone 2 hugs its content
+  @media (max-width: 1199px) {
+    &__start {
+      flex: 1 1 auto;
+    }
+
+    &__right {
+      flex: 0 0 auto;
+    }
+
+    &__countdown {
+      display: none;
+    }
+  }
+
+  // Mobile 402 × 101 (Figma 340:7246): 70px row (logo + red CTA), then a 31px grey counter bar. Every size is a
+  // multiple of --m (1 Figma px), so the proportions stay identical at any phone width.
+  @media (max-width: 767px) {
+    flex-wrap: wrap;
+    height: var(--nav-h);
+    border-bottom: 0;
+
+    &__start {
+      flex: 1 1 auto;
+      gap: calc(var(--m) * 20);
+      height: calc(var(--m) * 70);
+      padding: 0 0 0 calc(var(--m) * 20);
+    }
+
+    &__logo-img {
+      &--desk {
+        display: none;
+      }
+
+      &--mob {
+        display: block;
+        width: calc(var(--m) * 159.386);
+        height: calc(var(--m) * 26);
+        max-width: none;
+      }
+    }
+
+    &__right {
+      flex: 0 0 auto;
+      height: calc(var(--m) * 70);
+      background: none;
+    }
+
+    &__action {
+      align-self: stretch;
+      padding: calc(var(--m) * 10) calc(var(--m) * 20) calc(var(--m) * 10) 0;
+    }
+
+    &__menu-btn {
+      --bar: calc(var(--m) * 2.15);
+      --pitch: calc(var(--m) * 5.35);
+
+      width: calc(var(--m) * 20);
+      height: calc(var(--m) * 50);
+
+      &::before {
+        inset: 0 calc(var(--m) * -14);
+      }
+    }
+  }
+}
+
+// ── nav of the voting stage, on every page: Figma 503:3920 (82 px) · phones 503:3954 (no countdown) ──
+// The nominee page changes it further: _detail-nav.scss
+body[data-page] {
+  --nav-h: 8.2rem;
+
+  @media (max-width: 767px) {
+    --nav-h: calc(var(--m) * 71);
+  }
+
+  @media (min-width: 768px) {
+    .site-header__start {
+      padding-block: 1.6rem;
+    }
+
+    .site-header__logo-img {
+      height: 2.6rem;
+    }
+
+    .site-header__countdown {
+      padding: 1.6rem 5rem;
+    }
+
+    .site-header__countdown-label {
+      font-size: 1.4rem;
+    }
+
+    .site-header__action {
+      padding-block: 1.6rem;
+    }
+  }
+}
+
+body[data-page]:not([data-page="detail"]) {
+  // Figma 503:3920
+  .site-header__countdown-label {
+    color: rgba(0, 0, 0, 0.8);
+    font-family: var(--font-body);
+    letter-spacing: -0.06em;
+  }
+
+  .site-header__timer-num {
+    font-size: 1.8rem;
+  }
+
+  .site-header__timer-unit {
+    font-size: 1.2rem;
+  }
+
+  // not signed in: only the dark user icon
+  .site-header__avatar {
+    display: grid;
+    place-items: center;
+    width: 5rem;
+    height: 5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    transition: background-color 0.25s;
+
+    .site-header__avatar-icon {
+      display: block;
+      width: 48%;
+      height: 48%;
+      transition: filter 0.25s;
+    }
+  }
+
+  // one low white row: menu, logo, user icon in squares of 50 (Figma 503:3954)
+  @media (max-width: 767px) {
+    --nav-h: calc(var(--m) * 50);
+
+    .site-header {
+      background: rgba(255, 255, 255, 0.996);
+    }
+
+    .site-header__logo-img--mob {
+      width: calc(var(--m) * 134.865);
+      height: calc(var(--m) * 22);
+    }
+
+    .site-header__start,
+    .site-header__right {
+      height: 100%;
+    }
+
+    .site-header__start {
+      gap: calc(var(--m) * 15);
+      padding-left: calc(var(--m) * 16);
+    }
+
+    .site-header__action {
+      padding: 0;
+    }
+
+    .site-header__avatar {
+      width: calc(var(--m) * 50);
+      height: calc(var(--m) * 50);
+    }
+  }
+
+  // the list of the ranking is open (phones): the nav is dimmed with the page
+  @media #{$narrow} {
+    .site-header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    :root.is-rank-open & .site-header::after {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  .site-header__avatar {
+    @include hover {
+      background: #000;
+
+      .site-header__avatar-icon {
+        filter: invert(1);
+      }
+    }
+  }
+}

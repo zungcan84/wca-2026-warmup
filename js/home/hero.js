@@ -5,9 +5,9 @@
  * `at` = position in the list (0 = first nominee), follows the scroll softly. A card sits at slot = its index − at:
  * Phones ("narrow") have no scroll track: while the hero stands at the top, every swipe moves on by exactly one nominee,
  * and the page only scrolls on after the last one.
- * Zone 1 (ranking, js/home/rank-panel.js) has a scroll of its own that leaves the other two zones alone. It opens at the category
+ * Zone 1 (ranking, js/shared/ranking.js) has a scroll of its own that leaves the other two zones alone. It opens at the category
  * that the page shows, and a click on a category in it leads the page there.
- * Section 2 (js/home/grid.js) shows the same nominees as a grid; zone 1 stays next to both. "Kiểu trình bày" puts the grid in the
+ * Section 2 (js/shared/grid.js) shows the same nominees as a grid; zone 1 stays next to both. "Kiểu trình bày" puts the grid in the
  * place of the hero (.is-grid-view) and back, while the photos fly from their old places to the new ones.
  *   slot 0 = zone 2 (active) · 1…4 = the staircase in zone 3 · 5 = waiting off the right edge · −1 = gone to the left, under zone 1
  */
@@ -15,13 +15,12 @@ import { heroDone, loader } from "../shared/intro-state.js";
 import { LEAVE_HERO, sectionTop } from "../shared/menu.js";
 import { scrollGoal, scrollToTop } from "../shared/smooth.js";
 import { nextFrame, onPageScroll, pageScrollY } from "../shared/util.js";
-import { cardPainter } from "./hero-cards.js";
-import { nomineeGrid } from "./grid.js";
-import { cardHover, lean, stepHover } from "./hero-hover.js";
+import { cardHover, cardPainter, lean, stepHover } from "./hero-cards.js";
+import { nomineeGrid } from "../shared/grid.js";
 import { lineSlider, splitLines } from "./hero-text.js";
-import { CATEGORIES, nomineesOf } from "./nominees.js";
-import { pageRun } from "./page-run.js";
-import { isNarrow, rankPanel } from "./rank-panel.js";
+import { CATEGORIES, nomineesOf } from "../shared/nominees.js";
+import { pageRun } from "../shared/page-run.js";
+import { isNarrow, rankPanel } from "../shared/ranking.js";
 
 const FOLLOW = 6.5; // how quickly the cards catch up with the scroll (1/s)
 const TOP_SPEED = 16; // cards per second at most, for jumps across the list
@@ -416,8 +415,8 @@ export const heroVote = () => {
   document.addEventListener("keydown", (e) => {
     const way = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!way || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.target.closest("input, textarea, select, [contenteditable], .fancybox__container")) return;
-    if (document.querySelector(".is-menu-open, .fancybox__container") || !isPinned()) return;
+    if (e.target.closest("input, textarea, select, [contenteditable]")) return;
+    if (document.querySelector(".is-menu-open") || !isPinned()) return;
     e.preventDefault();
     goTo(Math.max(0, Math.min(items.length - 1, Math.round(goal) + way)));
   });

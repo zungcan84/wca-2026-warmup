@@ -6,34 +6,29 @@
  */
 
 // used on every page
-import { voteHeader } from "./shared/vote-header.js";
-import { fancyboxPopup } from "./shared/popup.js";
 import { siteMenu } from "./shared/menu.js";
 import { holdHover } from "./shared/hold.js";
 import { smoothScroll } from "./shared/smooth.js";
 import { hoverText } from "./shared/scramble.js";
 import { wcaButton } from "./shared/button.js";
 import { scrollEffects } from "./shared/scroll-effects.js";
-import { cardArrow } from "./shared/card-arrow.js";
 import { countdown } from "./shared/countdown.js";
-import { categorySelect } from "./shared/submit-popup.js";
 import { pageIntro, landOnSection } from "./shared/opening.js";
 // one page only
 import { heroVote } from "./home/hero.js";
 import { listPage } from "./list/list.js";
 import { aboutPage } from "./about/about.js";
-import { detailPage } from "./detail/detail.js";
-import { otherNominees } from "./detail/others.js";
+import { detailHeader, detailPage, otherNominees } from "./detail/detail.js";
 
 // Common initializers executed on all pages
-const COMMON_INITIALIZERS = [smoothScroll, voteHeader, fancyboxPopup, siteMenu, holdHover, wcaButton, hoverText, scrollEffects, cardArrow, countdown, categorySelect];
+const COMMON_INITIALIZERS = [smoothScroll, siteMenu, holdHover, wcaButton, hoverText, scrollEffects, countdown];
 
 // Page-specific initializers
 const PAGE_INITIALIZERS = {
   home: [pageIntro, heroVote, landOnSection],
   list: [pageIntro, listPage, landOnSection],
   about: [pageIntro, aboutPage],
-  detail: [otherNominees, detailPage]
+  detail: [detailHeader, otherNominees, detailPage]
 };
 
 export const initApp = () => {

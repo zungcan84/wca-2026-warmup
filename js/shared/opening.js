@@ -7,7 +7,7 @@ import { sectionTop } from "./menu.js";
 import { scrollToTop } from "./smooth.js";
 
 // ── Opening sequence ──
-// Preloader full (js/loader.js) → the hero frame opens from its line (.is-hero-open in _home.scss); half-way through,
+// Preloader full (js/loader.js) → the hero frame opens from its line (.is-hero-open in _opening.scss); half-way through,
 // the nav follows. Scrolling stays locked until the hero animation has finished. Same on desktop and mobile.
 // html.is-intro (set inline in home.html, about.html and danh-sach-de-cu.html) hides everything; heroVote / aboutKv fires HERO_DONE.
 const NAV_SLIDE = 700; // ms, a little under the .site-header transition

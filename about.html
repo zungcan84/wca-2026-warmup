@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <script>
-      // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "4cd959e6cc";
+      // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run build`)
+      window.WCA_VERSION = "df06202191";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -56,11 +56,11 @@
       // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
       if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
     </script>
-    <link rel="stylesheet" href="css/main.css?v=4cd959e6cc" />
-    <script type="module" src="js/importHtml.js?v=4cd959e6cc"></script>
+    <link rel="stylesheet" href="css/main.css?v=df06202191" />
+    <script type="module" src="js/importHtml.js?v=df06202191"></script>
   </head>
 
-  <body data-page="about" data-stage="vote">
+  <body data-page="about">
     <!-- PAGE TYPE: ABOUT PAGE (Figma 361:1683) -->
 
     <!-- Preloader: Figma 397:8403 (js/loader.js, scss/_loader.scss) -->
@@ -78,7 +78,7 @@
       <div data-html-module="assets/html-modules/header.html"></div>
 
       <!-- 3 layers: artwork (stays put) · text (the only one that scrolls) · logo W (on top) -->
-      <section class="about-page" aria-label="Về WeChoice Awards 2026" data-kv-src="skin/about/kv-about.json">
+      <section class="about-page" aria-label="Về WeChoice Awards 2026">
         <div class="about-page__art" aria-hidden="true">
           <div class="about-page__tile about-page__tile--1"><div class="about-page__tile-art"><img src="skin/about/tile-1.webp" width="960" height="880" alt="" /></div></div>
           <div class="about-page__tile about-page__tile--2"><div class="about-page__tile-art"><picture><source media="(max-width: 1023px)" srcset="skin/about/mob-2.webp" /><img src="skin/about/tile-2.webp" width="960" height="880" alt="" /></picture></div></div>
@@ -189,10 +189,7 @@
 
     </main>
 
-    <script src="js/loader.js?v=4cd959e6cc"></script>
-    <script src="js/jquery-4.0.0.slim.min.js?v=4cd959e6cc"></script>
-    <script src="js/swiper-bundle.min.js?v=4cd959e6cc"></script>
-    <script src="js/fancybox.umd.js?v=4cd959e6cc"></script>
-    <script type="module" src="js/init-dist.js?v=4cd959e6cc"></script>
+    <script src="js/loader.js?v=df06202191"></script>
+    <script type="module" src="js/init-dist.js?v=df06202191"></script>
   </body>
 </html>

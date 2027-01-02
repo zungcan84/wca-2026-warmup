@@ -2,14 +2,14 @@
  * list.js — List of all categories and all their nominees (danh-sach-de-cu.html, Figma 1518:11394): section 2 of the home page on a
  * page of its own, ranking on the left. "Xem thêm đề cử" on the home page leads here, to its category (#slug).
  */
-import { nomineeGrid } from "../home/grid.js";
-import { CATEGORIES, nomineesOf } from "../home/nominees.js";
-import { pageRun } from "../home/page-run.js";
-import { isNarrow, rankPanel } from "../home/rank-panel.js";
+import { nomineeGrid } from "../shared/grid.js";
+import { CATEGORIES, nomineesOf } from "../shared/nominees.js";
+import { pageRun } from "../shared/page-run.js";
+import { isNarrow, rankPanel } from "../shared/ranking.js";
 import { heroDone, loader } from "../shared/intro-state.js";
 import { GO_CATEGORY, sectionTop } from "../shared/menu.js";
 
-const OPENED = 1100; // ms: heroOpen in _home.scss
+const OPENED = 1100; // ms: listOpen in _opening.scss
 
 // Preloader and opening as on the home page (js/loader.js, js/shared/opening.js). "art" = the photos that the page opens on
 const preload = async (grid) => {

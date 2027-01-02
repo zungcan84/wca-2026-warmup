@@ -3,7 +3,7 @@
  */
 
 // ── CTA button (.wca-btn): arrow flies out and back in on hover / keyboard focus ──
-const FLY_BTN = ".wca-btn, .about-page__choice";
+const FLY_BTN = ".wca-btn, .about-page__choice, .article-card__cta";
 let isWcaBtnBound = false;
 
 /**
@@ -17,7 +17,7 @@ export const wcaButton = () => {
 
   const fly = (btn) => {
     if (btn.disabled) return;
-    const arrow = btn.querySelector(".wca-btn__icon img, .about-page__choice-icon img");
+    const arrow = btn.querySelector(".wca-btn__icon img, .about-page__choice-icon img, :scope > img");
     if (!arrow) return;
     arrow.classList.remove("fly");
     void arrow.offsetWidth;

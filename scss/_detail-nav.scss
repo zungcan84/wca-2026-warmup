@@ -2,8 +2,8 @@
 
 // ── nav of the nominee page (Figma 1109:3536) ── see-through
 // left: menu + logo · right: nominee, category, vote button with the number of votes, share. Phones: menu, logo, user icon
-// It stays in place all the time. Menu icon, logo and texts: the reverse of the page below, in greys (js/detail/nav-ink.js). The buttons keep their own colour
-[data-page="detail"][data-stage="vote"] {
+// It stays in place all the time. Menu icon, logo and texts: the reverse of the page below, in greys (js/detail/detail.js navInk). The buttons keep their own colour
+body[data-page="detail"] {
   @media (min-width: 768px) {
     --nav-h: max(11rem, 64px);
   }
@@ -136,7 +136,7 @@
     gap: 2px;
     min-width: 0;
 
-    // the texts of scene 2 and of the quotes stand in line with the second one (--nominee-w: js/shared/vote-header.js)
+    // the texts of scene 2 and of the quotes stand in line with the second one (--nominee-w: js/detail/detail.js)
     @media (min-width: 1200px) {
       &:first-child {
         flex: 0 0 auto;

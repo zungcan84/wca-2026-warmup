@@ -69,7 +69,6 @@ const HOVER = {
   ".vote-grid__more": "",
   ".hero-vote__rank-link": "",
   ".site-nominee__vote": "span",
-  ".site-header__submit": ".site-header__submit-text",
   ".site-menu__social-link": "",
   ".site-footer a": ""
 };
@@ -80,7 +79,7 @@ const again = new Set(); // left while still running: one more round follows
 
 const play = (el) => {
   if (restore.has(el)) return again.add(el);
-  if ( owners.has(el) || !el.textContent.trim()) return;
+  if (owners.has(el) || !el.textContent.trim()) return;
   if ([...el.children].some((child) => child.tagName !== "BR")) return;
   const text = el.textContent;
   const nodes = [...el.childNodes];

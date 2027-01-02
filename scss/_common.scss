@@ -7,7 +7,7 @@
   --m: calc(min(100vw, 540px) / 402);
 }
 
-// height of the fixed nav; pages of the voting stage have their own (_hero-vote.scss, _detail-page.scss)
+// height of the fixed nav; pages of the voting stage have their own (_header.scss, _detail-page.scss)
 body {
   --nav-h: 10rem;
 
@@ -44,14 +44,6 @@ a {
 img {
   display: block;
   max-width: 100%;
-}
-
-// Fancybox marks its viewport draggable (grab cursor); popups are static HTML content,
-// so the cursor is reset to `auto`: the browser then shows the I-beam over text, the arrow
-// elsewhere, and elements with their own cursor (pointer, text, not-allowed) keep it
-.fancybox__viewport.is-draggable,
-.fancybox__viewport.is-dragging {
-  cursor: auto;
 }
 
 .sr-only {
@@ -210,28 +202,6 @@ html:not(.is-frame-scroll) .home-layout {
 
     .wca-btn__icon img {
       filter: invert(1);
-    }
-  }
-
-  // mobile only: full-width bar, centered label in the display font (Figma mobile CTA)
-  &--block-mob {
-    @media (max-width: 767px) {
-      display: flex;
-      width: 100%;
-
-      .wca-btn__label {
-        flex: 1;
-      }
-    }
-  }
-
-  // full-width form button, centered label
-  &--block {
-    display: flex;
-    width: 100%;
-
-    .wca-btn__label {
-      flex: 1;
     }
   }
 
@@ -404,7 +374,7 @@ html:not(.is-frame-scroll) .home-layout {
   }
 
   // arrow flies out to the top-right and re-enters from the bottom-left;
-  // js/shared/card-arrow.js (cardArrow) toggles .fly on hover-in AND hover-out so it plays on both
+  // js/shared/button.js toggles .fly on hover-in AND hover-out so it plays on both
   &__cta img.fly {
     animation: cardArrowFly 0.55s both;
   }
@@ -545,7 +515,7 @@ html:not(.is-frame-scroll) .home-layout {
   }
 }
 
-// texts that appear when they are reached (js/shared/reveal.js)
+// texts that appear when they are reached (js/detail/detail.js)
 .reveal-wait {
   opacity: 0;
 }

@@ -8,7 +8,6 @@
 const AFTER = 120; // ms, shorter touches are taps or the start of a swipe
 const SLACK = 10; // px
 const STAY = 350; // ms that the look stays on after the finger is gone, while a popup or the next page comes in
-const OWN_GESTURES = ".f-button, .f-panzoom, .f-thumbs";
 
 let bound = false;
 export const holdHover = () => {
@@ -39,7 +38,7 @@ export const holdHover = () => {
   document.addEventListener("touchstart", (e) => {
     cancel();
     finish();
-    if (e.touches.length > 1 || e.target.closest(OWN_GESTURES)) return;
+    if (e.touches.length > 1) return;
     const trigger = e.target.closest("a, button");
     const { clientX: x, clientY: y } = e.touches[0];
     touch = { target: e.target, trigger, marked: [trigger, e.target.closest(".article-card")].filter(Boolean), x, y, on: false };

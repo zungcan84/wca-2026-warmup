@@ -1,10 +1,13 @@
 /**
- * detail.js — Nominee detail page (detail.html, scss/_detail-page.scss).
+ * detail.js — Everything of the nominee page (detail.html, scss/_detail-page.scss, _detail-nav.scss, _detail-others.scss):
+ *   detailPage     opening, scenes, video, article
+ *   detailHeader   nav: nominee, category, vote and share
+ *   otherNominees  "Đề cử khác cùng hạng mục"
+ *   reveal …       texts that come in while the page scrolls
  */
-
 import { loader } from "../shared/intro-state.js";
+import { nomineesOf } from "../shared/nominees.js";
 import { lockScroll } from "../shared/opening.js";
-import { reveal, sequence, riseWords } from "../shared/reveal.js";
 import { smoothScroll } from "../shared/smooth.js";
 import { onPageScroll } from "../shared/util.js";
 
@@ -97,7 +100,7 @@ export const detailPage = () => {
   let lastWheel = 0;
   addEventListener("wheel", (e) => {
     lastWheel = performance.now();
-    if (!settling || e.ctrlKey || e.target.closest?.(".site-menu, .fancybox__container")) return;
+    if (!settling || e.ctrlKey || e.target.closest?.(".site-menu")) return;
     e.preventDefault();
     e.stopImmediatePropagation();
   }, { passive: false, capture: true });
@@ -554,5 +557,329 @@ export const detailPage = () => {
       lenis?.resize();
       lenis?.start();
     }, 2700);
+  });
+};
+
+// ══ Nav ══
+// Name, category and votes come from data-nominee, data-category, data-votes on <body>.
+export const detailHeader = () => {
+  const header = document.querySelector(".site-header");
+  if (!header || header.dataset.ready) return;
+  header.dataset.ready = "true";
+  const timer = header.querySelector(".site-header__countdown");
+  const action = header.querySelector(".site-header__action");
+
+  // nominee page (Figma 1109:3536): who can be voted for instead of the countdown, vote + share instead of the user; phones keep the user
+  const { nominee, category, votes } = document.body.dataset;
+  timer.remove();
+  action.insertAdjacentHTML("beforebegin", `<div class="site-nominee"><div class="site-nominee__item"><p class="site-nominee__label"><span>Tên đề cử</span></p><p title="${nominee}"><span>${nominee}</span></p></div><div class="site-nominee__item"><p class="site-nominee__label"><span>Hạng mục</span></p><p title="${category}"><span>${category}</span></p></div></div>`);
+  action.insertAdjacentHTML("beforeend", `<div class="site-nominee__cta"><button class="site-nominee__vote" type="button"><span>Bình chọn</span><b>${votes}</b></button><button class="site-nominee__share" type="button" data-share aria-label="Chia sẻ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4V8C6.425 9.028 3.98 14.788 3 20C2.963 20.206 8.384 14.038 13 14V18L21 11L13 4Z" /></svg></button><span class="detail-page__tip" role="status"></span></div>`);
+  // icon, logo and texts show the reverse of the page below (navInk below); the buttons keep their own colours and stand beside the header
+  action.classList.add("site-header__action--beside");
+  header.after(action);
+  const first = header.querySelector(".site-nominee__item");
+  const room = () => {
+    header.parentElement.style.setProperty("--action-w", `${action.offsetWidth}px`);
+    if (first.offsetWidth) header.parentElement.style.setProperty("--nominee-w", `${first.offsetWidth}px`);
+  };
+  room();
+  if ("ResizeObserver" in window) {
+    const sizes = new ResizeObserver(room);
+    [action, first].forEach((el) => sizes.observe(el));
+  }
+
+  // open menu: the header shows itself, on white, until the menu has rolled up again
+  const root = document.documentElement;
+  let later = 0;
+  const blend = () => {
+    clearTimeout(later);
+    if (root.classList.contains("is-menu-open")) header.classList.remove("is-blended");
+    else if (!header.classList.contains("is-blended")) later = setTimeout(() => header.classList.add("is-blended"), 620);
+  };
+  navInk(header);
+  header.classList.add("is-blended");
+  new MutationObserver(blend).observe(root, { attributes: true, attributeFilter: ["class"] });
+};
+
+// ══ Nav: icon, logo and texts ══
+// Menu icon, logo and texts of the nominee nav, drawn in the reverse of the page below them, in greys only.
+// One strip over the page turns everything below it grey and reverses it (backdrop-filter, scss/_detail-nav.scss __ink) and is
+// cut to the shape of icon, logo and texts: that shape is painted here from the real header, which stays clickable but invisible.
+// (mix-blend-mode: difference alone gives the opposite colours too: violet on green.)
+const navInk = (header) => {
+  const ink = document.createElement("i");
+  ink.className = "site-header__ink";
+  ink.setAttribute("aria-hidden", "true");
+  header.after(ink);
+
+  let url = "";
+  const paint = () => {
+    const base = header.getBoundingClientRect();
+    if (!base.width || document.documentElement.classList.contains("is-menu-open")) return;
+    const ratio = Math.max(2, Math.min(3, devicePixelRatio || 1));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(base.width * ratio);
+    canvas.height = Math.round(header.offsetHeight * ratio);
+    const context = canvas.getContext("2d");
+    context.scale(ratio, ratio);
+    const place = (el) => {
+      const box = el.getBoundingClientRect();
+      return { x: box.left - base.left, y: box.top - base.top, w: box.width, h: box.height };
+    };
+
+    header.querySelectorAll(".site-header__menu-icon i").forEach((line) => {
+      const { x, y, w, h } = place(line);
+      context.fillRect(x, y, w, h);
+    });
+
+    header.querySelectorAll(".site-header__logo-img").forEach((img) => {
+      const { x, y, w, h } = place(img);
+      if (!w) return;
+      if (img.complete && img.naturalWidth) context.drawImage(img, x, y, w, h);
+      else img.addEventListener("load", paint, { once: true });
+    });
+
+    header.querySelectorAll(".site-nominee p span").forEach((span) => {
+      const { x, y, w, h } = place(span);
+      if (!w) return;
+      const style = getComputedStyle(span);
+      const line = span.parentElement;
+      const room = line.clientWidth + 0.5;
+      const spacing = parseFloat(style.letterSpacing) || 0;
+      context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const width = (text) => context.measureText(text).width + spacing * [...text].length;
+      let text = span.textContent.normalize("NFC");
+      if (style.textTransform === "uppercase") text = text.toLocaleUpperCase("vi");
+      if (width(text) > room) {
+        while (text && width(`${text}…`) > room) text = text.slice(0, -1);
+        text = `${text.trimEnd()}…`;
+      }
+      const { fontBoundingBoxAscent: up, fontBoundingBoxDescent: down } = context.measureText("H");
+      context.globalAlpha = parseFloat(getComputedStyle(line).opacity);
+      const baseline = y + (h - up - down) / 2 + up;
+      // letter by letter: canvas letter spacing is missing in some browsers
+      [...text].forEach((letter, i, all) => context.fillText(letter, x + width(all.slice(0, i).join("")), baseline));
+      context.globalAlpha = 1;
+    });
+
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const old = url;
+      url = URL.createObjectURL(blob);
+      const show = () => {
+        ink.style.webkitMaskImage = ink.style.maskImage = `url("${url}")`;
+        ink.classList.add("is-ready");
+        if (old) setTimeout(() => URL.revokeObjectURL(old), 1000);
+      };
+      const ready = new Image();
+      ready.onload = show; // decoded first, or the nav blinks
+      ready.src = url;
+    });
+  };
+
+  let queued = 0;
+  const later = () => {
+    clearTimeout(queued);
+    queued = setTimeout(paint, 60);
+  };
+  paint();
+  document.fonts?.ready.then(paint);
+  document.fonts?.addEventListener?.("loadingdone", later);
+  addEventListener("resize", later);
+  if ("ResizeObserver" in window) new ResizeObserver(later).observe(header.querySelector(".site-header__right"));
+  return paint;
+};
+
+// ══ Other nominees ══
+// "Đề cử khác cùng hạng mục" below the article (detail.html, Figma 1019:3126).
+// The cards come from the same list as the hero of the home page (js/shared/nominees.js); data-category / data-nominee on the
+// section say which list and who is left out.
+const HOW_MANY = 4;
+const escape = (text) => text.replace(/[&<>"]/g, (char) => `&#${char.charCodeAt(0)};`);
+
+const card = ({ name, desc, photo, votes, link }) => {
+  const [title, text] = [name, desc].map(escape);
+  return `
+    <li class="detail-others__item">
+      <article class="article-card article-card--nominee">
+        <a class="article-card__thumb-link" href="${link}" tabindex="-1" aria-hidden="true"><img class="article-card__thumb" src="${photo}" width="400" height="500" loading="lazy" decoding="async" alt="" /></a>
+        <div class="article-card__info">
+          <div class="article-card__text">
+            <h3 class="article-card__title"><a class="article-card__title-link" href="${link}">${title}</a></h3>
+            <p class="article-card__desc">${text}</p>
+          </div>
+          <div class="detail-others__actions">
+            <a class="wca-btn wca-btn--pill detail-others__vote" href="${link}" aria-label="Bình chọn ${title}">
+              <span class="wca-btn__icon"><img src="skin/cta-arrow-card.svg" width="20" height="20" alt="" /></span>
+              <span class="wca-btn__label">Bình chọn</span>
+            </a>
+            <p class="detail-others__votes"><img src="skin/hero-vote/heart.svg" width="24" height="24" alt="Lượt bình chọn:" /> ${votes.toLocaleString("vi-VN")}</p>
+          </div>
+        </div>
+      </article>
+    </li>`;
+};
+
+export const otherNominees = () => {
+  const section = document.querySelector(".detail-others");
+  if (!section) return;
+  const others = nomineesOf(section.dataset.category).filter(({ name }) => !name.includes(section.dataset.nominee));
+  section.querySelector(".detail-others__list").innerHTML = others.slice(0, HOW_MANY).map(card).join("");
+};
+
+// ══ Texts that come in ══
+// Text that appears when the visitor scrolls to it (after opportunity.waltonfamilyfoundation.org).
+//   words:  headlines, every word rises out of its own mask from left to right; long ones rise row by row
+//   lines:  running text, row by row: a small step up while it fades in
+//   blocks: anything else, moves as a whole; neighbours that arrive together follow one another
+// Each text plays once. It is only taken apart while it plays: afterwards the original nodes are back, so the page stays light
+// and the text can be selected, wrapped anew and read by screen readers as before.
+const EASE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
+const LONG = 20; // words: from here on a headline rises row by row
+
+const plain = (el) => [...el.childNodes].every((node) => node.nodeType === Node.TEXT_NODE || node.nodeName === "BR");
+
+// the rows of an element that holds nothing but text and <br>
+const rowsOf = (el) => {
+  const rows = [];
+  let top = null;
+  const range = document.createRange();
+  el.childNodes.forEach((node) => {
+    if (node.nodeName === "BR") return void (top = null);
+    for (const { 0: word, index } of node.data.matchAll(/\S+/g)) {
+      range.setStart(node, index);
+      range.setEnd(node, index + word.length);
+      const box = range.getClientRects()[0];
+      if (!box) continue;
+      if (top === null || box.top > top + box.height * 0.5) rows.push([]);
+      top = box.top;
+      rows.at(-1).push(word);
+    }
+  });
+  return rows.map((words) => words.join(" "));
+};
+
+const make = (className, text) => Object.assign(document.createElement("span"), { className, textContent: text });
+const masked = (className, text) => {
+  const mask = make(`reveal-mask ${className}`, "");
+  mask.append(make("", text));
+  return mask;
+};
+
+// swaps the content for the pieces, plays them, puts the content back
+const play = (el, pieces, movers, keyframes, duration, step) => {
+  const nodes = [...el.childNodes];
+  el.replaceChildren(...pieces);
+  const runs = movers.map((mover, i) => mover.animate(keyframes, { duration, delay: i * step, easing: EASE, fill: "backwards" }));
+  Promise.all(runs.map((run) => run.finished))
+    .catch(() => {})
+    .then(() => el.replaceChildren(...nodes));
+};
+
+const RISE = [{ transform: "translateY(155%)", opacity: 0 }, { opacity: 1, offset: 0.5 }, { transform: "none", opacity: 1 }];
+const STEP_UP = [{ transform: "translateY(1.1em)", opacity: 0 }, { transform: "none", opacity: 1 }];
+
+/** words that are masks already (span.reveal-mask > span) and stay: they rise row by row, each row from left to right */
+const riseWords = (masks) => {
+  let row = -1;
+  let column = 0;
+  let last = null;
+  const tops = masks.map((mask) => mask.getBoundingClientRect());
+  masks.forEach((mask, i) => {
+    const { top, height } = tops[i];
+    if (last === null || top > last + height * 0.5) {
+      row++;
+      column = 0;
+    }
+    last = top;
+    mask.firstChild
+      .animate(RISE, { duration: 1000, delay: row * 90 + column++ * 18, easing: EASE, fill: "backwards" })
+      .finished.catch(() => {})
+      .then(() => mask.classList.remove("reveal-mask"));
+  });
+};
+
+const words = (el) => {
+  const count = el.textContent.trim().split(/\s+/).length;
+  if (count > LONG) {
+    const pieces = rowsOf(el).map((row) => masked("reveal-row", row));
+    return play(el, pieces, pieces.map((mask) => mask.firstChild), RISE, 1000, 90);
+  }
+  const movers = [];
+  const pieces = [...el.childNodes].flatMap((node) => {
+    if (node.nodeName === "BR") return [node.cloneNode()];
+    return node.data.split(/(\s+)/).map((word) => {
+      if (!word.trim()) return word;
+      const mask = masked("reveal-word", word);
+      movers.push(mask.firstChild);
+      return mask;
+    });
+  });
+  play(el, pieces, movers, RISE, 950, Math.min(55, 800 / count));
+};
+const lines = (el) => {
+  const pieces = rowsOf(el).map((row) => make("reveal-row", row));
+  play(el, pieces, pieces, STEP_UP, 900, 75);
+};
+const block = (el, delay = 0) => el.animate([{ transform: "translateY(24px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 900, delay, easing: EASE, fill: "backwards" });
+
+// picture that is uncovered from its upper edge down
+const unveil = (el) => el.animate([{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)" }], { duration: 1100, easing: "cubic-bezier(0.6, 0, 0.2, 1)", fill: "backwards" });
+
+/**
+ * A screen whose contents come in one after the other, from top to bottom, on command.
+ * items: [element, kind, wait] – kind "words" | "lines" | "blocks" | "unveil" or a function that plays the element, wait = ms after the start of the one before.
+ * Returns the function that starts it (true = show everything at once). What is still below the window then waits until it is reached.
+ */
+const sequence = (items) => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
+  const kinds = { words, lines, blocks: block, unveil };
+  items.forEach(([el]) => el.classList.add("reveal-wait"));
+  let started = false;
+  return (atOnce = false) => {
+    if (started) return;
+    started = true;
+    let time = 0;
+    const began = performance.now();
+    items.forEach(([el, kind, wait]) => {
+      const start = () => {
+        el.classList.remove("reveal-wait");
+        (kinds[kind] || kind)(el);
+      };
+      if (atOnce) return el.classList.remove("reveal-wait");
+      time += wait;
+      const time0 = time; // its turn, also when it comes into the window earlier
+      if (el.getBoundingClientRect().top < innerHeight * 0.92 || !("IntersectionObserver" in window)) return setTimeout(start, time);
+      const observer = new IntersectionObserver((entries) => entries.some((entry) => entry.isIntersecting) && (observer.disconnect(), setTimeout(start, Math.max(0, time0 - (performance.now() - began)))), { rootMargin: "0px 0px -8% 0px" });
+      observer.observe(el);
+    });
+  };
+};
+
+/** root: element that holds the texts; what: { words, lines, blocks } = selectors inside it */
+const reveal = (root, what) => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  const kinds = new Map();
+  Object.entries(what).forEach(([kind, selector]) => root.querySelectorAll(selector).forEach((el) => kinds.has(el) || kinds.set(el, kind)));
+  // texts wait until they are a little way in; blocks do not, the last one of a page would never get that far
+  const [texts, blocks] = ["-12%", "0px"].map((edge) => new IntersectionObserver(
+    (entries, observer) => {
+      let late = 0;
+      entries.forEach(({ target, isIntersecting, boundingClientRect }) => {
+        const passed = boundingClientRect.bottom < 0;
+        if (!isIntersecting && !passed) return;
+        observer.unobserve(target);
+        target.classList.remove("reveal-wait");
+        if (passed) return; // jumped over
+        const kind = kinds.get(target);
+        if (kind === "blocks" || !plain(target)) block(target, 90 * late++);
+        else (kind === "words" ? words : lines)(target);
+      });
+    },
+    { rootMargin: `0px 0px ${edge} 0px` }
+  ));
+  kinds.forEach((kind, el) => {
+    el.classList.add("reveal-wait");
+    (kind === "blocks" ? blocks : texts).observe(el);
   });
 };

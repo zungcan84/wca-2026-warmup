@@ -1,0 +1,376 @@
+@use "mixins" as *;
+
+// ── Section 2: every category as a grid ── Figma 907:11106 · js/shared/grid.js. Same --u as the hero, columns fill the width.
+.vote-grid {
+  position: relative;
+  z-index: 1;
+  padding-left: var(--rank-w);
+  background: #fff;
+  overflow-anchor: none; // grid.js keeps the place itself
+  transition: padding-left var(--fold) var(--ease);
+
+  .is-folded > & {
+    padding-left: var(--strip);
+  }
+
+  &__section {
+    padding-bottom: calc(var(--u) * 100);
+
+    // ends on the same line as the ranking next to it
+    &:last-child {
+      padding-bottom: 0;
+    }
+  }
+
+  &__banner {
+    position: relative;
+    aspect-ratio: 1580 / 450;
+    overflow: hidden;
+    background: #191919;
+    color: #fff;
+  }
+
+  // grid view only; as high as the head of the ranking next to it
+  &__bar {
+    display: none;
+    align-items: flex-start;
+    justify-content: flex-end;
+    box-sizing: border-box;
+    height: calc(var(--u) * 74);
+    padding: calc(var(--u) * 28) calc(var(--u) * 24) 0;
+    color: rgba(0, 0, 0, 0.6);
+    font-size: text(14);
+    line-height: 1.4;
+    text-transform: uppercase;
+
+    .is-grid-view & {
+      display: flex;
+    }
+  }
+
+  &__art {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  // until the artwork of the category arrives
+  &__title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--u) * 28);
+    box-sizing: border-box;
+    height: 100%;
+    padding: 0 calc(var(--u) * 80);
+
+    img {
+      flex: 0 0 auto;
+      width: calc(var(--u) * 150);
+      height: auto;
+      filter: brightness(0) invert(1);
+    }
+
+    h2 {
+      font-family: var(--font-title);
+      font-size: calc(var(--u) * 40);
+      font-weight: 400;
+      line-height: 1.15;
+      text-transform: uppercase;
+    }
+  }
+
+  &__list {
+    --gap: calc(var(--u) * 8);
+
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr)); // 5 while the ranking is folded, set in grid.js
+    column-gap: var(--gap);
+    margin: calc(var(--u) * 24) calc(var(--u) * 24) 0;
+    overflow: hidden; // the strip after the last column
+  }
+
+  // cards on their way to another column
+  &.is-moving {
+    overflow: clip;
+
+    .vote-grid__list {
+      overflow: visible;
+    }
+
+    .vote-card__info::after {
+      opacity: 0;
+    }
+  }
+
+  .vote-grid__more {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: calc(100% - var(--u) * 48);
+    height: max(calc(var(--u) * 60), 44px);
+    margin: calc(var(--u) * 24) calc(var(--u) * 24) 0;
+    background: #e4e4e4;
+    font-family: var(--font-title);
+    font-size: text(16, 12px);
+    text-align: center;
+    text-transform: uppercase;
+    transition: background-color 0.25s;
+
+    @include hover {
+      background: #d6d6d6;
+    }
+  }
+
+  @media #{$narrow} {
+    padding-left: 0;
+    padding-bottom: calc(var(--bar) + var(--u) * 20); // the ranking bar lies over the end
+
+    &__section {
+      padding-bottom: calc(var(--u) * 48);
+    }
+
+    // as high as the photo of the hero
+    &__banner {
+      aspect-ratio: auto;
+      height: var(--photo-h, 80vw);
+    }
+
+    // only holds the view modes, which stand on the first banner and scroll away with it
+    &__bar {
+      height: 0;
+      padding: 0;
+    }
+
+    &__title {
+      flex-direction: column;
+      gap: calc(var(--u) * 14);
+      padding: 0 calc(var(--u) * 20);
+      text-align: center;
+
+      img {
+        width: calc(var(--u) * 100);
+      }
+
+      h2 {
+        font-size: calc(var(--u) * 24);
+      }
+    }
+
+    &__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin: calc(var(--u) * 11) 0 0;
+    }
+
+    .vote-grid__more {
+      width: calc(100% - var(--u) * 40);
+      height: calc(var(--u) * 52);
+      margin: calc(var(--u) * 20) calc(var(--u) * 20) 0;
+    }
+  }
+
+}
+
+.vote-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: #f8f8f8;
+
+  &[hidden] {
+    display: none;
+  }
+
+  &__thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #ededed;
+
+    > img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: scale 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    @include hover {
+      > img {
+        scale: 1.04;
+      }
+    }
+  }
+
+  &__no {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: calc(var(--u) * 32);
+    height: calc(var(--u) * 32);
+    background: rgba(0, 0, 0, 0.4);
+    color: #fcfcff;
+    font-size: text(14);
+    letter-spacing: -0.05em;
+  }
+
+  &__info {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    box-sizing: border-box;
+    padding: calc(var(--u) * 20) calc(var(--u) * 24) calc(var(--u) * 40);
+    background: #f8f8f8;
+
+    // strip between two cards, next to the texts only
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0 calc(var(--u) * -8) 0 auto;
+      width: calc(var(--u) * 8);
+      background: #e4e4e4;
+      transition: opacity 0.3s;
+    }
+
+    // nothing stands next to the last one
+    .vote-card:last-child > &::after {
+      display: none;
+    }
+  }
+
+  &__name {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #191919;
+    font-family: var(--font-title);
+    font-size: text(20, 14px);
+    font-weight: 400;
+    line-height: 1.25;
+    letter-spacing: 0.03em;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  &__desc {
+    display: -webkit-box;
+    margin-top: calc(var(--u) * 10);
+    overflow: hidden;
+    color: rgba(25, 25, 25, 0.6);
+    font-size: text(16, 12px);
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  &__cta {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 10);
+    margin-top: auto;
+    padding-top: calc(var(--u) * 32);
+  }
+
+  &__count {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 2);
+    color: rgba(0, 0, 0, 0.4);
+    font-family: var(--font-title);
+    font-size: text(16, 12px);
+
+    img {
+      width: calc(var(--u) * 24);
+      height: calc(var(--u) * 24);
+    }
+  }
+
+  // two columns: no vote count, as on the other cards for phones
+  @media #{$narrow} {
+    &__info {
+      padding: calc(var(--u) * 16) calc(var(--u) * 20);
+    }
+
+    &__no {
+      width: calc(var(--u) * 28);
+      height: calc(var(--u) * 28);
+    }
+
+    &__name {
+      font-size: text(16, 13px);
+    }
+
+    &__desc {
+      font-size: text(12, 11px);
+    }
+
+    &__cta {
+      padding-top: calc(var(--u) * 20);
+    }
+
+    &__count {
+      display: none;
+    }
+  }
+}
+
+.vote-grid.is-rising .vote-card {
+  opacity: 0;
+  translate: 0 calc(var(--u) * 48);
+  transition: opacity 0.6s, translate 0.9s cubic-bezier(0.19, 1, 0.22, 1);
+
+  @for $i from 1 through 3 {
+    &:nth-child(4n + #{$i + 1}) {
+      transition-delay: #{$i * 0.06}s;
+    }
+  }
+
+  // the number slides out of the left edge of the photo once the card is there
+  .vote-card__no {
+    translate: -101% 0;
+    transition: translate 0.6s 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  &.is-in {
+    opacity: 1;
+    translate: none;
+
+    .vote-card__no {
+      translate: none;
+    }
+  }
+}
+
+// The photos are flying in (toGrid in hero.js): banner opens from the top, texts follow, the photos appear when theirs has landed
+.vote-grid__section.is-landing {
+  .vote-card__thumb,
+  .vote-card {
+    visibility: hidden;
+    transition: none !important;
+  }
+
+  .vote-card__info {
+    visibility: visible;
+  }
+}
+
+.vote-grid__section.is-landing:not(.is-landing-run) {
+  .vote-grid__banner,
+  .vote-card__info {
+    opacity: 0;
+  }
+}
+
+.vote-grid__section.is-landing-run {
+  .vote-grid__banner {
+    animation: vote-banner 0.85s 0.1s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+  }
+
+  .vote-card__info {
+    animation: hero-in 0.5s 0.65s backwards;
+  }
+}

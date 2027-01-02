@@ -12,7 +12,7 @@ const frame = () => (root.classList.contains("is-frame-scroll") && document.quer
 let lenis = null;
 
 // parts with a scroll of their own; the ranking of the home page only while it is unfolded
-const OWN_SCROLL = ".site-menu, .fancybox__container, .fancybox__dialog, .hero-vote:not(.is-folded) .hero-vote__rank-list";
+const OWN_SCROLL = ".site-menu, .hero-vote:not(.is-folded) .hero-vote__rank-list";
 
 export const smoothScroll = () => {
   if (lenis || matchMedia("(prefers-reduced-motion: reduce)").matches) return lenis;
@@ -25,7 +25,7 @@ export const smoothScroll = () => {
     prevent: (el) => !!el.matches?.(OWN_SCROLL),
     virtualScroll: ({ event }) => {
       // somebody else has used it, or the page is not to move: leave it to the browser
-      if (event.defaultPrevented || root.matches(".is-scroll-locked, .is-menu-open, .with-fancybox")) return false;
+      if (event.defaultPrevented || root.matches(".is-scroll-locked, .is-menu-open")) return false;
       if (!event.type.startsWith("touch")) lenis.dimensions.resize(); // the page grows and shrinks (grid, sections drawn late)
       return true;
     }
