@@ -90,6 +90,7 @@ const play = (el) => {
     // every word keeps its width, so neither the line breaks nor the button move
     const words = [];
     const holder = document.createElement("span"); // one box: a flex button would swallow the spaces between the words
+    holder.style.pointerEvents = "none"; // a click hits the button itself: these spans are gone before its handlers look at the target
     holder.append(
       ...nodes.flatMap((node) => {
         if (node.nodeType !== Node.TEXT_NODE) return [node];
