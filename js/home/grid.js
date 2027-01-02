@@ -3,6 +3,7 @@
  * It is section 2, reached when the page scrolls past the last nominee of the hero, and also the second view of "Kiểu trình bày":
  * then it takes the place of the hero at the top of the page, with the view bar above it (hero.js, .is-grid-view).
  */
+import { shiftScroll } from "../shared/smooth.js";
 import { onPageScroll } from "../shared/util.js";
 
 const ROWS = 2; // shown per category; the rest comes with "Xem thêm đề cử"
@@ -94,7 +95,7 @@ export const nomineeGrid = (root, categories, nomineesOf) => {
         const before = button.getBoundingClientRect().top;
         section.expand(!section.open, true);
         // rows above the button went away: keep it under the pointer
-        if (!section.open) (document.documentElement.classList.contains("is-frame-scroll") ? document.querySelector(".home-layout") : window).scrollBy({ top: button.getBoundingClientRect().top - before, behavior: "instant" });
+        if (!section.open) shiftScroll(button.getBoundingClientRect().top - before);
       });
     }
     section.expand(false);
@@ -167,7 +168,7 @@ export const nomineeGrid = (root, categories, nomineesOf) => {
     const hold = () => {
       if (!anchor) return;
       base -= scrollY - last; // scrolled by the visitor
-      scrollBy({ top: height() - base, behavior: "instant" });
+      shiftScroll(height() - base);
       last = scrollY;
     };
     hold();

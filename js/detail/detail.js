@@ -2,10 +2,10 @@
  * detail.js — Nominee detail page (detail.html, scss/_detail-page.scss).
  */
 
-import Lenis from "lenis";
 import { loader } from "../shared/intro-state.js";
 import { lockScroll } from "../shared/opening.js";
 import { reveal, sequence, riseWords } from "../shared/reveal.js";
+import { smoothScroll } from "../shared/smooth.js";
 import { onPageScroll } from "../shared/util.js";
 
 // ── Nominee detail page (detail.html, scss/_detail-page.scss) ──
@@ -67,17 +67,7 @@ export const detailPage = () => {
   document.fonts?.ready.then(countRows);
   addEventListener("resize", countRows);
 
-  // ── smooth scrolling (Lenis); on iPhones the page scrolls inside .home-layout ──
-  const frame = root.classList.contains("is-frame-scroll") && document.querySelector(".home-layout");
-  const lenis = calm
-    ? null
-    : new Lenis({
-        ...(frame && { wrapper: frame, content: frame.querySelector(".detail-page__content") }),
-        lerp: 0.1,
-        smoothKeyboard: true,
-        autoRaf: true,
-        prevent: (el) => !!el.closest?.(".site-menu, .fancybox__container, .fancybox__dialog")
-      });
+  const lenis = smoothScroll(); // null with "reduced motion"
   // one screen of scrolling; does not change when the address bar of a phone comes and goes
   const steps = () => (phone.matches ? 5.7 : 7); // height of the track in screens (scss: --steps); the article lies over the last one
   const screenStep = () => track.offsetHeight / steps();

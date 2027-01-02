@@ -2534,6 +2534,15 @@ img {
   padding-top: var(--nav-h);
 }
 
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
 html:not(.is-frame-scroll) .home-layout {
   overflow-x: clip;
 }
@@ -3842,7 +3851,7 @@ html:not(.is-frame-scroll) .home-layout {
     flex-wrap: nowrap;
     justify-content: flex-start;
     column-gap: calc(var(--m) * 8);
-    overflow-x: auto;
+    overflow: auto hidden;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
@@ -7574,15 +7583,6 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
     transform: translate3d(0, 9.6%, 0);
   }
 }
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-stopped {
-  overflow: clip;
-}
-
 .detail-others {
   display: flex;
   gap: 2.4rem;

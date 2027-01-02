@@ -3,7 +3,8 @@
  */
 
 import { HERO_DONE, loader } from "./intro-state.js";
-import { CATEGORY_KEY, scrollToTop, sectionTop } from "./menu.js";
+import { CATEGORY_KEY, sectionTop } from "./menu.js";
+import { scrollToTop } from "./smooth.js";
 
 // ── Opening sequence ──
 // Preloader full (js/loader.js) → the hero frame opens from its line (.is-hero-open in _home.scss); half-way through,

@@ -10,6 +10,7 @@ import { voteHeader } from "./shared/vote-header.js";
 import { fancyboxPopup } from "./shared/popup.js";
 import { siteMenu } from "./shared/menu.js";
 import { holdHover } from "./shared/hold.js";
+import { smoothScroll } from "./shared/smooth.js";
 import { hoverText } from "./shared/scramble.js";
 import { wcaButton } from "./shared/button.js";
 import { scrollEffects } from "./shared/scroll-effects.js";
@@ -24,7 +25,7 @@ import { detailPage } from "./detail/detail.js";
 import { otherNominees } from "./detail/others.js";
 
 // Common initializers executed on all pages
-const COMMON_INITIALIZERS = [voteHeader, fancyboxPopup, siteMenu, holdHover, wcaButton, hoverText, scrollEffects, cardArrow, countdown, categorySelect];
+const COMMON_INITIALIZERS = [smoothScroll, voteHeader, fancyboxPopup, siteMenu, holdHover, wcaButton, hoverText, scrollEffects, cardArrow, countdown, categorySelect];
 
 // Page-specific initializers
 const PAGE_INITIALIZERS = {

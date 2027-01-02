@@ -12,7 +12,8 @@
  *   slot 0 = zone 2 (active) · 1…4 = the staircase in zone 3 · 5 = waiting off the right edge · −1 = gone to the left, under zone 1
  */
 import { heroDone, loader } from "../shared/intro-state.js";
-import { GO_CATEGORY, LEAVE_HERO, scrollToTop, sectionTop } from "../shared/menu.js";
+import { GO_CATEGORY, LEAVE_HERO, sectionTop } from "../shared/menu.js";
+import { scrollGoal, scrollToTop } from "../shared/smooth.js";
 import { nextFrame, onPageScroll, pageScrollY } from "../shared/util.js";
 import { foldIcon } from "./fold-icon.js";
 import { cardPainter } from "./hero-cards.js";
@@ -240,12 +241,18 @@ export const heroVote = () => {
   };
 
   // Once the scrolling rests between two nominees, move on in the direction of the scroll: one notch of a wheel = one card
+  // While the stage is pinned the cards have their own motion: they look at where the wheel leads, not at the smoothed page behind it.
+  const heading = (start, step) => {
+    const now = pageScrollY();
+    return now < start || now > start + (items.length - 1) * step ? now : scrollGoal();
+  };
   let snapTimer = 0;
+  let snapPlace = 0;
   let settled = 0;
   const snap = () => {
     if (narrow.matches || touching || frozen || flying || gridView || document.documentElement.classList.contains("is-scroll-locked")) return;
     const { start, step } = track();
-    const pos = (pageScrollY() - start) / step;
+    const pos = (heading(start, step) - start) / step;
     if (pos <= 0 || pos >= items.length - 1 || Math.abs(pos - Math.round(pos)) * step < 1) {
       settled = Math.max(0, Math.min(items.length - 1, Math.round(pos)));
       return;
@@ -257,9 +264,13 @@ export const heroVote = () => {
     if (e && e.target !== document && !e.target.classList?.contains("home-layout")) return; // the ranking scrolls too
     if (frozen || flying || gridView || narrow.matches) return;
     const { start, step } = track();
-    goal = Math.max(0, Math.min(items.length - 1, (pageScrollY() - start) / step));
-    clearTimeout(snapTimer);
-    snapTimer = setTimeout(snap, SNAP_AFTER);
+    const place = heading(start, step);
+    goal = Math.max(0, Math.min(items.length - 1, (place - start) / step));
+    if (!e || Math.abs(place - snapPlace) > 0.5) {
+      snapPlace = place;
+      clearTimeout(snapTimer);
+      snapTimer = setTimeout(snap, SNAP_AFTER);
+    }
     wake();
   };
   onPageScroll(onScroll);
@@ -572,12 +583,12 @@ export const heroVote = () => {
     raf = 0;
     clearTimeout(snapTimer);
     openRanking(false);
-    ["wheel", "touchmove"].forEach((type) => addEventListener(type, block, { passive: false }));
+    ["wheel", "touchmove"].forEach((type) => addEventListener(type, block, { passive: false, capture: true })); // before smooth.js
   };
   const finish = () => {
     flying = false;
     stage.classList.remove("is-flying", "is-back");
-    ["wheel", "touchmove"].forEach((type) => removeEventListener(type, block));
+    ["wheel", "touchmove"].forEach((type) => removeEventListener(type, block, { capture: true }));
     setViews();
   };
 

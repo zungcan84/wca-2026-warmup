@@ -2,14 +2,10 @@
  * menu.js — Header menu (scss/_menu.scss).
  */
 
+import { scrollToTop } from "./smooth.js";
 import { pageScrollY } from "./util.js";
 
 // ── Header menu ──
-export const scrollToTop = (top, behavior) =>
-  (document.documentElement.classList.contains("is-frame-scroll") ? document.querySelector(".home-layout") : window).scrollTo({
-    top,
-    behavior
-  });
 // where the page has to scroll so that a section starts right under the nav
 // (the header is loaded after the page; until it is there, the room that the page keeps for it says how high it will be)
 const navHeight = () =>

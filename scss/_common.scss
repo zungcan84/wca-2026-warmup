@@ -84,6 +84,16 @@ img {
 }
 
 // nothing may push the page sideways (arrow keys, trackpads); clip keeps position: sticky working
+// Lenis (js/shared/smooth.js)
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
 html:not(.is-frame-scroll) .home-layout {
   overflow-x: clip;
 }

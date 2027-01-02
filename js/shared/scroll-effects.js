@@ -49,7 +49,13 @@ const showReveal = (el) => {
 const ensureRevealObserver = () => {
   if (!revealObserver) {
     revealObserver = new IntersectionObserver(
-      (entries) => entries.forEach((en) => en.isIntersecting && showReveal(en.target)),
+      (entries) =>
+        entries.forEach(({ isIntersecting, target }) => {
+          if (!isIntersecting) return;
+          showReveal(target);
+          // a row that scrolls sideways (news on phones) comes in as a whole: no card may still be rising while a finger pulls the row
+          if (target.matches(".article-item")) target.parentElement.querySelectorAll(":scope > [data-reveal]:not(.is-in)").forEach(showReveal);
+        }),
       { rootMargin: "0px 0px -8% 0px", threshold: 0.05 }
     );
   }

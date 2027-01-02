@@ -1632,13 +1632,3 @@
     transform: translate3d(0, 9.6%, 0);
   }
 }
-
-// Lenis (js/detail/detail.js detailPage)
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-
-.lenis.lenis-stopped {
-  overflow: clip;
-}

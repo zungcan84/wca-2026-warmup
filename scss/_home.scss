@@ -911,7 +911,7 @@
     flex-wrap: nowrap;
     justify-content: flex-start;
     column-gap: calc(var(--m) * 8);
-    overflow-x: auto;
+    overflow: auto hidden; // sideways only
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
