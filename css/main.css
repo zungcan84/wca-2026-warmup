@@ -5466,77 +5466,87 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
 .promo .wca-btn__label {
   padding: 0 calc(var(--b) * 23.53);
 }
-.promo__item--btmh {
-  background: #f1f1f1 url("../skin/promo/btmh-bg.svg") center/100% 100% no-repeat;
+.promo__item--rules {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .promo__art {
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: calc(var(--b) * 539);
-  height: auto;
-}
-.promo__logo {
-  position: absolute;
-  top: calc(var(--b) * 35.19);
-  right: calc(var(--b) * 31.7);
-  width: calc(var(--b) * 150.323);
-  height: auto;
-}
-.promo__headline {
-  position: absolute;
-  top: calc(var(--b) * 35.19);
-  left: calc(var(--b) * 40);
-  width: calc(var(--b) * 364);
-}
-.promo__headline img {
-  display: block;
+  inset: 0;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
 }
-.promo__sub {
-  position: absolute;
-  top: calc(var(--b) * 285);
-  left: calc(var(--b) * 84);
-  width: calc(var(--b) * 290);
-  color: #6a6a6a;
-  font-size: max(var(--b) * 16, 10px);
-  line-height: 1.2;
-  letter-spacing: -0.07em;
-}
-.promo__offer {
-  position: absolute;
-  bottom: calc(var(--b) * 53);
-  left: calc(var(--b) * 84);
-}
-.promo__offer-text {
-  margin-bottom: calc(var(--b) * 30);
-  color: rgba(0, 0, 0, 0.8);
-  font-size: calc(var(--b) * 23);
-  line-height: 1.1;
-  white-space: nowrap;
-}
-.promo__offer-text strong {
-  color: #8d0e18;
-  font-family: var(--font-title);
-  font-weight: 400;
-}
-.promo__item--album {
+.promo__card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: calc(var(--b) * 29);
-  background: #000;
+  width: calc(var(--b) * 614);
+  padding: calc(var(--b) * 60) 0;
+  background: #fff;
+}
+.promo__logo {
+  width: calc(var(--b) * 171.646);
+  height: auto;
 }
 .promo__name {
-  color: #fafafa;
+  margin: calc(var(--b) * 18) 0 calc(var(--b) * 50);
+  color: #000;
   font-family: var(--font-title);
-  font-size: calc(var(--b) * 57.135);
+  font-size: calc(var(--b) * 40);
   font-weight: 400;
-  line-height: 0.96;
-  letter-spacing: -0.03em;
-  text-align: center;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.promo__item--recap {
+  background: #ff4a39;
+  color: #fff;
+}
+.promo__item--recap .wca-btn {
+  position: absolute;
+  top: calc(var(--b) * 50);
+  right: calc(var(--b) * 50);
+}
+.promo__rays {
+  position: absolute;
+  top: calc(var(--b) * -360);
+  left: calc(var(--b) * -429);
+  width: calc(var(--b) * 2450);
+  max-width: none;
+  height: auto;
+}
+.promo__kv {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--b) * 925);
+  max-width: none;
+  height: auto;
+}
+.promo__text {
+  position: absolute;
+  top: calc(var(--b) * 50);
+  left: calc(var(--b) * 50);
+  width: calc(var(--b) * 483);
+}
+.promo__title {
+  font-family: var(--font-title);
+  font-size: calc(var(--b) * 40);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-box: trim-both cap alphabetic;
+}
+.promo__desc {
+  margin-top: calc(var(--b) * 32);
+  font-size: max(var(--b) * 16.058, 11px);
+  line-height: 1.41;
+  letter-spacing: -0.06em;
+  opacity: 0.8;
+  text-box: trim-both cap alphabetic;
 }
 @media (max-width: 767px) {
   .promo .wca-btn {
@@ -5550,43 +5560,49 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
   .promo .wca-btn__label {
     padding: 0 calc(var(--b) * 18);
   }
-  .promo__item--btmh {
-    height: calc(var(--b) * 664);
+  .promo__item--rules {
+    height: calc(var(--b) * 402);
   }
-  .promo__item--album {
-    height: calc(var(--b) * 300);
-    gap: calc(var(--b) * 24);
-  }
-  .promo__name {
-    font-size: calc(var(--b) * 44);
-  }
-  .promo__art {
-    width: calc(var(--b) * 360);
+  .promo__card {
+    width: calc(var(--b) * 322);
+    padding: calc(var(--b) * 36) 0;
   }
   .promo__logo {
-    top: calc(var(--b) * 28);
-    right: calc(var(--b) * 20);
-    width: calc(var(--b) * 96);
+    width: calc(var(--b) * 128);
   }
-  .promo__headline {
-    top: calc(var(--b) * 28);
-    left: calc(var(--b) * 12);
-    width: calc(var(--b) * 248);
+  .promo__name {
+    margin: calc(var(--b) * 12) 0 calc(var(--b) * 28);
+    font-size: calc(var(--b) * 22);
   }
-  .promo__sub {
-    top: calc(var(--b) * 200);
-    left: calc(var(--b) * 20);
-    width: calc(var(--b) * 250);
-    font-size: calc(var(--b) * 14);
+  .promo__item--recap {
+    height: calc(var(--b) * 560);
   }
-  .promo__offer {
-    top: calc(var(--b) * 254);
-    bottom: auto;
+  .promo__item--recap .wca-btn {
+    top: calc(var(--b) * 236);
+    right: auto;
     left: calc(var(--b) * 20);
   }
-  .promo__offer-text {
-    margin-bottom: calc(var(--b) * 18);
-    font-size: calc(var(--b) * 18);
+  .promo__rays {
+    top: calc(var(--b) * -330);
+    left: calc(var(--b) * -630);
+    width: calc(var(--b) * 1900);
+  }
+  .promo__kv {
+    right: calc(var(--b) * -60);
+    width: calc(var(--b) * 590);
+  }
+  .promo__text {
+    top: calc(var(--b) * 36);
+    left: calc(var(--b) * 20);
+    width: calc(var(--b) * 362);
+  }
+  .promo__title {
+    font-size: calc(var(--b) * 32);
+  }
+  .promo__desc {
+    margin-top: calc(var(--b) * 24);
+    font-size: calc(var(--b) * 15);
+    letter-spacing: -0.04em;
   }
 }
 

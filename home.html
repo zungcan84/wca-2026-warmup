@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "afe86d2a6a";
+      window.WCA_VERSION = "58642c3e59";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -61,8 +61,8 @@
       // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
       if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
     </script>
-    <link rel="stylesheet" href="css/main.css?v=afe86d2a6a" />
-    <script type="module" src="js/importHtml.js?v=afe86d2a6a"></script>
+    <link rel="stylesheet" href="css/main.css?v=58642c3e59" />
+    <script type="module" src="js/importHtml.js?v=58642c3e59"></script>
   </head>
 
   <body data-page="home" data-stage="vote">
@@ -174,29 +174,31 @@
       </section>
 
       <!-- Two banners: Figma 1155:5161 (scss/_promo.scss). They belong above "Hội đồng thẩm định" -->
-      <section class="promo" aria-label="Hoạt động đồng hành">
-        <article class="promo__item promo__item--btmh">
-          <img class="promo__art" src="skin/promo/btmh-art.webp" width="1078" height="860" loading="lazy" alt="" />
-          <img class="promo__logo" src="skin/promo/btmh-logo.svg" width="151" height="66" loading="lazy" alt="Bảo Tín Mạnh Hải" />
-          <h2 class="promo__headline">
-            <img src="skin/promo/btmh-title.svg" width="364" height="234" loading="lazy" alt="Trái Tim Giữ Điều Quý Giá" />
-          </h2>
-          <p class="promo__sub">Gửi mong cầu vô sự, mong điều quý giá nhất được gìn giữ từ Bảo Tín Mạnh Hải</p>
-          <div class="promo__offer">
-            <p class="promo__offer-text">
-              Với <strong>10 lượt</strong> bình chọn,<br />bạn sẽ nhận được <strong>01 lượt</strong><br />tham gia vòng quay may mắn
-            </p>
-            <a class="wca-btn wca-btn--solid" href="#" title="Tham gia vòng quay may mắn">
+      <section class="promo" aria-label="Chủ đề và thể lệ, nhìn lại WeChoice Awards 2025">
+        <article class="promo__item promo__item--rules">
+          <img class="promo__art" src="skin/promo/rules-art.webp" width="1912" height="1200" loading="lazy" alt="" />
+          <div class="promo__card">
+            <img class="promo__logo" src="skin/promo/wca26-logo.svg" width="172" height="28" loading="lazy" alt="WCA 26" />
+            <h2 class="promo__name">Chủ đề và Thể lệ WCA 26</h2>
+            <a class="wca-btn wca-btn--solid" href="about.html" title="Chủ đề và Thể lệ WCA 26">
               <span class="wca-btn__icon"><img src="skin/cta-arrow-white.svg" width="24" height="24" alt="" /></span>
-              <span class="wca-btn__label">Tham gia ngay</span>
+              <span class="wca-btn__label">Tìm hiểu thêm</span>
             </a>
           </div>
         </article>
-        <article class="promo__item promo__item--album">
-          <h2 class="promo__name">album<br />Mipa adib</h2>
-          <a class="wca-btn wca-btn--solid wca-btn--light" href="#" title="Tham gia album Mipa adib">
+        <article class="promo__item promo__item--recap">
+          <img class="promo__rays" src="skin/promo/recap-rays.svg" width="2450" height="2450" loading="lazy" alt="" />
+          <img class="promo__kv" src="skin/promo/recap-kv.webp" width="1850" height="842" loading="lazy" alt="" />
+          <div class="promo__text">
+            <h2 class="promo__title">Nhìn lại WeChoice<br />Awards 2025</h2>
+            <p class="promo__desc">
+              Kể câu chuyện mới về một Việt Nam vươn mình, kiêu hãnh, căng tràn nhiệt huyết và tinh thần cống hiến cho tương lai.
+              Một câu chuyện mà bất cứ ai trong chúng ta, dù bình dị, nhỏ bé, đều thấy mình là một phần trong đó.
+            </p>
+          </div>
+          <a class="wca-btn wca-btn--solid wca-btn--light" href="#" title="WeChoice Awards 2025">
             <span class="wca-btn__icon"><img src="skin/cta-arrow-white.svg" width="24" height="24" alt="" /></span>
-            <span class="wca-btn__label">Tham gia ngay</span>
+            <span class="wca-btn__label">WeChoice Awards 2025</span>
           </a>
         </article>
       </section>
@@ -350,10 +352,10 @@
       <div data-html-module="assets/html-modules/submit-popup.html"></div>
     </main>
 
-    <script src="js/loader.js?v=afe86d2a6a"></script>
-    <script src="js/jquery-4.0.0.slim.min.js?v=afe86d2a6a"></script>
-    <script src="js/swiper-bundle.min.js?v=afe86d2a6a"></script>
-    <script src="js/fancybox.umd.js?v=afe86d2a6a"></script>
-    <script type="module" src="js/init-dist.js?v=afe86d2a6a"></script>
+    <script src="js/loader.js?v=58642c3e59"></script>
+    <script src="js/jquery-4.0.0.slim.min.js?v=58642c3e59"></script>
+    <script src="js/swiper-bundle.min.js?v=58642c3e59"></script>
+    <script src="js/fancybox.umd.js?v=58642c3e59"></script>
+    <script type="module" src="js/init-dist.js?v=58642c3e59"></script>
   </body>
 </html>
