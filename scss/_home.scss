@@ -940,6 +940,14 @@
   gap: 2rem;
   padding: 12rem 5rem 2rem;
   content-visibility: auto;
+
+  // as far below the news as the news are below the timeline
+  @media (min-width: 1200px) {
+    [data-page="home"] & {
+      padding-top: 18rem;
+    }
+  }
+
   contain-intrinsic-size: auto 28.6rem;
 
   &__brand {

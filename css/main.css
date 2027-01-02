@@ -3867,6 +3867,13 @@ html:not(.is-frame-scroll) .home-layout {
   gap: 2rem;
   padding: 12rem 5rem 2rem;
   content-visibility: auto;
+}
+@media (min-width: 1200px) {
+  [data-page=home] .site-footer {
+    padding-top: 18rem;
+  }
+}
+.site-footer {
   contain-intrinsic-size: auto 28.6rem;
 }
 .site-footer__brand {
