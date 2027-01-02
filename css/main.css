@@ -3471,12 +3471,12 @@ html:not(.is-frame-scroll) .home-layout {
   contain-intrinsic-size: auto 100rem;
 }
 .timeline__head {
+  --u: min(100vw / 1920, 100vh / 860);
   display: flex;
-  gap: 2.4rem;
   padding: 18rem 5.0182rem 6rem;
 }
 .timeline__label {
-  flex: 0 0 42.4rem;
+  flex: 0 0 calc(var(--u) * 364 - 5.0182rem);
   font-family: var(--font-title);
   font-size: 1.8rem;
   line-height: 1.1;
@@ -3494,6 +3494,11 @@ html:not(.is-frame-scroll) .home-layout {
   text-transform: uppercase;
   white-space: nowrap;
   text-box: trim-both cap alphabetic;
+}
+@media (min-width: 1200px) {
+  .timeline__title {
+    margin-left: -0.06em;
+  }
 }
 .timeline__list {
   display: flex;

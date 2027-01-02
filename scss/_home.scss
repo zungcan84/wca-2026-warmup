@@ -471,14 +471,16 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 100rem;
 
+  // the title starts where the cards of the voting grid above do: ranking + 24 px, in its unit (_hero-vote.scss)
   &__head {
+    --u: min(100vw / 1920, 100vh / 860);
+
     display: flex;
-    gap: 2.4rem;
     padding: 18rem 5.0182rem 6rem;
   }
 
   &__label {
-    flex: 0 0 42.4rem;
+    flex: 0 0 calc(var(--u) * 364 - 5.0182rem);
     font-family: var(--font-title);
     font-size: 1.8rem;
     line-height: 1.1;
@@ -497,6 +499,11 @@
     text-transform: uppercase;
     white-space: nowrap;
     text-box: trim-both cap alphabetic;
+
+    // the letters themselves, not the space in front of them
+    @media (min-width: 1200px) {
+      margin-left: -0.06em;
+    }
   }
 
   &__list {

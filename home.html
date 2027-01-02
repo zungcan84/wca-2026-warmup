@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "88e0f0f1c8";
+      window.WCA_VERSION = "728e654550";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -61,8 +61,8 @@
       // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
       if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
     </script>
-    <link rel="stylesheet" href="css/main.css?v=88e0f0f1c8" />
-    <script type="module" src="js/importHtml.js?v=88e0f0f1c8"></script>
+    <link rel="stylesheet" href="css/main.css?v=728e654550" />
+    <script type="module" src="js/importHtml.js?v=728e654550"></script>
   </head>
 
   <body data-page="home" data-stage="vote">
@@ -180,7 +180,7 @@
           <h2 class="timeline__title">Các mốc thời gian của<br class="u-hide-mob" /> WeChoice Awards 2026</h2>
         </header>
         <ol class="timeline__list">
-          <li class="timeline__item timeline-item timeline-item--active">
+          <li class="timeline__item timeline-item">
             <div class="timeline-item__thumb">
               <img
                 class="timeline-item__img"
@@ -195,7 +195,7 @@
               <div class="timeline-item__info">
                 <p class="timeline-item__status">
                   <i class="timeline-item__dot" aria-hidden="true"></i>
-                  <span>Đang diễn ra</span>
+                  <span>Đã diễn ra</span>
                 </p>
                 <p class="timeline-item__date">21.12.2026<br />4.1.2027</p>
               </div>
@@ -207,7 +207,7 @@
               </div>
             </div>
           </li>
-          <li class="timeline__item timeline-item">
+          <li class="timeline__item timeline-item timeline-item--active">
             <div class="timeline-item__thumb">
               <img
                 class="timeline-item__img"
@@ -221,7 +221,7 @@
             <div class="timeline-item__body">
               <div class="timeline-item__info">
                 <p class="timeline-item__status">
-                  <i class="timeline-item__dot" aria-hidden="true"></i><span>Sắp diễn ra</span>
+                  <i class="timeline-item__dot" aria-hidden="true"></i><span>Đang diễn ra</span>
                 </p>
                 <p class="timeline-item__date">8.1.2027<br />22.1.2027</p>
               </div>
@@ -322,10 +322,10 @@
       <div data-html-module="assets/html-modules/submit-popup.html"></div>
     </main>
 
-    <script src="js/loader.js?v=88e0f0f1c8"></script>
-    <script src="js/jquery-4.0.0.slim.min.js?v=88e0f0f1c8"></script>
-    <script src="js/swiper-bundle.min.js?v=88e0f0f1c8"></script>
-    <script src="js/fancybox.umd.js?v=88e0f0f1c8"></script>
-    <script type="module" src="js/init-dist.js?v=88e0f0f1c8"></script>
+    <script src="js/loader.js?v=728e654550"></script>
+    <script src="js/jquery-4.0.0.slim.min.js?v=728e654550"></script>
+    <script src="js/swiper-bundle.min.js?v=728e654550"></script>
+    <script src="js/fancybox.umd.js?v=728e654550"></script>
+    <script type="module" src="js/init-dist.js?v=728e654550"></script>
   </body>
 </html>
