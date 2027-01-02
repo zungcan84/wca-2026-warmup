@@ -222,6 +222,20 @@ body[data-stage="vote"]:not([data-page="detail"]) {
     pointer-events: none;
   }
 
+  // the home page shows the list of all nominees (openList in hero.js): nothing but the grid and the footer
+  &.is-list {
+    ~ :is(.promo, .timeline, .news),
+    .vote-grid__bar,
+    .hero-vote__grid .vote-grid__more {
+      display: none;
+    }
+
+    // on the way there nothing of the ribbon shows up once more
+    .hero-vote__stage > :not(.hero-vote__canvas, .hero-vote__ghosts) {
+      visibility: hidden;
+    }
+  }
+
   // zone 1 next to the hero and the grid; phones: a bar at the bottom of the screen for both
   &__side {
     position: absolute;
@@ -1447,7 +1461,8 @@ body[data-stage="vote"]:not([data-page="detail"]) {
     }
   }
 
-  .vote-grid__more {
+  // its copy fades on the way to the list as well
+  @at-root :is(.vote-grid, .hero-vote__ghosts) .vote-grid__more {
     display: grid;
     place-items: center;
     box-sizing: border-box;

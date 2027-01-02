@@ -26,6 +26,8 @@ Link xem: https://zungcan84.github.io/wca-2026-warmup/
 
 **Home, section 2 (lưới đề cử)**: [Figma 907:11106](https://www.figma.com/design/ldkeTgIeWGqC0IsuNbPup6/?node-id=907-11106) · `js/home/grid.js`, `.vote-grid` và `.vote-card` trong `scss/_hero-vote.scss`. Hiệu ứng ảnh bay giữa ribbon và lưới: `toGrid`, `toRibbon` trong `js/home/hero.js`. Banner từng hạng mục khai báo ở `BANNERS` đầu file `grid.js` (ảnh 2400 × 684); hạng mục chưa có ảnh thì hiện tên trên nền đen.
 
+**Từ Home sang danh sách đề cử** ("Xem thêm đề cử", hạng mục trong menu): `openList` trong `js/home/hero.js`. Home đổi ngay thành trang danh sách, không tải lại, để ảnh bay được tới chỗ mới; địa chỉ đổi sang `danh-sach-de-cu.html#...` bằng `history.pushState`, bấm Back trả Home về đúng chỗ cũ. Mở thẳng địa chỉ đó thì chạy file `danh-sach-de-cu.html`, nên sửa nội dung thì sửa cả hai nơi.
+
 **Home, bảng xếp hạng (zone 1)**: [Figma 1240:5025](https://www.figma.com/design/ldkeTgIeWGqC0IsuNbPup6/?node-id=1240-5025), mobile [1294:17308](https://www.figma.com/design/ldkeTgIeWGqC0IsuNbPup6/?node-id=1294-17308) · `js/home/ranking.js`. Thanh trên cùng luôn đứng yên và mang tên hạng mục đang xem; mỗi nấc lăn chuột hoặc mỗi lần vuốt chuyển đúng một hạng mục, luôn hiện đủ đề cử từ vị trí số 1.
 
 Trạng thái dùng 3 mức: **đang làm**, **đã duyệt**, **đã bàn giao**.

@@ -4154,6 +4154,14 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
   left: 0;
   pointer-events: none;
 }
+.hero-vote.is-list ~ :is(.promo, .timeline, .news),
+.hero-vote.is-list .vote-grid__bar,
+.hero-vote.is-list .hero-vote__grid .vote-grid__more {
+  display: none;
+}
+.hero-vote.is-list .hero-vote__stage > :not(.hero-vote__canvas, .hero-vote__ghosts) {
+  visibility: hidden;
+}
 .hero-vote__side {
   position: absolute;
   inset: 0 auto 0 0;
@@ -5156,7 +5164,7 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
 .vote-grid.is-moving .vote-card__info::after {
   opacity: 0;
 }
-.vote-grid .vote-grid__more {
+:is(.vote-grid, .hero-vote__ghosts) .vote-grid__more {
   display: grid;
   place-items: center;
   box-sizing: border-box;
@@ -5171,13 +5179,14 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
   transition: background-color 0.25s;
 }
 @media (hover: hover) {
-  .vote-grid .vote-grid__more:hover {
+  :is(.vote-grid, .hero-vote__ghosts) .vote-grid__more:hover {
     background: #d6d6d6;
   }
 }
-.vote-grid .vote-grid__more.is-held {
+:is(.vote-grid, .hero-vote__ghosts) .vote-grid__more.is-held {
   background: #d6d6d6;
 }
+
 @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
   .vote-grid {
     padding-left: 0;

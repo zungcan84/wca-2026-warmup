@@ -24,5 +24,8 @@ export const listPage = () => {
   };
   const panel = rankPanel({ hero, grid, narrow: isNarrow(), category: () => CATEGORIES[0], pick: goToCategory, busy: run.busy });
   grid.onChange(panel.syncCategory);
-  document.addEventListener(GO_CATEGORY, (e) => goToCategory(e.detail));
+  document.addEventListener(GO_CATEGORY, (e) => {
+    e.preventDefault();
+    goToCategory(e.detail);
+  });
 };
