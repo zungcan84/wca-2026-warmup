@@ -1130,14 +1130,13 @@ body[data-stage="vote"]:not([data-page="detail"]) {
       display: none;
     }
 
-    // on the line of "Xem chi tiết", at the other end of it; same letters, 12u around them to tap on
+    // on the line of "Xem chi tiết", at the other end of it; letters as in "/21"; 12u around them to tap on
     &__more {
       right: calc(var(--u) * 8);
       bottom: calc(var(--bar) + var(--u) * 8);
       height: calc(var(--u) * 56);
       padding: 0 calc(var(--u) * 12);
-      font-family: var(--font-title);
-      font-size: text(14, 12px);
+      font-size: text(12);
       letter-spacing: 0.01em;
 
       img {

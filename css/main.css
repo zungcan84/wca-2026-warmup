@@ -4909,8 +4909,7 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
     bottom: calc(var(--bar) + var(--u) * 8);
     height: calc(var(--u) * 56);
     padding: 0 calc(var(--u) * 12);
-    font-family: var(--font-title);
-    font-size: max(var(--u) * 14, 12px);
+    font-size: max(var(--u) * 12, 11px);
     letter-spacing: 0.01em;
   }
   .hero-vote__more img {
