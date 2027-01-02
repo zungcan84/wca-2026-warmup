@@ -200,7 +200,7 @@
     text-decoration: none;
     transition: color 0.2s, background-color 0.2s;
 
-    // as every list of categories (.nomination-filter__link, .hero-vote__rank-link), but the text stays as it is
+    // as every list of categories (.hero-vote__rank-link), but the text stays as it is
     @include hover {
       background: #e4e4e4;
       color: #000;

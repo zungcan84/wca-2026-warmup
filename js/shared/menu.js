@@ -17,8 +17,7 @@ export const sectionTop = (section) =>
 export const LEAVE_HERO = "wca:leave-hero"; // the pinned hero of the home page (js/home/hero.js) lets go at once
 
 export const CATEGORY_KEY = "wca-category"; // category picked in the menu of another page
-export const pickCategory = (name) =>
-  [...document.querySelectorAll(".nomination-filter__link")].find((link) => link.title === name)?.click();
+export const GO_CATEGORY = "wca:go-category"; // a category was picked in the menu of the home page: js/home/hero.js leads there
 
 export const siteMenu = () => {
   const header = document.querySelector(".site-header");
@@ -68,7 +67,7 @@ export const siteMenu = () => {
     // already on that page: just go there
     e.preventDefault();
     open(false);
-    if (category) pickCategory(category);
+    if (category) return document.dispatchEvent(new CustomEvent(GO_CATEGORY, { detail: category }));
     const section = id && document.getElementById(id);
     if (section) document.dispatchEvent(new CustomEvent(LEAVE_HERO));
     scrollToTop(section ? sectionTop(section) : 0, "smooth");

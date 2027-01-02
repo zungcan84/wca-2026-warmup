@@ -6,10 +6,8 @@ import { onPageScroll } from "./util.js";
 
 // ── Scroll effects: reveal elements as they enter the viewport + parallax on large images ──
 const REVEAL_SELECTORS = [
-  ".article-list--nominee .article-item",
   ".timeline__head",
   ".timeline-item",
-  ".recap__inner",
   ".news__title",
   ".article-list--news .article-item"
 ];
@@ -17,17 +15,8 @@ const REVEAL_SELECTORS = [
 // `amount` = fallback max shift (fraction of the frame height); the live value is read from the element's
 // CSS custom property `--parallax` (per breakpoint) and must stay inside the over-scan defined in CSS
 const PARALLAX_TARGETS = [
-  { selector: ".timeline-item__img", amount: 0.16 },
-  { selector: ".recap", amount: 0.16 }
+  { selector: ".timeline-item__img", amount: 0.16 }
 ];
-
-// About belongs to the opening sequence (pageIntro), so it is registered only after the nav has appeared.
-// Mobile: title → label → "scroll" hint → text + button. Desktop: head, then title.
-const ABOUT_REVEAL = {
-  mobile: [".about__title", ".about__label", ".about__scroll", ".about__content"],
-  desktop: [".about__head", ".about__title"]
-};
-const ABOUT_STAGGER = { mobile: 0.3, desktop: 0.08 };
 
 let revealObserver = null;
 let isParallaxBound = false;
@@ -63,20 +52,6 @@ const ensureRevealObserver = () => {
   }
 };
 
-export const revealAbout = () => {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  ensureRevealObserver();
-  const mode = matchMedia("(max-width: 767px)").matches ? "mobile" : "desktop";
-  const els = ABOUT_REVEAL[mode].map((s) => document.querySelector(s)).filter(Boolean);
-  els.forEach((el, i) => {
-    el.style.setProperty("--rd", `${i * ABOUT_STAGGER[mode]}s`);
-    el.setAttribute("data-reveal", "");
-    revealObserver.observe(el);
-  });
-  // the stagger is only for the opening; what is reached later by scrolling shows at once
-  setTimeout(() => els.forEach((el) => !el.classList.contains("is-in") && el.style.setProperty("--rd", "0s")), 1500);
-};
-
 const registerReveal = () => {
   ensureRevealObserver();
 
@@ -91,30 +66,9 @@ const registerReveal = () => {
   }
 };
 
-// Nomination banner, the further back the slower: loose shapes (drawn faster in nominationCover) → copy 0.9× → artwork 0.8×.
-// Values are the share of the scroll distance each layer falls behind the page.
-const COVER_LAG = { copy: 0.1, artwork: 0.2 };
-const COVER_OVERSCAN = 0.06; // the canvas is scaled 1.12 in _home.scss → 6% spare on each edge
-
-const updateCoverParallax = (vh) => {
-  const banner = document.querySelector(".nomination__cover");
-  if (!banner) return;
-  const r = banner.getBoundingClientRect();
-  if (r.bottom < -100 || r.top > vh + 100) return;
-  const dist = vh / 2 - (r.top + r.height / 2); // > 0: banner is above the viewport centre
-  const spare = r.height * COVER_OVERSCAN;
-  // never slide further than the spare artwork + the part of the banner that is off screen
-  const down = spare + Math.max(0, -r.top);
-  const up = spare + Math.max(0, r.bottom - vh);
-  const artwork = Math.max(-up, Math.min(down, dist * COVER_LAG.artwork));
-  banner.style.setProperty("--art-y", `${artwork.toFixed(1)}px`);
-  banner.style.setProperty("--copy-y", `${(dist * COVER_LAG.copy).toFixed(1)}px`);
-};
-
 const updateParallax = () => {
   parallaxFrame = 0;
   const vh = window.innerHeight;
-  updateCoverParallax(vh);
   parallaxItems.forEach(({ live }, el) => {
     const box = el.matches("img, canvas") ? el.parentElement : el;
     const r = box.getBoundingClientRect();

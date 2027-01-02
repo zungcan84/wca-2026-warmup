@@ -598,7 +598,6 @@ body[data-stage="vote"]:not([data-page="detail"]) {
     white-space: nowrap;
     transition: color 0.2s, background-color 0.2s;
 
-    // as the list of categories further down the page (.nomination-filter__link)
     @include hover {
       background: #e4e4e4;
       color: #000;

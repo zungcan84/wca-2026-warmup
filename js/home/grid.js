@@ -68,6 +68,7 @@ export const nomineeGrid = (root, categories, nomineesOf) => {
   const shown = () => ROWS * columns;
   const sections = categories.map((category) => {
     const el = make("section", "vote-grid__section");
+    el.dataset.category = category; // js/shared/opening.js
     const banner = makeBanner(category);
     const list = make("div", "vote-grid__list");
     const cards = nomineesOf(category).map(makeCard);

@@ -276,7 +276,6 @@ html:not(.is-frame-scroll) .home-layout {
 
 // mobile: two columns, 8 px of the 402 px design
 @media (max-width: 767px) {
-  .article-list--nominee .article-item:nth-child(odd):not(:last-child) .article-card__info::after,
   .article-list--news .article-item:not(:last-child) .article-card__info::after {
     display: block;
     right: calc(var(--m) * -8);
