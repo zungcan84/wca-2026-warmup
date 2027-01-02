@@ -1683,8 +1683,9 @@ body[data-stage="vote"]:not([data-page="detail"]) {
   }
 }
 
-// ── buttons of the home page ── Figma 1294:20736: black circle, plain text next to it (white on dark grounds, --light)
-[data-page="home"][data-stage="vote"] .wca-btn {
+// ── buttons of the home page ── Figma 1294:20736: black circle, plain text next to it (white on dark grounds, --light).
+// --solid: text in a pill, on the two banners (_promo.scss)
+[data-page="home"][data-stage="vote"] .wca-btn:not(.wca-btn--solid) {
   --u: min(100vw / 1920, 100vh / 860);
   --btn-h: max(var(--u) * 32, 26px);
   --btn-gap: 0px;

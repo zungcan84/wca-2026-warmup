@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "b5d07cb5cd";
+      window.WCA_VERSION = "34862fa3db";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -61,8 +61,8 @@
       // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
       if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
     </script>
-    <link rel="stylesheet" href="css/main.css?v=b5d07cb5cd" />
-    <script type="module" src="js/importHtml.js?v=b5d07cb5cd"></script>
+    <link rel="stylesheet" href="css/main.css?v=34862fa3db" />
+    <script type="module" src="js/importHtml.js?v=34862fa3db"></script>
   </head>
 
   <body data-page="home" data-stage="vote">
@@ -171,6 +171,34 @@
 
         <!-- section 2: every category as a grid, filled by js/home/grid.js -->
         <div class="hero-vote__grid vote-grid" id="tat-ca-de-cu"></div>
+      </section>
+
+      <!-- Two banners: Figma 1155:5161 (scss/_promo.scss). They belong above "Hội đồng thẩm định" -->
+      <section class="promo" aria-label="Hoạt động đồng hành">
+        <article class="promo__item promo__item--btmh">
+          <img class="promo__art" src="skin/promo/btmh-art.webp" width="1078" height="860" loading="lazy" alt="" />
+          <img class="promo__logo" src="skin/promo/btmh-logo.svg" width="151" height="66" loading="lazy" alt="Bảo Tín Mạnh Hải" />
+          <h2 class="promo__headline">
+            <img src="skin/promo/btmh-title.svg" width="364" height="234" loading="lazy" alt="Trái Tim Giữ Điều Quý Giá" />
+          </h2>
+          <p class="promo__sub">Gửi mong cầu vô sự, mong điều quý giá nhất được gìn giữ từ Bảo Tín Mạnh Hải</p>
+          <div class="promo__offer">
+            <p class="promo__offer-text">
+              Với <strong>10 lượt</strong> bình chọn,<br />bạn sẽ nhận được <strong>01 lượt</strong><br />tham gia vòng quay may mắn
+            </p>
+            <a class="wca-btn wca-btn--solid" href="#" title="Tham gia vòng quay may mắn">
+              <span class="wca-btn__icon"><img src="skin/cta-arrow-white.svg" width="24" height="24" alt="" /></span>
+              <span class="wca-btn__label">Tham gia ngay</span>
+            </a>
+          </div>
+        </article>
+        <article class="promo__item promo__item--album">
+          <h2 class="promo__name">album<br />Mipa adib</h2>
+          <a class="wca-btn wca-btn--solid wca-btn--light" href="#" title="Tham gia album Mipa adib">
+            <span class="wca-btn__icon"><img src="skin/cta-arrow-white.svg" width="24" height="24" alt="" /></span>
+            <span class="wca-btn__label">Tham gia ngay</span>
+          </a>
+        </article>
       </section>
 
       <!-- Timeline -->
@@ -322,10 +350,10 @@
       <div data-html-module="assets/html-modules/submit-popup.html"></div>
     </main>
 
-    <script src="js/loader.js?v=b5d07cb5cd"></script>
-    <script src="js/jquery-4.0.0.slim.min.js?v=b5d07cb5cd"></script>
-    <script src="js/swiper-bundle.min.js?v=b5d07cb5cd"></script>
-    <script src="js/fancybox.umd.js?v=b5d07cb5cd"></script>
-    <script type="module" src="js/init-dist.js?v=b5d07cb5cd"></script>
+    <script src="js/loader.js?v=34862fa3db"></script>
+    <script src="js/jquery-4.0.0.slim.min.js?v=34862fa3db"></script>
+    <script src="js/swiper-bundle.min.js?v=34862fa3db"></script>
+    <script src="js/fancybox.umd.js?v=34862fa3db"></script>
+    <script type="module" src="js/init-dist.js?v=34862fa3db"></script>
   </body>
 </html>

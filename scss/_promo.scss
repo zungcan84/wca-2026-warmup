@@ -1,0 +1,202 @@
+// ── Two banners next to each other ── Figma 1155:5161, home page between the voting grid and "Hội đồng thẩm định"
+// The artwork is an image; title, texts and buttons stay real. --b = 1 px of a banner of 956 × 600.
+.promo {
+  --b: calc((100vw - 0.8rem) / 2 / 956);
+
+  display: flex;
+  gap: 0.8rem;
+  padding-top: 18rem;
+
+  // stacked: each as wide as the page
+  @media (max-width: 1199px) {
+    --b: calc(100vw / 956);
+
+    flex-direction: column;
+    padding-top: 6rem;
+  }
+
+  // no phone design yet: same parts, one below the other
+  @media (max-width: 767px) {
+    --b: var(--m);
+
+    gap: calc(var(--m) * 8);
+    padding-top: calc(var(--m) * 40);
+  }
+
+  &__item {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    height: calc(var(--b) * 600);
+    overflow: hidden;
+
+    @media (max-width: 1199px) {
+      flex: none;
+    }
+  }
+
+  .wca-btn {
+    --btn-h: calc(var(--b) * 50);
+    --btn-gap: calc(var(--b) * 4);
+
+    font-size: max(calc(var(--b) * 16), 11px);
+
+    &__icon img {
+      width: calc(var(--b) * 23.81);
+      height: calc(var(--b) * 23.81);
+    }
+
+    &__label {
+      padding: 0 calc(var(--b) * 23.53);
+    }
+  }
+
+  // ── Bảo Tín Mạnh Hải ──
+  &__item--btmh {
+    background: #f1f1f1 url("../skin/promo/btmh-bg.svg") center / 100% 100% no-repeat;
+  }
+
+  &__art {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: calc(var(--b) * 539);
+    height: auto;
+  }
+
+  &__logo {
+    position: absolute;
+    top: calc(var(--b) * 35.19);
+    right: calc(var(--b) * 31.7);
+    width: calc(var(--b) * 150.323);
+    height: auto;
+  }
+
+  &__headline {
+    position: absolute;
+    top: calc(var(--b) * 35.19);
+    left: calc(var(--b) * 40);
+    width: calc(var(--b) * 364);
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  &__sub {
+    position: absolute;
+    top: calc(var(--b) * 285);
+    left: calc(var(--b) * 84);
+    width: calc(var(--b) * 290);
+    color: #6a6a6a;
+    font-size: max(calc(var(--b) * 16), 10px);
+    line-height: 1.2;
+    letter-spacing: -0.07em;
+  }
+
+  &__offer {
+    position: absolute;
+    bottom: calc(var(--b) * 53);
+    left: calc(var(--b) * 84);
+  }
+
+  &__offer-text {
+    margin-bottom: calc(var(--b) * 30);
+    color: rgba(0, 0, 0, 0.8);
+    font-size: calc(var(--b) * 23);
+    line-height: 1.1;
+    white-space: nowrap;
+
+    strong {
+      color: #8d0e18;
+      font-family: var(--font-title);
+      font-weight: 400;
+    }
+  }
+
+  // ── album ──
+  &__item--album {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--b) * 29);
+    background: #000;
+  }
+
+  &__name {
+    color: #fafafa;
+    font-family: var(--font-title);
+    font-size: calc(var(--b) * 57.135);
+    font-weight: 400;
+    line-height: 0.96;
+    letter-spacing: -0.03em;
+    text-align: center;
+  }
+
+  @media (max-width: 767px) {
+    .wca-btn {
+      --btn-h: calc(var(--b) * 40);
+
+      font-size: calc(var(--b) * 14);
+
+      &__icon img {
+        width: calc(var(--b) * 20);
+        height: calc(var(--b) * 20);
+      }
+
+      &__label {
+        padding: 0 calc(var(--b) * 18);
+      }
+    }
+
+    &__item--btmh {
+      height: calc(var(--b) * 664);
+    }
+
+    &__item--album {
+      height: calc(var(--b) * 300);
+      gap: calc(var(--b) * 24);
+    }
+
+    &__name {
+      font-size: calc(var(--b) * 44);
+    }
+
+    &__art {
+      width: calc(var(--b) * 360);
+    }
+
+    &__logo {
+      top: calc(var(--b) * 28);
+      right: calc(var(--b) * 20);
+      width: calc(var(--b) * 96);
+    }
+
+    &__headline {
+      top: calc(var(--b) * 28);
+      left: calc(var(--b) * 12);
+      width: calc(var(--b) * 248);
+    }
+
+    &__sub {
+      top: calc(var(--b) * 200);
+      left: calc(var(--b) * 20);
+      width: calc(var(--b) * 250);
+      font-size: calc(var(--b) * 14);
+    }
+
+    &__offer {
+      top: calc(var(--b) * 254);
+      bottom: auto;
+      left: calc(var(--b) * 20);
+    }
+
+    &__offer-text {
+      margin-bottom: calc(var(--b) * 18);
+      font-size: calc(var(--b) * 18);
+    }
+  }
+}

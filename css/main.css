@@ -5342,7 +5342,7 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
   animation: hero-in 0.5s 0.65s backwards;
 }
 
-[data-page=home][data-stage=vote] .wca-btn {
+[data-page=home][data-stage=vote] .wca-btn:not(.wca-btn--solid) {
   --u: min(100vw / 1920, 100vh / 860);
   --btn-h: max(var(--u) * 32, 26px);
   --btn-gap: 0px;
@@ -5352,22 +5352,22 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
   letter-spacing: 0.01em;
 }
 @media (max-width: 767px), (max-width: 1199px) and (orientation: portrait) {
-  [data-page=home][data-stage=vote] .wca-btn {
+  [data-page=home][data-stage=vote] .wca-btn:not(.wca-btn--solid) {
     --u: min(100vw / 402, 100svh / 720);
     --btn-h: calc(var(--u) * 32);
   }
 }
-[data-page=home][data-stage=vote] .wca-btn .wca-btn__icon img {
+[data-page=home][data-stage=vote] .wca-btn:not(.wca-btn--solid) .wca-btn__icon img {
   width: calc(var(--btn-h) * 0.625);
   height: calc(var(--btn-h) * 0.625);
 }
-[data-page=home][data-stage=vote] .wca-btn .wca-btn__label {
+[data-page=home][data-stage=vote] .wca-btn:not(.wca-btn--solid) .wca-btn__label {
   flex: none;
   padding: 0 calc(var(--u) * 10);
   border-radius: 0;
   background: none;
 }
-[data-page=home][data-stage=vote] .wca-btn.wca-btn--light {
+[data-page=home][data-stage=vote] .wca-btn:not(.wca-btn--solid).wca-btn--light {
   --btn-bg: #fff;
   --btn-fg: #fff;
 }
@@ -5415,6 +5415,174 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
     transition: none !important;
   }
 }
+.promo {
+  --b: calc((100vw - 0.8rem) / 2 / 956);
+  display: flex;
+  gap: 0.8rem;
+  padding-top: 18rem;
+}
+@media (max-width: 1199px) {
+  .promo {
+    --b: calc(100vw / 956);
+    flex-direction: column;
+    padding-top: 6rem;
+  }
+}
+@media (max-width: 767px) {
+  .promo {
+    --b: var(--m);
+    gap: calc(var(--m) * 8);
+    padding-top: calc(var(--m) * 40);
+  }
+}
+.promo__item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: calc(var(--b) * 600);
+  overflow: hidden;
+}
+@media (max-width: 1199px) {
+  .promo__item {
+    flex: none;
+  }
+}
+.promo .wca-btn {
+  --btn-h: calc(var(--b) * 50);
+  --btn-gap: calc(var(--b) * 4);
+  font-size: max(var(--b) * 16, 11px);
+}
+.promo .wca-btn__icon img {
+  width: calc(var(--b) * 23.81);
+  height: calc(var(--b) * 23.81);
+}
+.promo .wca-btn__label {
+  padding: 0 calc(var(--b) * 23.53);
+}
+.promo__item--btmh {
+  background: #f1f1f1 url("../skin/promo/btmh-bg.svg") center/100% 100% no-repeat;
+}
+.promo__art {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--b) * 539);
+  height: auto;
+}
+.promo__logo {
+  position: absolute;
+  top: calc(var(--b) * 35.19);
+  right: calc(var(--b) * 31.7);
+  width: calc(var(--b) * 150.323);
+  height: auto;
+}
+.promo__headline {
+  position: absolute;
+  top: calc(var(--b) * 35.19);
+  left: calc(var(--b) * 40);
+  width: calc(var(--b) * 364);
+}
+.promo__headline img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.promo__sub {
+  position: absolute;
+  top: calc(var(--b) * 285);
+  left: calc(var(--b) * 84);
+  width: calc(var(--b) * 290);
+  color: #6a6a6a;
+  font-size: max(var(--b) * 16, 10px);
+  line-height: 1.2;
+  letter-spacing: -0.07em;
+}
+.promo__offer {
+  position: absolute;
+  bottom: calc(var(--b) * 53);
+  left: calc(var(--b) * 84);
+}
+.promo__offer-text {
+  margin-bottom: calc(var(--b) * 30);
+  color: rgba(0, 0, 0, 0.8);
+  font-size: calc(var(--b) * 23);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.promo__offer-text strong {
+  color: #8d0e18;
+  font-family: var(--font-title);
+  font-weight: 400;
+}
+.promo__item--album {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--b) * 29);
+  background: #000;
+}
+.promo__name {
+  color: #fafafa;
+  font-family: var(--font-title);
+  font-size: calc(var(--b) * 57.135);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+@media (max-width: 767px) {
+  .promo .wca-btn {
+    --btn-h: calc(var(--b) * 40);
+    font-size: calc(var(--b) * 14);
+  }
+  .promo .wca-btn__icon img {
+    width: calc(var(--b) * 20);
+    height: calc(var(--b) * 20);
+  }
+  .promo .wca-btn__label {
+    padding: 0 calc(var(--b) * 18);
+  }
+  .promo__item--btmh {
+    height: calc(var(--b) * 664);
+  }
+  .promo__item--album {
+    height: calc(var(--b) * 300);
+    gap: calc(var(--b) * 24);
+  }
+  .promo__name {
+    font-size: calc(var(--b) * 44);
+  }
+  .promo__art {
+    width: calc(var(--b) * 360);
+  }
+  .promo__logo {
+    top: calc(var(--b) * 28);
+    right: calc(var(--b) * 20);
+    width: calc(var(--b) * 96);
+  }
+  .promo__headline {
+    top: calc(var(--b) * 28);
+    left: calc(var(--b) * 12);
+    width: calc(var(--b) * 248);
+  }
+  .promo__sub {
+    top: calc(var(--b) * 200);
+    left: calc(var(--b) * 20);
+    width: calc(var(--b) * 250);
+    font-size: calc(var(--b) * 14);
+  }
+  .promo__offer {
+    top: calc(var(--b) * 254);
+    bottom: auto;
+    left: calc(var(--b) * 20);
+  }
+  .promo__offer-text {
+    margin-bottom: calc(var(--b) * 18);
+    font-size: calc(var(--b) * 18);
+  }
+}
+
 .about-page {
   --head: var(--nav-h);
   --stage: calc(100vh - var(--head));
