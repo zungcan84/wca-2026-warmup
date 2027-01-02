@@ -608,15 +608,9 @@
     min-height: 35.3rem;
     // the last lines are trimmed there so that the visible gaps are equal
     padding: 2.0073rem 5.0182rem 5rem;
-    background: #fff;
+    background: #f8f8f8;
     border: solid var(--color-line);
     border-width: 0 var(--bw-r) 0 var(--bw-l);
-  }
-
-  @media (min-width: 1200px) {
-    &__body {
-      background: #f8f8f8;
-    }
   }
 
   &__info {

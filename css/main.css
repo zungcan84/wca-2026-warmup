@@ -3584,14 +3584,9 @@ html:not(.is-frame-scroll) .home-layout {
   gap: 1.6058rem;
   min-height: 35.3rem;
   padding: 2.0073rem 5.0182rem 5rem;
-  background: #fff;
+  background: #f8f8f8;
   border: solid var(--color-line);
   border-width: 0 var(--bw-r) 0 var(--bw-l);
-}
-@media (min-width: 1200px) {
-  .timeline-item__body {
-    background: #f8f8f8;
-  }
 }
 .timeline-item__info {
   display: flex;
