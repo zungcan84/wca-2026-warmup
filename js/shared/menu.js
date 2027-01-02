@@ -56,7 +56,9 @@ export const siteMenu = () => {
     if (!link) return;
     const [file, id] = link.getAttribute("href").split("#");
     const category = link.classList.contains("site-menu__sub-link") && link.textContent.trim();
-    if (file !== `${document.body.dataset.page}.html`) {
+    // the list of all nominees has the categories as well
+    const here = document.body.dataset.page === "list" && category ? "home.html" : `${document.body.dataset.page}.html`;
+    if (file !== here) {
       try {
         if (category) sessionStorage.setItem(CATEGORY_KEY, category);
       } catch {}

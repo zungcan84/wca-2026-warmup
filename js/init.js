@@ -20,6 +20,7 @@ import { categorySelect } from "./shared/submit-popup.js";
 import { pageIntro, landOnSection } from "./shared/opening.js";
 // one page only
 import { heroVote } from "./home/hero.js";
+import { listPage } from "./list/list.js";
 import { aboutPage } from "./about/about.js";
 import { detailPage } from "./detail/detail.js";
 import { otherNominees } from "./detail/others.js";
@@ -30,6 +31,7 @@ const COMMON_INITIALIZERS = [smoothScroll, voteHeader, fancyboxPopup, siteMenu, 
 // Page-specific initializers
 const PAGE_INITIALIZERS = {
   home: [pageIntro, heroVote, landOnSection],
+  list: [listPage, landOnSection],
   about: [pageIntro, aboutPage],
   detail: [otherNominees, detailPage]
 };

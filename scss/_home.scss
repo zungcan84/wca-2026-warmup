@@ -937,7 +937,7 @@
 
   // as far below the news as the news are below the timeline
   @media (min-width: 1200px) {
-    [data-page="home"] & {
+    [data-page="home"] &, [data-page="list"] & {
       padding-top: 18rem;
     }
   }
@@ -952,7 +952,7 @@
     white-space: nowrap;
 
     @media (min-width: 1200px) {
-      [data-page="home"] & {
+      [data-page="home"] &, [data-page="list"] & {
         text-box: trim-both cap alphabetic;
       }
     }

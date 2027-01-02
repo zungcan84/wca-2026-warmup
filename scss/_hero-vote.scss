@@ -1190,6 +1190,11 @@ body[data-stage="vote"]:not([data-page="detail"]) {
       overflow: visible;
       background: none;
       pointer-events: none;
+
+      // closed: the list below the bar must not make the page longer (.is-rank-live: js/home/rank-panel.js, until it has gone down)
+      .hero-vote:not(.is-rank-live) & {
+        overflow: clip;
+      }
     }
 
     // Moves up as a whole. It is longer than the screen, so that nothing of the page shows below it, not under a see-through
@@ -1443,7 +1448,9 @@ body[data-stage="vote"]:not([data-page="detail"]) {
   }
 
   .vote-grid__more {
-    display: block;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
     width: calc(100% - var(--u) * 48);
     height: max(calc(var(--u) * 60), 44px);
     margin: calc(var(--u) * 24) calc(var(--u) * 24) 0;
@@ -1570,6 +1577,11 @@ body[data-stage="vote"]:not([data-page="detail"]) {
       width: calc(var(--u) * 8);
       background: #e4e4e4;
       transition: opacity 0.3s;
+    }
+
+    // nothing stands next to the last one
+    .vote-card:last-child > &::after {
+      display: none;
     }
   }
 
@@ -1708,7 +1720,7 @@ body[data-stage="vote"]:not([data-page="detail"]) {
 
 // ── buttons of the home page ── Figma 1294:20736: black circle, plain text next to it (white on dark grounds, --light).
 // --solid: text in a pill, on the two banners (_promo.scss)
-[data-page="home"][data-stage="vote"] .wca-btn:not(.wca-btn--solid) {
+:is([data-page="home"], [data-page="list"])[data-stage="vote"] .wca-btn:not(.wca-btn--solid) {
   --u: min(100vw / 1920, 100vh / 860);
   --btn-h: max(var(--u) * 32, 26px);
   --btn-gap: 0px;

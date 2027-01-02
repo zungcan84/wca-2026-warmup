@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <script>
+      // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
+      window.WCA_VERSION = "ea15b9bb0a";
+      if (location.protocol === "https:") {
+        fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            var q = new URLSearchParams(location.search);
+            if (!d.v || d.v === window.WCA_VERSION || q.get("v") === d.v) return;
+            q.set("v", d.v);
+            location.replace(location.pathname + "?" + q + (window.WCA_LINK || ""));
+          })
+          .catch(function () {});
+      }
+    </script>
+    <script>
+      (function () {
+        var viewport = document.querySelector("meta[name=viewport]");
+        if (!viewport) {
+          viewport = document.createElement("meta");
+          viewport.name = "viewport";
+          document.head.appendChild(viewport);
+        }
+        if (screen.width >= 768) {
+          viewport.content = "width=1440";
+        } else {
+          viewport.content =
+            "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0";
+        }
+      })();
+    </script>
+
+    <title>Danh sách đề cử - WeChoice Awards 2026</title>
+    <meta
+      name="description"
+      content="Tất cả hạng mục và đề cử của WeChoice Awards 2026."
+    />
+
+    <script>
+      // reload / logo click always restarts from the top (no scroll or #hash restore)
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      // exception: a link to a category (#bai-hat-cua-nam) lands on it (js/shared/opening.js landOnSection)
+      if (location.hash.length > 1) {
+        window.WCA_LAND = location.hash.slice(1);
+        window.WCA_LINK = location.hash;
+      }
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    </script>
+    <script>
+      // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
+      if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
+    </script>
+    <link rel="stylesheet" href="css/main.css?v=ea15b9bb0a" />
+    <script type="module" src="js/importHtml.js?v=ea15b9bb0a"></script>
+  </head>
+
+  <body data-page="list" data-stage="vote">
+    <!-- PAGE TYPE: LIST OF ALL NOMINEES -->
+
+    <main class="home-layout wca2026-main">
+      <div data-html-module="assets/html-modules/header.html"></div>
+      <!-- INSERT HTML HERE -->
+      <!-- All categories with all nominees: Figma 1518:11394 (js/list/list.js, grid and ranking from js/home/, scss/_hero-vote.scss) -->
+      <section class="hero-vote" aria-label="Danh sách đề cử WeChoice Awards 2026">
+        <h1 class="sr-only">Tất cả hạng mục và đề cử WeChoice Awards 2026</h1>
+        <!-- stays on the left (phones: at the bottom) next to the grid -->
+        <div class="hero-vote__side">
+          <!-- phones: dims the page behind the open list -->
+          <div class="hero-vote__veil"></div>
+          <div class="hero-vote__side-in">
+            <!-- zone 1: ranking -->
+            <aside class="hero-vote__rank" id="hero-rank" aria-label="Bảng xếp hạng">
+              <div class="hero-vote__rank-inner">
+                <!-- always in view: the category that the list below has reached. Desktop: leads to it · phones: opens the list -->
+                <div class="hero-vote__rank-head">
+                  <button class="hero-vote__rank-now" type="button"></button>
+                  <button class="hero-vote__icon-btn hero-vote__fold-btn" type="button" aria-expanded="true" aria-controls="hero-rank">
+                    <!-- drawn by js/home/fold-icon.js -->
+                    <svg class="hero-vote__fold-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"></svg>
+                  </button>
+                </div>
+                <div class="hero-vote__rank-body">
+                  <div class="hero-vote__rank-list"></div>
+                  <i class="hero-vote__rank-thumb" aria-hidden="true"></i>
+                </div>
+              </div>
+              <!-- what is left of a folded zone 1: the whole strip opens it again -->
+              <button class="hero-vote__unfold" type="button" aria-label="Mở bảng xếp hạng" aria-controls="hero-rank" inert></button>
+            </aside>
+          </div>
+        </div>
+        <div class="hero-vote__grid vote-grid" id="tat-ca-de-cu"></div>
+      </section>
+
+      <div data-html-module="assets/html-modules/footer.html"></div>
+      <div data-html-module="assets/html-modules/submit-popup.html"></div>
+    </main>
+
+    <script src="js/jquery-4.0.0.slim.min.js?v=ea15b9bb0a"></script>
+    <script src="js/swiper-bundle.min.js?v=ea15b9bb0a"></script>
+    <script src="js/fancybox.umd.js?v=ea15b9bb0a"></script>
+    <script type="module" src="js/init-dist.js?v=ea15b9bb0a"></script>
+  </body>
+</html>

@@ -2,11 +2,16 @@
  * grid.js — Home: the nominees as a grid, all categories one below the other (Figma 907:11106).
  * It is section 2, reached when the page scrolls past the last nominee of the hero, and also the second view of "Kiểu trình bày":
  * then it takes the place of the hero at the top of the page, with the view bar above it (hero.js, .is-grid-view).
+ * The same grid with all nominees is the page danh-sach-de-cu.html (js/list/list.js); "Xem thêm đề cử" leads there.
  */
 import { shiftScroll } from "../shared/smooth.js";
-import { onPageScroll } from "../shared/util.js";
+import { onPageScroll, pageScrollY } from "../shared/util.js";
 
-const ROWS = 2; // shown per category; the rest comes with "Xem thêm đề cử"
+export const LIST_PAGE = "danh-sach-de-cu.html";
+export const slug = (text) =>
+  text.toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+const ROWS = 2; // shown per category on the home page; all of them: LIST_PAGE
 const COLUMNS = 4; // next to the ranking; 5 when it is folded; phones: 2 columns with the same number of cards (_hero-vote.scss)
 const FOLD = { duration: 800, easing: "cubic-bezier(0.65, 0, 0.35, 1)" }; // as the ranking folds: --fold and --ease
 const TOP = 3; // places with a number on the photo
@@ -63,10 +68,11 @@ const makeBar = () => {
   return el;
 };
 
-export const nomineeGrid = (root, categories, nomineesOf) => {
+/** all: every nominee, for the list page */
+export const nomineeGrid = (root, categories, nomineesOf, { all: showAll = false } = {}) => {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let columns = COLUMNS;
-  const shown = () => ROWS * columns;
+  const shown = () => (showAll ? Infinity : ROWS * columns);
   const sections = categories.map((category) => {
     const el = make("section", "vote-grid__section");
     el.dataset.category = category; // js/shared/opening.js
@@ -76,32 +82,15 @@ export const nomineeGrid = (root, categories, nomineesOf) => {
     list.append(...cards.map((card) => card.el));
     el.append(banner, list);
 
-    const section = { category, el, banner, cards, open: false };
-    const button = make("button", "vote-grid__more", { type: "button" });
-    section.expand = (on, animate) => {
-      section.open = on;
-      cards.forEach((card, i) => (card.el.hidden = !on && i >= shown()));
-      button.textContent = on ? "Thu gọn" : "Xem thêm đề cử";
-      button.setAttribute("aria-expanded", on);
-      if (!on || !animate || still.matches) return;
-      cards.slice(shown()).forEach((card, i) => {
-        card.el.classList.add("is-in");
-        card.el.animate([{ opacity: 0, transform: "translateY(48px)" }, { opacity: 1, transform: "none" }], { duration: 700, delay: i * 45, easing: "cubic-bezier(0.19, 1, 0.22, 1)", fill: "backwards" });
-      });
-    };
-    if (cards.length > shown()) {
-      el.append(button);
-      button.addEventListener("click", () => {
-        const before = button.getBoundingClientRect().top;
-        section.expand(!section.open, true);
-        // rows above the button went away: keep it under the pointer
-        if (!section.open) shiftScroll(button.getBoundingClientRect().top - before);
-      });
-    }
-    section.expand(false);
-    return section;
+    // the first rows; how many cards that is depends on the columns
+    const fill = () => cards.forEach((card, i) => (card.el.hidden = i >= shown()));
+    fill();
+    if (cards.length > shown()) el.append(make("a", "vote-grid__more", { href: `${LIST_PAGE}#${slug(category)}`, textContent: "Xem thêm đề cử", title: `Tất cả đề cử: ${category}` }));
+    return { category, el, banner, cards, fill };
   });
-  root.replaceChildren(makeBar(), ...sections.map((section) => section.el));
+  if (showAll) sections.forEach(({ el, category }) => (el.id = slug(category)));
+  const bar = showAll ? [] : [makeBar()];
+  root.replaceChildren(...bar, ...sections.map((section) => section.el));
 
   // cards rise into place when the page scrolls to them
   if (!still.matches) {
@@ -149,7 +138,7 @@ export const nomineeGrid = (root, categories, nomineesOf) => {
         const box = !el.hidden && el.getBoundingClientRect();
         if (box && seen(box)) old.set(el, box);
       });
-      if (root.firstElementChild.getBoundingClientRect().bottom <= top)
+      if (showAll ? pageScrollY() > 2 : root.firstElementChild.getBoundingClientRect().bottom <= top)
         anchor = sections.flatMap(({ banner, cards }) => [banner, ...cards.map(({ el }) => el)]).find((el) => !el.hidden && el.getBoundingClientRect().bottom > top + 1);
     }
     // a banner that is partly gone: its lower edge
@@ -158,7 +147,7 @@ export const nomineeGrid = (root, categories, nomineesOf) => {
 
     columns = next;
     root.style.setProperty("--columns", columns);
-    sections.forEach((section) => section.open || section.expand(false));
+    sections.forEach((section) => section.fill());
     apply();
     if (!live) return;
 

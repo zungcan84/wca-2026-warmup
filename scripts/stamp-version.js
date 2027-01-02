@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 
-const PAGES = ["home.html", "about.html", "detail.html", ...readdirSync(".").filter((f) => /^de-cu-.+\.html$/.test(f)).sort()]; // de-cu-*: scripts/build-de-cu.js
+const PAGES = ["home.html", "danh-sach-de-cu.html", "about.html", "detail.html", ...readdirSync(".").filter((f) => /^de-cu-.+\.html$/.test(f)).sort()]; // de-cu-*: scripts/build-de-cu.js
 const MODULES = "assets/html-modules";
 const files = ["css/main.css", "js/importHtml.js", "js/loader.js", "js/init-dist.js", "skin/about/kv-about.json", ...readdirSync(MODULES).sort().map((f) => `${MODULES}/${f}`)];
 const read = (f) => readFileSync(f, "utf8");
