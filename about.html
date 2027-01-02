@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "728e654550";
+      window.WCA_VERSION = "9fb0368ad6";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -56,8 +56,8 @@
       // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
       if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
     </script>
-    <link rel="stylesheet" href="css/main.css?v=728e654550" />
-    <script type="module" src="js/importHtml.js?v=728e654550"></script>
+    <link rel="stylesheet" href="css/main.css?v=9fb0368ad6" />
+    <script type="module" src="js/importHtml.js?v=9fb0368ad6"></script>
   </head>
 
   <body data-page="about" data-stage="vote">
@@ -136,26 +136,46 @@
             </div>
           </div>
 
-          <!-- two large buttons; hover turns the panel into frosted glass over the artwork -->
+          <!-- Figma 1487:6307, phones 1487:6666 · one large button (hover: frosted glass over the artwork), copyright, socials -->
           <div class="about-page__choices">
-            <a class="about-page__choice" href="home.html#tat-ca-de-cu" title="Xem danh sách đề cử từ cộng đồng">
+            <a class="about-page__choice" href="home.html#tat-ca-de-cu" title="Xem tất cả đề cử">
               <span class="about-page__choice-icon"
                 ><img src="skin/cta-arrow-white.svg" width="24" height="24" alt=""
               /></span>
-              <span class="about-page__choice-label">Xem danh sách<br />đề cử từ cộng đồng</span>
+              <span class="about-page__choice-label">Xem tất cả đề cử</span>
             </a>
-            <a
-              class="about-page__choice"
-              data-fancybox
-              data-src="#submit-popup"
-              href="javascript:;"
-              title="Gửi đề cử về WCA 2026"
-            >
-              <span class="about-page__choice-icon"
-                ><img src="skin/cta-arrow-white.svg" width="24" height="24" alt=""
-              /></span>
-              <span class="about-page__choice-label">Gửi đề cử<br />về WCA 2026</span>
-            </a>
+            <div class="about-page__end">
+              <p class="about-page__copyright">© 2026 WeChoice Awards<br />Bản quyền thuộc về công ty Cổ phần VC CORP</p>
+              <ul class="about-page__social">
+                <li>
+                  <a class="about-page__social-link" href="#" target="_blank" rel="nofollow noopener noreferrer" title="Facebook WeChoice Awards">
+                    <i class="about-page__corner" aria-hidden="true"></i>
+                    <i class="about-page__corner" aria-hidden="true"></i>
+                    <i class="about-page__corner" aria-hidden="true"></i>
+                    <i class="about-page__corner" aria-hidden="true"></i>
+                    <span>Facebook</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="about-page__social-link" href="#" target="_blank" rel="nofollow noopener noreferrer" title="Instagram WeChoice Awards">
+                    <i class="about-page__corner" aria-hidden="true"></i>
+                    <i class="about-page__corner" aria-hidden="true"></i>
+                    <i class="about-page__corner" aria-hidden="true"></i>
+                    <i class="about-page__corner" aria-hidden="true"></i>
+                    <span>Instagram</span>
+                  </a>
+                </li>
+                <li>
+                  <a class="about-page__social-link" href="#" target="_blank" rel="nofollow noopener noreferrer" title="Youtube WeChoice Awards">
+                    <i class="about-page__corner" aria-hidden="true"></i>
+                    <i class="about-page__corner" aria-hidden="true"></i>
+                    <i class="about-page__corner" aria-hidden="true"></i>
+                    <i class="about-page__corner" aria-hidden="true"></i>
+                    <span>Youtube</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
 
@@ -167,13 +187,12 @@
         </div>
       </section>
 
-      <div data-html-module="assets/html-modules/submit-popup.html"></div>
     </main>
 
-    <script src="js/loader.js?v=728e654550"></script>
-    <script src="js/jquery-4.0.0.slim.min.js?v=728e654550"></script>
-    <script src="js/swiper-bundle.min.js?v=728e654550"></script>
-    <script src="js/fancybox.umd.js?v=728e654550"></script>
-    <script type="module" src="js/init-dist.js?v=728e654550"></script>
+    <script src="js/loader.js?v=9fb0368ad6"></script>
+    <script src="js/jquery-4.0.0.slim.min.js?v=9fb0368ad6"></script>
+    <script src="js/swiper-bundle.min.js?v=9fb0368ad6"></script>
+    <script src="js/fancybox.umd.js?v=9fb0368ad6"></script>
+    <script type="module" src="js/init-dist.js?v=9fb0368ad6"></script>
   </body>
 </html>

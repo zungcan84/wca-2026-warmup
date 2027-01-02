@@ -1,3 +1,5 @@
+@use "mixins" as *;
+
 // ── About page (Figma 361:1683, text layer 366:8603) ──
 // Three layers in one section: __art (sticky, never moves) · __text (scrolls over it) · __logo (sticky, on top, always
 // centred on desktop: every text block leaves the middle of the page free).
@@ -234,10 +236,12 @@
   &__choice {
     position: relative;
     display: flex;
-    align-items: flex-end;
+    flex-wrap: wrap; // icon and text are centred on each other, both at the bottom
+    align-content: flex-end;
+    align-items: center;
     gap: calc(var(--u) * 20);
     box-sizing: border-box;
-    padding: calc(var(--u) * 32);
+    padding: calc(var(--u) * 40);
     background: #f8f8f8;
     color: #000;
     text-decoration: none;
@@ -253,15 +257,6 @@
     -webkit-user-drag: none;
     -webkit-user-select: none;
     user-select: none;
-
-    & + &::before {
-      content: "";
-      position: absolute;
-      inset: 0 auto 0 0;
-      width: 1px;
-      background: rgba(0, 0, 0, 0.1);
-      pointer-events: none;
-    }
 
     outline: none;
 
@@ -299,8 +294,6 @@
   }
 
   &__choice-label {
-    align-self: flex-end;
-    padding-bottom: calc(var(--u) * 5);
     font-family: var(--font-title);
     font-size: max(13px, var(--u) * 22);
     line-height: 1.2;
@@ -311,6 +304,110 @@
   }
 
   // Figma 383:2880 / 383:2874
+  // next to the button: copyright on top, three social links at the bottom
+  &__end {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    box-sizing: border-box;
+    border-left: 1px solid rgba(0, 0, 0, 0.1);
+    background: #f8f8f8;
+  }
+
+  &__copyright {
+    flex: 1;
+    padding: calc(var(--u) * 32);
+    color: rgba(25, 25, 25, 0.6);
+    font-size: max(11px, var(--u) * 14);
+    line-height: 1.35;
+    letter-spacing: -0.07em;
+  }
+
+  &__social {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    height: calc(var(--u) * 148);
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+
+    li + li {
+      border-left: 1px solid rgba(0, 0, 0, 0.1);
+    }
+  }
+
+  // hover: the four corners draw in a little towards the middle
+  &__social-link {
+    --at: calc(var(--u) * 18);
+
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: #000;
+    font-size: max(11px, var(--u) * 12);
+    line-height: 1.4;
+    letter-spacing: -0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: background-color 0.35s;
+
+    @include hover {
+      background: #ededed;
+
+      .about-page__corner {
+        translate: calc(var(--x) * var(--u) * -10) calc(var(--y) * var(--u) * -10);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid #191919;
+      outline-offset: -3px;
+    }
+  }
+
+  &__corner {
+    --x: -1;
+    --y: -1;
+
+    position: absolute;
+    width: calc(var(--u) * 10);
+    height: calc(var(--u) * 10);
+    box-sizing: border-box;
+    border: 0 solid rgba(0, 0, 0, 0.2);
+    transition: translate 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+
+    &:nth-of-type(1) {
+      top: var(--at);
+      left: var(--at);
+      border-width: 1px 0 0 1px;
+    }
+
+    &:nth-of-type(2) {
+      --x: 1;
+
+      top: var(--at);
+      right: var(--at);
+      border-width: 1px 1px 0 0;
+    }
+
+    &:nth-of-type(3) {
+      --x: 1;
+      --y: 1;
+
+      right: var(--at);
+      bottom: var(--at);
+      border-width: 0 1px 1px 0;
+    }
+
+    &:nth-of-type(4) {
+      --y: 1;
+
+      bottom: var(--at);
+      left: var(--at);
+      border-width: 0 0 1px 1px;
+    }
+  }
+
   @mixin choice-on {
     color: #fff;
 
@@ -435,7 +532,7 @@
     }
 
     &__text {
-      grid-template-rows: repeat(2, calc(var(--stage) / 2)) auto calc(var(--m) * 239);
+      grid-template-rows: repeat(2, calc(var(--stage) / 2)) auto auto;
     }
 
     &__display {
@@ -523,13 +620,14 @@
 
     &__choices {
       grid-area: 4 / 1 / auto / span 2;
+      grid-template-columns: minmax(0, 1fr);
     }
 
-    // label on top, arrow at the bottom
     &__choice {
-      flex-direction: column-reverse;
-      align-items: flex-start;
-      justify-content: space-between;
+      align-content: center;
+      justify-content: center;
+      gap: calc(var(--m) * 10);
+      height: calc(var(--m) * 135.33);
       padding: var(--pad);
     }
 
@@ -545,10 +643,36 @@
     }
 
     &__choice-label {
-      align-self: flex-start;
-      padding: 0;
-      font-size: calc(var(--m) * 16);
-      letter-spacing: 0;
+      font-size: calc(var(--m) * 14);
+    }
+
+    // socials first, copyright below
+    &__end {
+      flex-direction: column-reverse;
+      border-left: 0;
+    }
+
+    &__social {
+      height: calc(var(--m) * 133.33);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    &__social-link {
+      --at: calc(var(--m) * 14);
+
+      font-size: calc(var(--m) * 12);
+    }
+
+    &__corner {
+      width: calc(var(--m) * 6);
+      height: calc(var(--m) * 6);
+    }
+
+    &__copyright {
+      flex: none;
+      padding: var(--pad);
+      font-size: calc(var(--m) * 12);
+      text-align: center;
     }
 
     // scrolls away with the two text blocks

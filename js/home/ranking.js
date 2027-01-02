@@ -3,8 +3,8 @@
  *
  * The bar above the list always names the category that the list has reached; this one shows its top 5, the ones below it only
  * their name. The list moves in steps: a turn of the wheel or a swipe brings the next category right under the bar and opens it, so
- * its nominees are always there from the first one on. Only a category that is longer than the view ("Xem thêm") scrolls freely.
- * Categories that have been passed stay open above the view, but back at their top 5: "Xem thêm" lasts as long as one is in view.
+ * its nominees are always there from the first one on. A category that has been unfolded ("Xem thêm") scrolls freely instead: all of
+ * it passes by, down into the next one and back up again, and it stays unfolded until "Thu gọn".
  */
 import { scramble } from "../shared/scramble.js";
 
@@ -49,7 +49,7 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
     link.addEventListener("click", () => pick(category));
     title.append(link);
 
-    let shut = () => {}; // back to the top 5 at once
+    let unfolded = () => false; // all nominees shown, not only the top 5
     const nominees = nomineesOf(category);
     const body = make("div", "hero-vote__rank-rows");
     body.append(makeRows(nominees.slice(0, TOP), 0, "hero-vote__top-rows"));
@@ -78,17 +78,11 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
         if (!on && list.scrollTop > el.offsetTop) list.scrollTo({ top: el.offsetTop, behavior: still.matches ? "auto" : "smooth" });
       });
       showAll(false);
-      shut = () => {
-        if (!rest.classList.contains("is-open")) return;
-        rest.style.transition = "none";
-        showAll(false);
-        rest.getBoundingClientRect(); // takes effect before the transition is back
-        rest.style.transition = "";
-      };
+      unfolded = () => rest.classList.contains("is-open");
       body.append(rest, more);
     }
     el.append(title, body);
-    return { category, el, title, body, shut };
+    return { category, el, title, body, unfolded };
   });
   const end = make("div", "hero-vote__rank-end"); // so that the last name can reach the bar as well
   list.replaceChildren(...sections.map(({ el }) => el), end);
@@ -112,8 +106,6 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
     const before = first || still.matches ? null : sections.map(({ el }) => el.getBoundingClientRect().top);
     const opened = i > now;
     const changed = i !== now;
-    const offset = list.scrollTop - sections[i].el.offsetTop;
-    if (changed) sections[now]?.shut();
     now = i;
     sections.forEach(({ el, title, body }, k) => {
       el.classList.toggle("is-open", k <= i);
@@ -121,8 +113,7 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
       body.inert = k > i;
     });
     fit();
-    const place = sections[i].el.offsetTop + (jump ? 0 : offset); // the one above may have become shorter
-    if (Math.abs(list.scrollTop - place) > 1) list.scrollTop = place;
+    if (jump) list.scrollTop = sections[i].el.offsetTop;
     if (before && list.offsetHeight) {
       const { top, bottom } = list.getBoundingClientRect();
       sections.forEach(({ el }, k) => {
@@ -146,7 +137,10 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
   const look = () => {
     // a name counts as reached when half of it has gone under the bar
     const line = list.scrollTop + sections[0].title.offsetHeight / 2;
-    open(Math.max(0, sections.findLastIndex(({ el }) => el.offsetTop <= line)));
+    const reached = () => Math.max(0, sections.findLastIndex(({ el }) => el.offsetTop <= line));
+    // on the way down one at a time: each one that opens moves the names below it away
+    while (reached() > now) open(now + 1);
+    open(reached());
     drawThumb();
   };
   // Free scrolling has come to rest with the first nominees of a category cut off: back to its beginning
@@ -156,8 +150,8 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
     clearTimeout(rest);
     if (touching) return;
     rest = setTimeout(() => {
-      const { el } = sections[now];
-      if (el.offsetHeight <= list.clientHeight && Math.abs(list.scrollTop - el.offsetTop) > 1) list.scrollTo({ top: el.offsetTop, behavior: still.matches ? "auto" : "smooth" });
+      const { el, unfolded } = sections[now];
+      if ((!unfolded() || list.scrollTop < el.offsetTop) && Math.abs(list.scrollTop - el.offsetTop) > 1) list.scrollTo({ top: el.offsetTop, behavior: still.matches ? "auto" : "smooth" });
     }, 140);
   };
   list.addEventListener("scroll", () => (look(), settle()), { passive: true });
@@ -167,11 +161,11 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
     const i = now + way;
     if (i >= 0 && i < sections.length) open(i, true);
   };
-  // more of a long category in that direction?
+  // an unfolded category in that direction: no steps, all of it goes past
   const hasRoom = (way) => {
-    const { offsetTop, offsetHeight } = sections[now].el;
-    if (offsetHeight <= list.clientHeight) return false;
-    return way > 0 ? list.scrollTop < offsetTop + offsetHeight - list.clientHeight - 1 : list.scrollTop > offsetTop + 1;
+    const { el, unfolded } = sections[now];
+    if (unfolded() && (way > 0 || list.scrollTop > el.offsetTop + 1)) return true;
+    return way < 0 && !!sections[now - 1]?.unfolded();
   };
 
   // One step per turn. The run-out of a trackpad gets weaker and does not count; a wheel that keeps turning does.
@@ -185,7 +179,7 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
       if (e.ctrlKey || !live() || !e.deltaY) return;
       const way = Math.sign(e.deltaY);
       const size = Math.abs(e.deltaY);
-      const free = hasRoom(way) && list.contains(e.target);
+      const free = hasRoom(way);
       const since = performance.now() - stepped;
       const again = since > 380 && (size > before * 1.4 + 4 || (size === before && size >= 50));
       const held = busy && !again;
@@ -193,7 +187,11 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
       clearTimeout(quiet);
       quiet = setTimeout(() => ((busy = false), (before = 0)), 140);
       busy = true;
-      if (free && since > 380) return;
+      if (free && since > 380) {
+        if (list.contains(e.target)) return;
+        e.preventDefault(); // over the bar: nothing there that scrolls by itself
+        return void (list.scrollTop += e.deltaY * (e.deltaMode ? 40 : 1));
+      }
       e.preventDefault();
       if (held) return;
       stepped = performance.now();
@@ -217,7 +215,7 @@ export const nomineeRanking = ({ area, list, name, thumb }, categories, nominees
     if (Math.abs(way) < from.next) return;
     from.y -= Math.sign(way) * from.next;
     from.next = 110;
-    step(Math.sign(way));
+    if (!hasRoom(Math.sign(way))) step(Math.sign(way)); // an unfolded one waits for the next swipe
   }, { passive: false });
   ["touchend", "touchcancel"].forEach((type) => list.addEventListener(type, () => ((touching = false), (from = null), settle()), { passive: true }));
 

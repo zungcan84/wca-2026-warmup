@@ -253,7 +253,7 @@ export const aboutPage = () => {
   relayout();
 
   let from = null;
-  const covered = (target) => target.closest?.(".about-page__panel, .about-page__choice, .site-header, .fancybox__dialog");
+  const covered = (target) => target.closest?.(".about-page__panel, .about-page__choice, .about-page__end, .site-header, .fancybox__dialog");
   addEventListener(
     "pointermove",
     (e) => {
