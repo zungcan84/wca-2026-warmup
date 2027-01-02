@@ -3,7 +3,7 @@
  */
 
 import { HERO_DONE, loader } from "./intro-state.js";
-import { CATEGORY_KEY, sectionTop } from "./menu.js";
+import { sectionTop } from "./menu.js";
 import { scrollToTop } from "./smooth.js";
 
 // ── Opening sequence ──
@@ -47,19 +47,13 @@ export const pageIntro = () => {
   loader.full.then(open);
 };
 
-// ── Arriving from another page at a section (home.html#tin-tuc) or a category of the grid (home.html#tat-ca-de-cu) ──
+// ── Arriving from another page at a section (home.html#tin-tuc) or the grid (home.html#tat-ca-de-cu), at a category of the list (danh-sach-de-cu.html#…) ──
 // The inline script in home.html removes the hash (a reload starts at the top), keeps the id in WCA_LAND and skips the
 // opening sequence. The position is corrected while the page above still grows, until the visitor scrolls.
 export const landOnSection = () => {
-  let target = window.WCA_LAND && document.getElementById(window.WCA_LAND);
+  const target = window.WCA_LAND && document.getElementById(window.WCA_LAND);
   if (!target) return;
   window.WCA_LAND = "";
-
-  try {
-    const category = sessionStorage.getItem(CATEGORY_KEY);
-    sessionStorage.removeItem(CATEGORY_KEY);
-    target = [...target.querySelectorAll("[data-category]")].find((el) => el.dataset.category === category) || target;
-  } catch {}
 
   const frame = document.documentElement.classList.contains("is-frame-scroll") && document.querySelector(".home-layout");
   const land = () => scrollToTop(sectionTop(target), "instant");

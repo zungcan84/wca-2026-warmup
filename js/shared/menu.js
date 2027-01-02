@@ -9,13 +9,16 @@ import { pageScrollY } from "./util.js";
 // where the page has to scroll so that a section starts right under the nav
 // (the header is loaded after the page; until it is there, the room that the page keeps for it says how high it will be)
 const navHeight = () =>
-  document.querySelector(".site-header")?.offsetHeight ?? (parseFloat(getComputedStyle(document.querySelector(".home-layout")).paddingTop) || 0);
+  document.querySelector(".site-header")?.offsetHeight ??
+  // iPhones: the first section keeps it, not the layout (.is-frame-scroll in _common.scss)
+  (parseFloat(getComputedStyle(document.querySelector(".home-layout")).paddingTop) || parseFloat(getComputedStyle(document.querySelector(".hero-vote, .about-page") || document.body).marginTop) || 0);
 export const sectionTop = (section) => section.getBoundingClientRect().top + pageScrollY() - navHeight();
 
 export const LEAVE_HERO = "wca:leave-hero"; // the pinned hero of the home page (js/home/hero.js) lets go at once
 
-export const CATEGORY_KEY = "wca-category"; // category picked in the menu of another page
-export const GO_CATEGORY = "wca:go-category"; // a category was picked in the menu of the home page: js/home/hero.js leads there
+export const GO_CATEGORY = "wca:go-category"; // a category was picked in the menu of the list of all nominees: js/list/list.js leads there
+
+const PAGES = { home: "home.html", about: "about.html", list: "danh-sach-de-cu.html" }; // links to the page itself scroll instead
 
 export const siteMenu = () => {
   const header = document.querySelector(".site-header");
@@ -52,22 +55,14 @@ export const siteMenu = () => {
 
   menu.addEventListener("click", (e) => {
     if (e.target === menu) open(false); // the dimmed part next to the panel (desktop)
-    const link = e.target.closest("a[href^='home.html'], a[href^='about.html']");
+    const link = e.target.closest("a[href]");
     if (!link) return;
     const [file, id] = link.getAttribute("href").split("#");
-    const category = link.classList.contains("site-menu__sub-link") && link.textContent.trim();
-    // the list of all nominees has the categories as well
-    const here = document.body.dataset.page === "list" && category ? "home.html" : `${document.body.dataset.page}.html`;
-    if (file !== here) {
-      try {
-        if (category) sessionStorage.setItem(CATEGORY_KEY, category);
-      } catch {}
-      return; // another page: normal navigation
-    }
+    if (file !== PAGES[document.body.dataset.page]) return; // another page: normal navigation
     // already on that page: just go there
     e.preventDefault();
     open(false);
-    if (category) return document.dispatchEvent(new CustomEvent(GO_CATEGORY, { detail: category }));
+    if (link.classList.contains("site-menu__sub-link")) return document.dispatchEvent(new CustomEvent(GO_CATEGORY, { detail: link.textContent.trim() }));
     const section = id && document.getElementById(id);
     if (section) document.dispatchEvent(new CustomEvent(LEAVE_HERO));
     scrollToTop(section ? sectionTop(section) : 0, "smooth");

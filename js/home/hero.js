@@ -12,7 +12,7 @@
  *   slot 0 = zone 2 (active) · 1…4 = the staircase in zone 3 · 5 = waiting off the right edge · −1 = gone to the left, under zone 1
  */
 import { heroDone, loader } from "../shared/intro-state.js";
-import { GO_CATEGORY, LEAVE_HERO, sectionTop } from "../shared/menu.js";
+import { LEAVE_HERO, sectionTop } from "../shared/menu.js";
 import { scrollGoal, scrollToTop } from "../shared/smooth.js";
 import { nextFrame, onPageScroll, pageScrollY } from "../shared/util.js";
 import { cardPainter } from "./hero-cards.js";
@@ -757,8 +757,6 @@ export const heroVote = () => {
     wake();
   }).observe(stage);
   document.addEventListener("visibilitychange", wake);
-
-  document.addEventListener(GO_CATEGORY, (e) => goToCategory(e.detail));
 
   const opening = document.documentElement.classList.contains("is-intro");
   runIn = opening && !still ? RUN_IN : 0;
