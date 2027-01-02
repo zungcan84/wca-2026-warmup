@@ -7,10 +7,10 @@ Link xem: https://zungcan84.github.io/wca-2026-warmup/
 | Cần gì | Lấy ở |
 |---|---|
 | Giai đoạn 1 (nhận đề cử), bản chốt | nhánh [`giai-doan-1`](https://github.com/zungcan84/wca-2026-warmup/tree/giai-doan-1) |
-| Giai đoạn 2 (bình chọn), bản mới nhất, đang làm | nhánh `main` |
+| Giai đoạn 2 (bình chọn), bản mới nhất, đang làm | nhánh [`hero-giai-doan-2`](https://github.com/zungcan84/wca-2026-warmup/tree/hero-giai-doan-2), **chưa gộp vào `main`** |
 
-- Sửa lỗi giai đoạn 1 thì sửa trên `giai-doan-1`. Lỗi đó còn ở giai đoạn 2 thì sửa thêm trên `main`.
-- Link xem luôn chạy theo `main`.
+- Sửa lỗi giai đoạn 1 thì sửa trên `giai-doan-1`. Lỗi đó còn ở giai đoạn 2 thì sửa thêm trên `hero-giai-doan-2`.
+- Link xem ở trên chạy theo `main`, nên chưa có các phần mới của giai đoạn 2.
 - Mỗi lần bàn giao giai đoạn 2 sẽ có một dòng trong bảng **Mốc bàn giao** ở cuối file. Dev lấy đúng commit trong bảng, không lấy giữa chừng.
 
 ## Các trang
@@ -21,6 +21,8 @@ Link xem: https://zungcan84.github.io/wca-2026-warmup/
 | Danh sách đề cử | `danh-sach-de-cu.html` | `scss/_hero-vote.scss` (dùng chung với Home) | `js/list/`, dùng lại `js/home/` (grid, rank-panel, page-run) | như Home | [trang](https://www.figma.com/design/ldkeTgIeWGqC0IsuNbPup6/?node-id=1518-11394) | Tất cả hạng mục và đề cử. `#ten-hang-muc` mở đúng hạng mục, ví dụ `#bai-hat-cua-nam` |
 | Chủ đề WCA 26 | `about.html` | `scss/_about.scss` | `js/about/` | `skin/about/` | [trang](https://www.figma.com/design/ldkeTgIeWGqC0IsuNbPup6/?node-id=361-1683) | Bản giai đoạn 1 |
 | Chi tiết đề cử | `detail.html` | `scss/_detail-page.scss` | `js/detail/` | `assets/images/detail/`, `assets/videos/` | [scene 1](https://www.figma.com/design/ldkeTgIeWGqC0IsuNbPup6/?node-id=482-5100), [scene 2](https://www.figma.com/design/ldkeTgIeWGqC0IsuNbPup6/?node-id=1177-5420), [scene 3](https://www.figma.com/design/ldkeTgIeWGqC0IsuNbPup6/?node-id=924-16955), [đội ngũ](https://www.figma.com/design/ldkeTgIeWGqC0IsuNbPup6/?node-id=924-17084), [bài viết](https://www.figma.com/design/ldkeTgIeWGqC0IsuNbPup6/?node-id=998-2121), [nút share](https://www.figma.com/design/ldkeTgIeWGqC0IsuNbPup6/?node-id=1032-3317) | Giai đoạn 2, đang làm |
+
+**Home, 2 banner dưới lưới đề cử**: [Figma 1507:10355](https://www.figma.com/design/ldkeTgIeWGqC0IsuNbPup6/?node-id=1507-10355) · `scss/_promo.scss`, ảnh trong `skin/promo/`.
 
 **Home, section 2 (lưới đề cử)**: [Figma 907:11106](https://www.figma.com/design/ldkeTgIeWGqC0IsuNbPup6/?node-id=907-11106) · `js/home/grid.js`, `.vote-grid` và `.vote-card` trong `scss/_hero-vote.scss`. Hiệu ứng ảnh bay giữa ribbon và lưới: `toGrid`, `toRibbon` trong `js/home/hero.js`. Banner từng hạng mục khai báo ở `BANNERS` đầu file `grid.js` (ảnh 2400 × 684); hạng mục chưa có ảnh thì hiện tên trên nền đen.
 
@@ -43,6 +45,7 @@ Trạng thái dùng 3 mức: **đang làm**, **đã duyệt**, **đã bàn giao*
 | Chữ nhảy ký tự (khi hover, khi đổi nội dung) | | | `js/shared/scramble.js` | |
 | Chữ hiện dần khi cuộn tới (bài viết trang chi tiết) | | `scss/_common.scss` (`.reveal-*`) | `js/shared/reveal.js` | |
 | Giữ tay trên mobile = hover trên desktop | | `scss/_mixins.scss` (`hover`) | `js/shared/hold.js` | |
+| Cuộn mượt (Lenis), mọi lệnh cuộn trang bằng JS | | `scss/_common.scss` | `js/shared/smooth.js` | |
 | Nút, card, màu, chữ | | `scss/_common.scss`, `_theme.scss`, `_fonts.scss` | `js/shared/button.js`, `card-arrow.js` | |
 
 `js/init.js` ghi rõ trang nào gọi hàm nào (theo `<body data-page="...">`).
@@ -77,9 +80,9 @@ npm run build
 **Home**
 - Hero: dữ liệu nằm ở `js/home/nominees.js`. Tên và mô tả 21 đề cử là bản chốt. Thứ hạng, số vote, mũi tên tăng/giảm, ảnh (5 ảnh lặp lại, không đúng người) và link là mẫu. 13 hạng mục còn lại đang mượn chính 21 đề cử này, đảo thứ tự.
 - Ảnh đề cử thật: dọc 4:5, tối thiểu 1240 × 1550. Để ảnh ở tên miền khác thì server ảnh phải bật CORS, nếu không card vẫn chạy nhưng không uốn cong.
-- Hero: "Kiểu trình bày" dạng danh sách chưa có design nên nút đang khoá.
-- Danh sách đề cử và bộ lọc hạng mục bên dưới chạy trên thẻ mẫu.
-- Ảnh banner đề cử tải từ `event.mediacdn.vn/wca/2026/warmup/`.
+- Tin tức: 4 bài là mẫu (3 bài trùng nhau), chưa có link.
+- Nút "WeChoice Awards 2025" ở banner chưa có link.
+- Banner hạng mục: mới có Young Face, 13 hạng mục còn lại đang hiện tên trên nền đen.
 
 **Chi tiết đề cử**
 - Bài viết: khung nền màu (`detail-article__hold`) phủ 70% màn hình thì chữ bắt đầu hiện, lúc trôi đi nội dung chạy nhanh hơn nền (`--ahead` trong scss); ảnh toàn màn hình (`detail-article__pop`) lớn dần từ nhỏ, cần ảnh ngang rộng ít nhất 2400px; khối ngay sau ảnh thêm class `detail-article__row--over`.
