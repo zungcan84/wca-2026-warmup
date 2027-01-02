@@ -31,7 +31,7 @@ const COMMON_INITIALIZERS = [smoothScroll, voteHeader, fancyboxPopup, siteMenu, 
 // Page-specific initializers
 const PAGE_INITIALIZERS = {
   home: [pageIntro, heroVote, landOnSection],
-  list: [listPage, landOnSection],
+  list: [pageIntro, listPage, landOnSection],
   about: [pageIntro, aboutPage],
   detail: [otherNominees, detailPage]
 };

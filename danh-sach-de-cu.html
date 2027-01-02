@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "b9c4439dc8";
+      window.WCA_VERSION = "3f766ca349";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -51,15 +51,33 @@
       if (location.hash) history.replaceState(null, "", location.pathname + location.search);
     </script>
     <script>
+      // preloader (js/loader.js), then the opening sequence (js/shared/opening.js pageIntro): nav stays hidden until the first screen is open
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("is-intro", "is-loading");
+        setTimeout(function () { document.documentElement.classList.remove("is-intro", "is-loading"); }, 20000); // safety net
+      }
+    </script>
+    <script>
       // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
       if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
     </script>
-    <link rel="stylesheet" href="css/main.css?v=b9c4439dc8" />
-    <script type="module" src="js/importHtml.js?v=b9c4439dc8"></script>
+    <link rel="stylesheet" href="css/main.css?v=3f766ca349" />
+    <script type="module" src="js/importHtml.js?v=3f766ca349"></script>
   </head>
 
   <body data-page="list" data-stage="vote">
     <!-- PAGE TYPE: LIST OF ALL NOMINEES -->
+
+    <!-- Preloader: Figma 397:8403 (js/loader.js, scss/_loader.scss) -->
+    <div class="page-loader" aria-hidden="true">
+      <img class="page-loader__logo" src="skin/header-logo-mob-wca26.svg" width="245" height="40" alt="" />
+      <div class="page-loader__string">
+        <div class="page-loader__fill">
+          <svg viewBox="366 0 38 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M398.421 5.75204L390.012 2.14805C386.793 0.768544 383.168 0.672818 379.88 1.88049L378 2.57143L375.49 3.80055C372.536 5.24767 369.29 6 366 6V12C369.299 12 372.564 12.6701 375.596 13.9697L379.597 15.6846C383.047 17.1632 386.952 17.1633 390.402 15.6848L398.421 12.248C398.803 12.0844 399.214 12 399.629 12H401C402.657 12 404 10.6569 404 9C404 7.34315 402.657 6 401 6H399.629C399.214 6 398.803 5.91564 398.421 5.75204Z" fill="#000"/></svg>
+        </div>
+      </div>
+      <p class="page-loader__text"><span>Loading</span><span class="page-loader__number">0%</span></p>
+    </div>
 
     <main class="home-layout wca2026-main">
       <div data-html-module="assets/html-modules/header.html"></div>
@@ -100,9 +118,10 @@
       <div data-html-module="assets/html-modules/submit-popup.html"></div>
     </main>
 
-    <script src="js/jquery-4.0.0.slim.min.js?v=b9c4439dc8"></script>
-    <script src="js/swiper-bundle.min.js?v=b9c4439dc8"></script>
-    <script src="js/fancybox.umd.js?v=b9c4439dc8"></script>
-    <script type="module" src="js/init-dist.js?v=b9c4439dc8"></script>
+    <script src="js/loader.js?v=3f766ca349"></script>
+    <script src="js/jquery-4.0.0.slim.min.js?v=3f766ca349"></script>
+    <script src="js/swiper-bundle.min.js?v=3f766ca349"></script>
+    <script src="js/fancybox.umd.js?v=3f766ca349"></script>
+    <script type="module" src="js/init-dist.js?v=3f766ca349"></script>
   </body>
 </html>

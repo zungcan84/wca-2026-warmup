@@ -6,7 +6,25 @@ import { nomineeGrid } from "../home/grid.js";
 import { CATEGORIES, nomineesOf } from "../home/nominees.js";
 import { pageRun } from "../home/page-run.js";
 import { isNarrow, rankPanel } from "../home/rank-panel.js";
+import { heroDone, loader } from "../shared/intro-state.js";
 import { GO_CATEGORY, sectionTop } from "../shared/menu.js";
+
+const OPENED = 1100; // ms: heroOpen in _home.scss
+
+// Preloader and opening as on the home page (js/loader.js, js/shared/opening.js). "art" = the photos that the page opens on
+const preload = async (grid) => {
+  loader.step("data");
+  await new Promise((resolve) => setTimeout(resolve, 100)); // the page has landed on its category (landOnSection)
+  const inView = ({ img }) => {
+    const box = img.getBoundingClientRect();
+    return box.bottom > 0 && box.top < innerHeight;
+  };
+  const photos = grid.sections.flatMap(({ cards }) => cards.filter((card) => !card.el.hidden && inView(card)));
+  await Promise.all(photos.map(({ img }) => img.decode().catch(() => {})));
+  loader.step("art");
+  await loader.full;
+  setTimeout(heroDone, OPENED);
+};
 
 export const listPage = () => {
   const hero = document.querySelector(".hero-vote");
@@ -24,8 +42,6 @@ export const listPage = () => {
   };
   const panel = rankPanel({ hero, grid, narrow: isNarrow(), category: () => CATEGORIES[0], pick: goToCategory, busy: run.busy });
   grid.onChange(panel.syncCategory);
-  document.addEventListener(GO_CATEGORY, (e) => {
-    e.preventDefault();
-    goToCategory(e.detail);
-  });
+  document.addEventListener(GO_CATEGORY, (e) => goToCategory(e.detail));
+  preload(grid);
 };

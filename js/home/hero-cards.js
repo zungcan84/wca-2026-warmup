@@ -49,7 +49,6 @@ export const cardPainter = (canvas) => {
   let height = 0;
 
   return {
-    has: (photo) => textures.has(photo),
     // throws when the photo comes from another host without CORS headers
     add(img) {
       const key = img.getAttribute("src");

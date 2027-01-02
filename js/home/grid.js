@@ -69,8 +69,7 @@ const makeBar = () => {
 };
 
 /** all: every nominee, for the list page */
-export const nomineeGrid = (root, categories, nomineesOf, { all = false } = {}) => {
-  let showAll = all;
+export const nomineeGrid = (root, categories, nomineesOf, { all: showAll = false } = {}) => {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let columns = COLUMNS;
   const shown = () => (showAll ? Infinity : ROWS * columns);
@@ -89,8 +88,8 @@ export const nomineeGrid = (root, categories, nomineesOf, { all = false } = {}) 
     if (cards.length > shown()) el.append(make("a", "vote-grid__more", { href: `${LIST_PAGE}#${slug(category)}`, textContent: "Xem thêm đề cử", title: `Tất cả đề cử: ${category}` }));
     return { category, el, banner, cards, fill };
   });
-  if (all) sections.forEach(({ el, category }) => (el.id = slug(category)));
-  const bar = all ? [] : [makeBar()];
+  if (showAll) sections.forEach(({ el, category }) => (el.id = slug(category)));
+  const bar = showAll ? [] : [makeBar()];
   root.replaceChildren(...bar, ...sections.map((section) => section.el));
 
   // cards rise into place when the page scrolls to them
@@ -196,11 +195,5 @@ export const nomineeGrid = (root, categories, nomineesOf, { all = false } = {}) 
     });
   };
 
-  // the home page turns into the list and back (openList in hero.js)
-  const setAll = (on) => {
-    showAll = on;
-    sections.forEach((section) => section.fill());
-  };
-
-  return { root, sections, setColumns, setAll, shown, current, onChange: (tell) => watchers.push(tell) };
+  return { root, sections, setColumns, shown, current, onChange: (tell) => watchers.push(tell) };
 };

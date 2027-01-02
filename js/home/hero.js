@@ -12,11 +12,11 @@
  *   slot 0 = zone 2 (active) · 1…4 = the staircase in zone 3 · 5 = waiting off the right edge · −1 = gone to the left, under zone 1
  */
 import { heroDone, loader } from "../shared/intro-state.js";
-import { GO_CATEGORY, LEAVE_HERO, sectionTop } from "../shared/menu.js";
+import { LEAVE_HERO, sectionTop } from "../shared/menu.js";
 import { scrollGoal, scrollToTop } from "../shared/smooth.js";
 import { nextFrame, onPageScroll, pageScrollY } from "../shared/util.js";
 import { cardPainter } from "./hero-cards.js";
-import { LIST_PAGE, nomineeGrid, slug } from "./grid.js";
+import { nomineeGrid } from "./grid.js";
 import { cardHover, lean, stepHover } from "./hero-hover.js";
 import { lineSlider, splitLines } from "./hero-text.js";
 import { CATEGORIES, nomineesOf } from "./nominees.js";
@@ -625,122 +625,6 @@ export const heroVote = () => {
     setTimeout(() => section.el.classList.remove("is-landing-run"), 1150);
   };
 
-  // places in the window under the nav, which is where the stage stands while it flies
-  const placer = () => {
-    const header = document.querySelector(".site-header")?.offsetHeight || 0;
-    return (el) => {
-      const r = el.getBoundingClientRect();
-      return { x: r.left, y: r.top - header, w: r.width, h: r.height };
-    };
-  };
-  // copies that fade where the originals were
-  const ghostsOf = (els, place) => {
-    const ghosts = make("div", "hero-vote__ghosts");
-    els.forEach((el) => {
-      const box = place(el);
-      if (!onScreen(box)) return;
-      const ghost = el.cloneNode(true);
-      ghost.style.cssText = `position:absolute;left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px;margin:0`;
-      ghosts.append(ghost);
-    });
-    ghosts.inert = true;
-    return ghosts;
-  };
-
-  // ── home → list of all nominees ("Xem thêm đề cử", categories in the menu) ──
-  // The list is a page of its own (LIST_PAGE). From here it opens without loading: this page already has all of it, so it hides the
-  // rest (.is-list), takes over the address, and the photos fly to their places. "Back" brings the home page back where it was.
-  let home = null; // { y, gridView, title } while the list is open
-  const showList = (on, target) => {
-    if (on) home ??= { y: pageScrollY(), gridView, title: document.title };
-    hero.classList.toggle("is-list", on);
-    document.body.dataset.page = on ? "list" : "home";
-    document.title = on ? "Danh sách đề cử - WeChoice Awards 2026" : home.title;
-    grid.setAll(on);
-    setGridView(on || home.gridView);
-    scrollToTop(on ? sectionTop(target.el) : home.y, "instant");
-    if (!on) home = null;
-    setViews();
-  };
-  const openList = async (category) => {
-    const target = grid.sections.find((one) => one.category === category);
-    if (flying || !target) return;
-    openRanking(false);
-    const land = () => {
-      history.pushState({ list: category }, "", `${LIST_PAGE}#${slug(category)}`);
-      showList(true, target);
-    };
-    if (!painter) return land();
-    begin();
-    const place = placer();
-    const boxes = target.cards.map((card) => (card.el.hidden ? null : place(card.thumb)));
-    // photos of this category that the canvas does not have yet; one that comes too late just appears in its place
-    const missing = [...new Set(target.cards.slice(0, 15).map(({ img }) => img.getAttribute("src")))].filter((photo) => !painter.has(photo));
-    await Promise.race([
-      wait(500),
-      Promise.all(
-        missing.map(async (photo) => {
-          const img = make("img", "", { crossOrigin: "anonymous" });
-          img.setAttribute("src", photo);
-          await img.decode();
-          painter?.add(img);
-        })
-      ).catch(() => {})
-    ]);
-    if (!painter) return finish(), land();
-    const ghosts = ghostsOf(
-      [...grid.root.querySelectorAll(".vote-grid__banner, .vote-card__info, .vote-grid__more"), ...grid.sections.flatMap((one) => (one === target ? [] : one.cards.filter(({ el }) => !el.hidden).map(({ thumb }) => thumb)))],
-      place
-    );
-    target.el.classList.add("is-landing");
-    target.cards.forEach((card) => card.el.classList.add("is-in"));
-    cards.forEach((card) => (card.el.hidden = true)); // the ribbon
-    stage.classList.add("is-flying");
-    land();
-    stage.append(ghosts);
-    await nextFrame();
-    const flights = target.cards
-      .map((card, k) => {
-        const to = inStage(card.thumb);
-        const old = boxes[k];
-        // from where it was, at most just outside the window; one that was not there comes up from below
-        const from = old ? { ...old, y: Math.max(-old.h - 40, Math.min(stageH + 40, old.y)) } : { ...to, y: stageH + 40 };
-        return { card, photo: card.img.getAttribute("src"), from, to, order: Math.min(8, k) };
-      })
-      .filter(({ from, to }) => onScreen(from) || onScreen(to))
-      .reverse();
-    flights.forEach(({ card }) => (card.img.loading = "eager"));
-    target.el.classList.add("is-landing-run");
-    await fly(flights);
-    await Promise.race([Promise.all(flights.map(({ card }) => card.img.decode().catch(() => {}))), wait(400)]);
-    target.el.classList.remove("is-landing");
-    slideIn([...target.el.querySelectorAll(".vote-card__no")]);
-    await nextFrame();
-    painter?.clear();
-    ghosts.remove();
-    finish();
-    setTimeout(() => target.el.classList.remove("is-landing-run"), 1150);
-  };
-  hero.addEventListener("click", (e) => {
-    const link = e.target.closest("a.vote-grid__more");
-    if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    e.preventDefault();
-    openList(link.closest("[data-category]").dataset.category);
-  });
-  document.addEventListener(GO_CATEGORY, (e) => {
-    e.preventDefault();
-    if (home) goToCategory(e.detail);
-    else openList(e.detail);
-  });
-  addEventListener("popstate", (e) => {
-    const target = e.state?.list && grid.sections.find((one) => one.category === e.state.list);
-    if (flying) return location.reload();
-    if (target) showList(true, target);
-    else if (home) showList(false);
-    else return;
-    if (!still) grid.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: "ease-out" });
-  });
-
   // grid → ribbon: the first photo in view becomes the active nominee, the next ones line up behind it
   const toRibbon = async () => {
     if (flying) return;
@@ -759,10 +643,22 @@ export const heroVote = () => {
       return draw();
     }
     begin();
-    const place = placer();
+    const header = document.querySelector(".site-header")?.offsetHeight || 0;
+    const place = (el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left, y: r.top - header, w: r.width, h: r.height };
+    };
     const places = section.cards.map((card) => (card.el.hidden ? null : place(card.thumb)));
     // what is not a photo fades where it is
-    const ghosts = ghostsOf([section.banner, ...section.cards.filter(({ el }) => !el.hidden).map(({ info }) => info)], place);
+    const ghosts = make("div", "hero-vote__ghosts");
+    [section.banner, ...section.cards.filter(({ el }) => !el.hidden).map(({ info }) => info)].forEach((el) => {
+      const box = place(el);
+      if (!onScreen(box)) return;
+      const ghost = el.cloneNode(true);
+      ghost.style.cssText = `position:absolute;left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px;margin:0`;
+      ghosts.append(ghost);
+    });
+    ghosts.inert = true;
     // the numbers slide back behind the edge of their photo
     const numbers = [...section.el.querySelectorAll(".vote-card__no")].map((no) => ({ el: no.cloneNode(true), box: place(no) })).filter(({ box }) => onScreen(box));
     cards.forEach((card) => (card.el.hidden = true));
