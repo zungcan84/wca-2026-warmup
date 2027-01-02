@@ -58,11 +58,23 @@
     justify-content: center;
   }
 
+  // The pictures drift against the scroll direction (--py, js/shared/scroll-effects.js). They stand as in the design while the
+  // banner is in the middle of the window; --parallax stays inside what they have to spare above and below.
+  &__art,
+  &__rays,
+  &__kv {
+    transform: translate3d(0, var(--py, 0px), 0);
+    will-change: transform;
+  }
+
   &__art {
+    --parallax: 0.1;
+
     position: absolute;
-    inset: 0;
+    top: -10.35%;
+    left: 0;
     width: 100%;
-    height: 100%;
+    height: 120.7%;
     object-fit: cover;
   }
 
@@ -105,6 +117,8 @@
   }
 
   &__rays {
+    --parallax: 0.04; // far behind the key visual
+
     position: absolute;
     top: calc(var(--b) * -360);
     left: calc(var(--b) * -429);
@@ -114,9 +128,11 @@
   }
 
   &__kv {
+    --parallax: 0.1;
+
     position: absolute;
     right: 0;
-    bottom: 0;
+    bottom: calc(var(--b) * -70);
     width: calc(var(--b) * 925);
     max-width: none;
     height: auto;
@@ -198,7 +214,10 @@
     }
 
     &__kv {
+      --parallax: 0.075;
+
       right: calc(var(--b) * -60);
+      bottom: calc(var(--b) * -44.6);
       width: calc(var(--b) * 590);
     }
 

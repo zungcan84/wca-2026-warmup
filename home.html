@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // stale-cache guard: if a newer version is deployed, open it (version stamped by `npm run dist`)
-      window.WCA_VERSION = "ca97dd3666";
+      window.WCA_VERSION = "e1546987cf";
       if (location.protocol === "https:") {
         fetch("version.json?t=" + Date.now(), { cache: "no-store" })
           .then(function (r) { return r.json(); })
@@ -61,8 +61,8 @@
       // iPhone: scroll inside .home-layout instead of the window (see .is-frame-scroll in _common.scss)
       if (/iPhone|iPod/.test(navigator.userAgent)) document.documentElement.classList.add("is-frame-scroll");
     </script>
-    <link rel="stylesheet" href="css/main.css?v=ca97dd3666" />
-    <script type="module" src="js/importHtml.js?v=ca97dd3666"></script>
+    <link rel="stylesheet" href="css/main.css?v=e1546987cf" />
+    <script type="module" src="js/importHtml.js?v=e1546987cf"></script>
   </head>
 
   <body data-page="home" data-stage="vote">
@@ -176,7 +176,7 @@
       <!-- Two banners: Figma 1155:5161 (scss/_promo.scss). They belong above "Hội đồng thẩm định" -->
       <section class="promo" aria-label="Chủ đề và thể lệ, nhìn lại WeChoice Awards 2025">
         <article class="promo__item promo__item--rules">
-          <img class="promo__art" src="skin/promo/rules-art.webp" width="1912" height="1200" loading="lazy" alt="" />
+          <img class="promo__art" src="skin/promo/rules-art.webp" width="1912" height="1448" loading="lazy" alt="" />
           <div class="promo__card">
             <img class="promo__logo" src="skin/promo/wca26-logo.svg" width="172" height="28" loading="lazy" alt="WCA 26" />
             <h2 class="promo__name">Chủ đề và Thể lệ WCA 26</h2>
@@ -188,7 +188,7 @@
         </article>
         <article class="promo__item promo__item--recap">
           <img class="promo__rays" src="skin/promo/recap-rays.svg" width="2450" height="2450" loading="lazy" alt="" />
-          <img class="promo__kv" src="skin/promo/recap-kv.webp" width="1850" height="842" loading="lazy" alt="" />
+          <img class="promo__kv" src="skin/promo/recap-kv.webp" width="1850" height="982" loading="lazy" alt="" />
           <div class="promo__text">
             <h2 class="promo__title">Nhìn lại WeChoice<br />Awards 2025</h2>
             <p class="promo__desc">
@@ -402,10 +402,10 @@
       <div data-html-module="assets/html-modules/submit-popup.html"></div>
     </main>
 
-    <script src="js/loader.js?v=ca97dd3666"></script>
-    <script src="js/jquery-4.0.0.slim.min.js?v=ca97dd3666"></script>
-    <script src="js/swiper-bundle.min.js?v=ca97dd3666"></script>
-    <script src="js/fancybox.umd.js?v=ca97dd3666"></script>
-    <script type="module" src="js/init-dist.js?v=ca97dd3666"></script>
+    <script src="js/loader.js?v=e1546987cf"></script>
+    <script src="js/jquery-4.0.0.slim.min.js?v=e1546987cf"></script>
+    <script src="js/swiper-bundle.min.js?v=e1546987cf"></script>
+    <script src="js/fancybox.umd.js?v=e1546987cf"></script>
+    <script type="module" src="js/init-dist.js?v=e1546987cf"></script>
   </body>
 </html>

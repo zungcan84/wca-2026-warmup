@@ -15,7 +15,10 @@ const REVEAL_SELECTORS = [
 // `amount` = fallback max shift (fraction of the frame height); the live value is read from the element's
 // CSS custom property `--parallax` (per breakpoint) and must stay inside the over-scan defined in CSS
 const PARALLAX_TARGETS = [
-  { selector: ".timeline-item__img", amount: 0.16 }
+  { selector: ".timeline-item__img", amount: 0.16 },
+  { selector: ".promo__art", amount: 0.1 },
+  { selector: ".promo__rays", amount: 0.04 },
+  { selector: ".promo__kv", amount: 0.1 }
 ];
 
 let revealObserver = null;
