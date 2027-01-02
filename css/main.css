@@ -5465,7 +5465,7 @@ body[data-stage=vote]:not([data-page=detail]) .site-header__avatar.is-held .site
   .promo {
     --b: var(--m);
     gap: calc(var(--m) * 8);
-    padding-top: calc(var(--m) * 40);
+    padding-top: 0;
   }
 }
 .promo__item {
